@@ -1,5 +1,5 @@
 import { createRandom, type Random } from "../core/random";
-import { BEATS, DEVIL, GRADES, POWER, PROJECTS, RIVALS, RUN, TOWERS, type PowerId, type ProjectId, type TowerDef } from "../data/town";
+import { BEATS, DEVIL, GRADES, POWER, PRIZE, PROJECTS, RIVALS, RUN, TOWERS, type PowerId, type ProjectId, type TowerDef } from "../data/town";
 import { Bolts, type Bolt } from "./bolts";
 import { stepDevil, wakeDevil, type Devil } from "./devil";
 import { distance, type Spot } from "./geometry";
@@ -291,6 +291,7 @@ export class Night {
     player.grades[def.power] = Math.max(player.grades[def.power] ?? 1, grade);
     player.chosen = player.powers.indexOf(def.power);
     player.breath = 1;
+    player.light += PRIZE;
     // Rivals learn as well: each of them wins the power of every second tower.
     for (const rival of this.runners.slice(1)) if ((rival.id + this.tower) % 2 === 0 && !rival.powers.includes(def.power)) { rival.powers = [def.power]; rival.chosen = 0; }
     this.enter("gift");

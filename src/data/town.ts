@@ -44,12 +44,14 @@ export const TOWERS: readonly TowerDef[] = [
   { block: "station", shape: "twins", width: 3.4, height: 9, color: "#FF4050", need: 30, race: 38, fire: 28, shots: 180, power: "rush", devil: { name: "Red Ague", life: 18, pace: 4 } },
   { block: "school", shape: "sun", width: 6, height: 12, color: "#FF3D9E", need: 34, race: 32, fire: 29, shots: 210, power: "devil", devil: { name: "Nightmaw", life: 22, pace: 3.6 } },
   { block: "cinema", shape: "cat", width: 7, height: 7, color: "#FF9A2E", need: 40, race: 38, fire: 30, shots: 240, power: "phoenix", devil: { name: "Cinderwing", life: 25, pace: 4.2 } },
-  { block: "harbour", shape: "gate", width: 10, height: 9, color: "#A77BFF", need: 44, race: 28, fire: 31, shots: 270, power: "still", devil: { name: "The Hourless", life: 28, pace: 3.4 } },
-  { block: "hall", shape: "queen", width: 4.4, height: 11, color: "#FFE27A", need: 48, race: 30, fire: 38, shots: 360, power: "crown", devil: { name: "The Pale King", life: 36, pace: 4 } },
+  { block: "harbour", shape: "gate", width: 10, height: 9, color: "#A77BFF", need: 44, race: 28, fire: 31, shots: 270, power: "still", devil: { name: "The Hourless", life: 26, pace: 3.4 } },
+  { block: "hall", shape: "queen", width: 4.4, height: 11, color: "#FFE27A", need: 48, race: 30, fire: 38, shots: 360, power: "crown", devil: { name: "The Pale King", life: 28, pace: 3.8 } },
 ];
 
 /** The fight. Every hit charges the runner, and a flash straight through the devil lets the charge go. */
 export const DEVIL = { time: 48, reach: 3.4, aim: 11, every: 1.8, charge: 40, radius: 1.3 } as const;
+/** Light for every won level, enough for the first thing to build. */
+export const PRIZE = 25;
 /** A power is stronger when its tower was beaten well: these shares of the needed hits give the second and third grade. */
 export const GRADES = [1.6, 2.4] as const;
 

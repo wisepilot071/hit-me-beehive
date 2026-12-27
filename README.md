@@ -8,7 +8,7 @@
 
 ## Overview
 
-Hit Me is a 3D browser game about the Yanshui Beehive Fireworks Festival, where people really do stand in front of rocket towers and hope to be hit. Eight towers stand in an open town. In each one sleeps a devil of sickness. Run there before your seven rivals, get hit by as many rockets as you can, wake the devil, beat it and take its power. Hits also turn into light, and light rebuilds the town. After the eighth tower the town votes, and the most hit runner of all becomes its mayor.
+Hit Me is a 3D browser game about the Yanshui Beehive Fireworks Festival, where people really do stand in front of rocket towers and hope to be hit. Eight towers stand in an open town. In each one sleeps a devil of sickness. Run there before your seven rivals, get hit by as many rockets as you can, wake the devil, beat it and take its power. Hits also turn into light, and light rebuilds the town. Each tower is one level, and every won level makes you bigger, stronger and better dressed. After the eighth one the town votes, and the most hit runner of all becomes its mayor.
 
 It opens from one link, with nothing to install, no login and no server. One night takes about 15 to 20 minutes, and it is saved after every tower.
 
@@ -21,14 +21,16 @@ It opens from one link, with nothing to install, no login and no server. One nig
 
 ## Festival theme
 
-At the real festival, people in helmets and thick coats stand in front of walls of bottle rockets on purpose. It remembers an epidemic in 1885, when residents carried the god Guan Yu through the town with firecrackers to drive the sickness out. So the enemies here are sicknesses, fire is the cure, and your coat, your helmet and the towers of rocket shelves come from photos, films and written accounts. See [the research and its sources](docs/FESTIVAL_RESEARCH.md).
+At the real festival, people in helmets and thick coats stand in front of walls of bottle rockets on purpose. It remembers an epidemic in 1885, when residents carried the god Guan Yu through the town with firecrackers to drive the sickness out. So the enemies here are sicknesses, fire is the cure, and your coat, your helmet and the towers of rocket shelves come from photos, films and written accounts. The game tells this story once, before the first night. See [the research and its sources](docs/FESTIVAL_RESEARCH.md).
 
 **Safety:** real rockets injure people every year. This is only a game. It shows a warning about flashing lights before play, and it limits how fast the picture can flash. That limit cannot be switched off.
 
 ## Features
 
 - **An open town.** Sixteen blocks with named shops, a night market, a park, a station, a school, a cinema, a harbour and a town hall. Run any way you like, or take a bike.
-- **Eight towers, eight devils, eight powers.** Each tower has its own shape, colour, square and fight.
+- **Eight levels, eight devils, eight powers.** Each tower has its own shape, colour, square, fight and number of rockets: 100 in level 1, 360 in level 8.
+- **A body that grows.** You begin in a plain coat. Every won level brings new clothes, broader shoulders and a bigger body, armour from level 1 on, and a crown at the end.
+- **Always know where to go.** After each level a map draws the way to the next one, which starts by itself after 15 seconds.
 - **Seven rivals with a will of their own.** Each has a speed, a skill, a nerve and favourite streets. They sprint, ride, catch rockets and use powers. They never walk through walls: a test follows all of them through three whole nights.
 - **Rockets you can see coming.** Rings show where one will land, darts fly flat over the square, hunters turn after you, and street rockets chase you between the houses.
 - **Powers you wear.** Blue lightning in your hands, a storm ball, burning wings, glowing marks, horns and a sword as long as you are. The better you did at the tower, the stronger the power.
@@ -38,10 +40,10 @@ At the real festival, people in helmets and thick coats stand in front of walls 
 
 ## How to play
 
-1. **Run to the tower.** A beam of light and the map show the way. Be early.
-2. **Get hit.** Stand in the glowing rings. Hits in a row are worth more light.
+1. **Run to the tower.** The line on the map and a beam of light show the way. Be early.
+2. **Get hit.** Every tower holds a fixed number of rockets, and the top of the screen counts them down. Stand in the glowing rings.
 3. **Beat the devil.** Every hit charges you. Flash straight through it to let the charge go.
-4. **Take its power, build something, and run on.**
+4. **Win the level.** Take the power, build something, and run on to the next level.
 
 | Action | Keyboard and mouse | Touch | Gamepad |
 | --- | --- | --- | --- |
@@ -56,16 +58,17 @@ At the real festival, people in helmets and thick coats stand in front of walls 
 | See yourself | C | See me | |
 | Look through the visor | V | | |
 | Pause | Esc or P | Pause | Start |
+| What does what? | The **?** button | The **?** button | |
 
 Settings has reduced motion, larger text, left-handed touch buttons and graphics quality. The game can be understood with the sound off.
 
 ## For judges
 
-**To start at any tower:** open Settings from the first notice or from the menu, and tick **Open every tower**. Then pick one in the menu. You arrive with the powers of the towers before it.
+**To start at any level:** open Settings from the first notice or from the menu, and tick **Open every level**. Then pick one in the menu. You arrive with the powers of the towers before it.
 
-With five minutes, play Temple Yard from the start. With ten, add tower 5 for the Devil Blade, or tower 8 for everything at once.
+With five minutes, play level 1 from the start. With ten, add level 5 for the Devil Blade, or level 8 for everything at once.
 
-## The eight towers
+## Screenshots: the eight levels
 
 | | |
 | --- | --- |
@@ -76,7 +79,11 @@ With five minutes, play Temple Yard from the start. With ten, add tower 5 for th
 
 | | |
 | --- | --- |
-| ![Choosing what to build](docs/screenshots/build.jpg) Light builds the town | ![A look at yourself](docs/screenshots/see-yourself.jpg) Your burnt coat and your marks |
+| ![The map to the next level](docs/screenshots/build.jpg) A level is won: the map to the next one, and light to build with | ![A look at yourself](docs/screenshots/see-yourself.jpg) Your burnt coat and your marks |
+
+![The same runner with no power, and after each of the eight levels](docs/screenshots/growing.jpg)
+
+One runner, from a newcomer to the Fire King.
 
 [A short recording](docs/night.mp4).
 
@@ -124,10 +131,10 @@ docs/          design, architecture, gamification, research, testing
 
 There is a diagram and an explanation in [Architecture](docs/ARCHITECTURE.md), and the full rules are in [Game design](docs/GAME_DESIGN.md).
 
-## Tools
+## Technology stack
 
 three.js 0.187.0, postprocessing 6.39.6, TypeScript 7.1.2, Vite 8.4.6, Vitest 5.1.2, Playwright 1.66.1. Fonts: Dela Gothic One and Atkinson Hyperlegible, hosted inside the project.
 
 ## Credits and licence
 
-The code has the [MIT licence](LICENSE). Every outside asset is listed with its author, link and licence in [Credits](CREDITS.md). The game was built with Claude Code (Claude Opus 5.6) from a design brief by the team.
+The code has the [MIT licence](LICENSE). Every outside asset is listed with its author, link and licence in [Credits](CREDITS.md). The game was built with Claude Code (Claude Opus 5.6) from a design brief by its author.

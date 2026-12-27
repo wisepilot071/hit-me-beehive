@@ -17,7 +17,7 @@ The game uses all eight Core Drives from Yu-kai Chou's *Actionable Gamification*
 | Core Drive | In the game | Where in the code |
 | --- | --- | --- |
 | 1. Epic meaning | The fire drives sickness out of the town, as in 1885. You take it so that others need not | `ui/story.ts`, `data/town.ts` |
-| 2. Accomplishment | Hits for each tower, three strengths for each power, the title of mayor | `rules/night.ts`, `ui/hud.ts` |
+| 2. Accomplishment | Eight levels, a body that visibly grows, eight dots on the way to the most powerful person in town, the title of mayor | `world/hero.ts`, `ui/hud.ts` |
 | 3. Creativity and feedback | Eight powers to combine with flash, bounce, bike and streets. Every hit answers within one picture | `rules/runner.ts`, `world/heroGear.ts` |
 | 4. Ownership | A town you pay for and see change, and a statue of yourself | `ui/build.ts`, `world/town/harbour.ts` |
 | 5. Social influence | Seven rivals with names, the vote, a card to show a friend | `rules/rivals.ts`, `ui/end.ts`, `ui/share.ts` |

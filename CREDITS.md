@@ -27,7 +27,7 @@ The font files come from the `@fontsource` packages, Latin letters only.
 
 ## AI
 
-The code, the art made by code, the sound, the texts and the tests were written with Claude Code (Claude Opus 5.6) from a design brief by the team.
+The code, the art made by code, the sound, the texts and the tests were written with Claude Code (Claude Opus 5.6) from a design brief by its author.
 
 ## Ideas
 
