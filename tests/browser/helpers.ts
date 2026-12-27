@@ -5,8 +5,10 @@ export interface Glance { phase: string; part: string; hits: number; banked: num
 /** Collects everything a player should never cause: page errors, console errors and warnings of the graphics card. */
 export function watch(page: Page): string[] {
   const troubles: string[] = [];
+  // Machines without a graphics card draw in software and complain about speed. That is a hint and not a fault.
+  const speedHint = /Performance, GL_/;
   page.on("pageerror", (error) => troubles.push(error.message));
-  page.on("console", (message) => { if (message.type() === "error" || /WebGL|THREE/.test(message.text())) troubles.push(message.text()); });
+  page.on("console", (message) => { if (!speedHint.test(message.text()) && (message.type() === "error" || /WebGL|THREE/.test(message.text()))) troubles.push(message.text()); });
   return troubles;
 }
 
@@ -17,6 +19,8 @@ export async function openTitle(page: Page, saved: object | null = null): Promis
 }
 
 export async function pastNotice(page: Page): Promise<void> {
+  // The title listens from the moment its words are there. An earlier key press would be lost.
+  await expect(page.getByRole("heading", { name: "Get hit." })).toBeVisible({ timeout: 30_000 });
   await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "Play", exact: true }).click({ timeout: 20_000 });
 }
