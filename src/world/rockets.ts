@@ -16,7 +16,7 @@ const MOVE = `
     return place + vec3(sin(shake), cos(shake * 1.3), sin(shake * 0.8 + 2.0)) * 0.045;
   }
   uniform vec3 uHero;
-  /** 0 right in front of the chair, 1 anywhere else. */
+  /** 0 right in front of the player, 1 anywhere else. */
   float clearView(vec3 p) {
     vec3 line = uHero - cameraPosition;
     float along = dot(p - cameraPosition, line) / dot(line, line), aside = length(p - cameraPosition - line * clamp(along, 0.0, 1.0));

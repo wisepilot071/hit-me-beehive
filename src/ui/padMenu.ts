@@ -1,6 +1,6 @@
 import type { Input } from "../kit/input";
 
-/** Lets arrow keys and a gamepad move through the menus. During play the same buttons carry the chair instead. */
+/** Lets arrow keys and a gamepad move through the menus. During play the same buttons move the runner instead. */
 export function connectMenus(layer: HTMLElement, input: Input): void {
   let held = "", wait = 0;
 

@@ -1,7 +1,7 @@
 /** The sound desk: everything runs through the hearing filter and a limiter. All sound is made in code. */
 export interface Mixer {
   readonly context: AudioContext;
-  /** Sounds of the street. Loud barrages muffle them. */
+  /** Sounds of the street. Loud rockets muffle them. */
   readonly effects: GainNode;
   readonly music: GainNode;
   /** Sounds inside the head: breathing, heartbeat, ringing. Never muffled. */

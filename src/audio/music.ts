@@ -1,6 +1,6 @@
 import { tone, type Mixer } from "./mixer";
 
-/** An original tune on five notes. Each route adds a layer, and the finale plays them all. */
+/** An original tune on five notes. Each part of the night adds a layer, and the last tower plays them all. */
 const SCALE = [0, 3, 5, 7, 10], ROOT = 196;
 const LEAD = [0, -1, 2, -1, 3, -1, 2, 1, 0, -1, -1, 1, 2, -1, -1, -1, 4, -1, 3, -1, 2, -1, 3, 2, 1, -1, 0, -1, 0, -1, -1, -1];
 const LOW = [0, -1, -1, -1, 3, -1, -1, -1, 1, -1, -1, -1, 2, -1, 0, -1];
@@ -26,9 +26,9 @@ export function gong(mixer: Mixer, at: number, loud: number): void {
   for (const [ratio, share, seconds] of [[1, 1, 3.6], [1.48, 0.6, 2.6], [2.09, 0.45, 1.9], [2.94, 0.25, 1.2]] as const) tone(mixer, mixer.music, { wave: "sine", from: 98 * ratio, to: 96.5 * ratio, seconds, loud: loud * share, at, attack: 0.02 });
 }
 
-/** Three warm notes when a window wakes, different for each family. */
-export function wakeNotes(mixer: Mixer, family: number): void {
-  const start = family % 5, way = family % 3 === 0 ? [0, 2, 4] : family % 3 === 1 ? [0, 1, 3] : [0, 3, 5];
+/** Three warm notes when something new is built, different each time. */
+export function wakeNotes(mixer: Mixer, which: number): void {
+  const start = which % 5, way = which % 3 === 0 ? [0, 2, 4] : which % 3 === 1 ? [0, 1, 3] : [0, 3, 5];
   way.forEach((step, index) => {
     const at = mixer.context.currentTime + index * 0.23;
     tone(mixer, mixer.music, { wave: "triangle", from: pitch(start + step, 0), seconds: 1.5, loud: 0.25, at, attack: 0.015 });

@@ -3,7 +3,7 @@ import type { Quality } from "../core/quality";
 import { createRandom } from "../core/random";
 import { TEXT } from "../data/text";
 import { PROJECTS, TOWERS, type ProjectId } from "../data/town";
-import { ChairModel } from "../characters/chair";
+import { restingChair } from "../characters/chair";
 import { BOLT } from "../rules/bolts";
 import type { Night, NightEvent } from "../rules/night";
 import { bakeLamps } from "./bake";
@@ -83,11 +83,11 @@ export class TownView {
     this.towers = TOWERS.map((def, index) => { const { tower } = map.plazas[index]!, spots = def.shape === "twins" ? [-7, 7] : [0]; return spots.map((side) => new TowerView({ x: tower.x + side, z: tower.z, yaw: 0, width: def.width, height: def.height, kind: def.shape }, [TEXT.landmarks.good, TEXT.landmarks.joy, TEXT.landmarks.peace, TEXT.landmarks.brave, TEXT.landmarks.hit][index % 5]!, def.color)); });
     this.bikes = night.bikes.map((_, index) => bikeShape(BIKES[index % BIKES.length]!).mesh(townMaterial()));
     // The god's chair rests in the temple. He watches, calm, and takes no part.
-    const chair = new ChairModel(7), temple = map.plazas[0]!; chair.group.position.set(temple.block.x + 12.4, -0.55, temple.block.z0 + 7); chair.group.rotation.y = Math.PI;
+    const chair = restingChair(), temple = map.plazas[0]!; chair.position.set(temple.block.x + 12.4, -0.55, temple.block.z0 + 7); chair.rotation.y = Math.PI;
     const hemi = new THREE.HemisphereLight("#A4BCFF", "#5A4C8C", 1.95);
     this.moon.position.set(-40, 60, -52);
     if (quality.shadows > 0) { this.moon.castShadow = true; this.moon.shadow.mapSize.set(quality.shadows, quality.shadows); Object.assign(this.moon.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 10, far: 170 }); this.moon.shadow.bias = -0.0008; this.moon.shadow.normalBias = 0.06; }
-    scene.add(this.sky.mesh, hemi, this.moon, this.moon.target, ground, ...streets, boards, crowns, yard.signs.mesh(), new Lamps(yard.lamps).group, chair.group, this.projects.group, this.rockets.group, this.bolts.group, this.sparks.mesh, this.smoke.mesh, this.blaze.mesh, this.rings.mesh, this.lightning.mesh, this.devil.group, this.folk.rivals.mesh, this.folk.residents.mesh, this.hero.group, this.beam.mesh, ...this.towers.flat().map(({ group }) => group), ...this.bikes);
+    scene.add(this.sky.mesh, hemi, this.moon, this.moon.target, ground, ...streets, boards, crowns, yard.signs.mesh(), new Lamps(yard.lamps).group, chair, this.projects.group, this.rockets.group, this.bolts.group, this.sparks.mesh, this.smoke.mesh, this.blaze.mesh, this.rings.mesh, this.lightning.mesh, this.devil.group, this.folk.rivals.mesh, this.folk.residents.mesh, this.hero.group, this.beam.mesh, ...this.towers.flat().map(({ group }) => group), ...this.bikes);
     this.towers.forEach((group, index) => { if (index < night.tower) group.forEach((tower) => tower.burnt()); });
     for (const id of night.projects) this.build(id, true);
     this.built = night.projects.length / PROJECTS.length;

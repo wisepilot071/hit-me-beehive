@@ -12,7 +12,7 @@
 ## What the tests protect
 
 - **Nobody inside walls.** Three bots play whole nights. In every step, all eight runners are checked against every solid thing in town. The camera is checked at every house while a player leans on its walls.
-- **The night can be won.** The three bots have low, middle and high skill, and each of them becomes the last one standing at tower 8.
+- **The night can be won.** The three bots have low, middle and high skill, and each of them beats all eight towers.
 - **Rules:** sprinting and breath, bouncing, landing rings, street rockets, stopped time, hits for each tower, towers that fire again, charge and blow, the strength of a power, light and votes, and what stays for the next night.
 - **Words:** plain English letters only, in the texts and anywhere in the source. Every tower, power and project has its words. No file grows beyond 300 lines.
 - **Flash safety:** the browser test measures the finished picture at three of the brightest moments, while a player stands in every rocket and uses every power without a break. It allows at most three flashes in any second, for the whole picture and for each twelfth of it. A strobe that blinks eight times a second must also reach the screen as three flashes at most, even on a slowed computer. The counter has a test of its own.

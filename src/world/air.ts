@@ -9,7 +9,7 @@ export const AIR_LIGHTS = 5;
 export const AIR = {
   uAirAt: { value: Array.from({ length: AIR_LIGHTS }, () => new THREE.Vector4(0, 0, 0, 1)) },
   uAirColor: { value: Array.from({ length: AIR_LIGHTS }, () => new THREE.Color(0)) },
-  /** 0 is a clear night, 1 is the middle of a barrage. */
+  /** 0 is a clear night, 1 is the hottest moment of a tower. */
   uAirThick: { value: 0 },
 };
 

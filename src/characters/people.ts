@@ -37,7 +37,7 @@ function armsOf(pose: Pose): [number, number, number, number] {
   }
 }
 
-/** Everybody who moves: bearers, helpers and the people who run. One draw call for all of them. */
+/** Everybody who moves: the player, the rivals, the people of the town and the devils. One draw call for all of them. */
 export class People {
   readonly mesh: THREE.InstancedMesh;
   private readonly colors: Record<"aCoat" | "aHelmet" | "aTowel", THREE.InstancedBufferAttribute>;
