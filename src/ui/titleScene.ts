@@ -1,9 +1,8 @@
 import * as THREE from "three";
-import type { Dress } from "../characters/marks";
 import { HEAD } from "../characters/human";
-import { drawMark } from "../characters/marks";
+import { drawFlame } from "../characters/marks";
 import { People, type Pose } from "../characters/people";
-import { CAPES, COLOR, CROWD_COATS, CROWD_HELMETS } from "../data/palettes";
+import { CAPE, COLOR, CROWD_COATS, CROWD_HELMETS } from "../data/palettes";
 import { AIR } from "../world/air";
 import { Folder } from "../world/folder";
 import { FINISH, paperGrain, paperMaterial, SHARED } from "../world/materials";
@@ -37,7 +36,7 @@ export class TitleScene {
   near = 0;
   onHit: (() => void) | null = null;
 
-  constructor(dress: Dress) {
+  constructor() {
     const { scene, head } = this;
     // Without the glowing air the night behind the crowd is painted a little warmer.
     scene.background = new THREE.Color(FINISH.fine ? "#141A55" : "#2A2F8A");
@@ -59,7 +58,7 @@ export class TitleScene {
     const fire = new THREE.PointLight("#FF8AE0", 900, 70, 1.6), side = new THREE.PointLight("#5CC8FF", 13, 7, 1.5), cold = new THREE.DirectionalLight("#CFE0FF", 1.5), hemi = new THREE.HemisphereLight("#8FA8FF", "#4A3A8A", 1.1);
     fire.position.set(3, 5, -26); side.position.set(2.6, 1, 2.2); cold.position.set(-5, 5, 4);
     scene.add(head, this.crowd.mesh, this.smoke.mesh, fire, side, cold, hemi, this.sparks.mesh, this.rocket);
-    this.wear(dress);
+    this.paint();
   }
 
   private glass(): THREE.ShaderMaterial {
@@ -96,12 +95,12 @@ export class TitleScene {
     });
   }
 
-  wear({ mark, cape }: Dress): void {
-    this.person.dress(0, { cape: CAPES[cape] ?? "#2E74F5" });
+  /** Paints the flame on the front of the helmet. */
+  private paint(): void {
+    this.person.dress(0, { cape: CAPE });
     const canvas = document.createElement("canvas"), pen = canvas.getContext("2d")!;
     canvas.width = canvas.height = 256;
-    drawMark(pen, mark, 28, 24, 200, COLOR.ash);
-    this.badge.map?.dispose();
+    drawFlame(pen, 28, 24, 200, COLOR.ash);
     this.badge.map = new THREE.CanvasTexture(canvas);
     this.badge.map.colorSpace = THREE.SRGBColorSpace;
     this.badge.needsUpdate = true;
@@ -109,10 +108,6 @@ export class TitleScene {
 
   /** One rocket, straight at the visor. */
   fire(): void { if (this.flight < 0) this.flight = 0; }
-
-  get broken(): boolean { return this.crack > 0; }
-
-  mend(): void { this.crack = 0; this.visor.uniforms["uCrack"]!.value = 0; }
 
   /** What happens behind the helmet: a tower burns, people jump in front of it, sparks come over their heads. */
   private street(dt: number): void {

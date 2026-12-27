@@ -1,6 +1,5 @@
 import { createRandom, type Random } from "../../src/core/random";
 import { RIVALS, TOWERS } from "../../src/data/town";
-import { BOLT } from "../../src/rules/bolts";
 import { distance, type Spot } from "../../src/rules/geometry";
 import { Night } from "../../src/rules/night";
 import { Rival } from "../../src/rules/rivals";
@@ -30,5 +29,3 @@ function strike(night: Night, wish: Wish): Wish {
   const devil: Spot = night.devil!, { player } = night, far = distance(player, devil) || 1;
   return { ...wish, x: (devil.x - player.x) / far, z: (devil.z - player.z) / far, run: true, flash: far < 8 };
 }
-
-export const kinds = BOLT;

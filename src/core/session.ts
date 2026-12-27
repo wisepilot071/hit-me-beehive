@@ -94,7 +94,7 @@ export class Session {
     if (!still) camera.look(look.x, look.y);
     camera.selfie = this.selfie && !still;
     camera.update(slow, night, calm);
-    view.hero.hide(camera.inside);
+    view.hero.hide(camera.inside || camera.tight);
     view.update(slow, stage.camera.position);
     view.resize(this.size.high * stage.renderer.getPixelRatio(), stage.camera.fov);
     visor.update(dt, camera.inside, Math.min(3, Math.floor(night.player.wear)));

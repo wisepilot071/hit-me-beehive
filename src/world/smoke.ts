@@ -25,7 +25,7 @@ export class SmokeField {
       vertexShader: `
         attribute vec4 aFrom, aWay, aLook;
         uniform float uTime, uFire;
-        uniform vec3 uFireAt, uChair;
+        uniform vec3 uFireAt, uHero;
         varying vec2 vPoint;
         varying vec3 vLight;
         varying float vSeed;
@@ -44,7 +44,7 @@ export class SmokeField {
           vPoint = position.xy;
           vSeed = aLook.y;
           float near = exp(-distance(middle, uFireAt) * 0.075);
-          vec3 line = uChair - cameraPosition; float on = dot(middle - cameraPosition, line) / dot(line, line);
+          vec3 line = uHero - cameraPosition; float on = dot(middle - cameraPosition, line) / dot(line, line);
           float clear = max(smoothstep(1.0, 3.6, length(middle - cameraPosition - line * clamp(on, 0.0, 1.0))), smoothstep(0.95, 1.2, on));
           vLight = vec3(sin(part * 3.14159) * aLook.z * mix(0.15, 1.0, clear) * smoothstep(1.2, 4.5, vDepth), near, part);
         }`,

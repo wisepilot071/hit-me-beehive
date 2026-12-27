@@ -1,5 +1,3 @@
-import { drawMark, type MarkId } from "../characters/marks";
-
 type Child = Node | string | null | undefined | false;
 type Props = Record<string, unknown>;
 
@@ -37,14 +35,6 @@ export function button(text: string, press: () => void, look: "main" | "plain" |
   const node = el("button", { class: `button ${look}`, type: "button", onclick: press }, el("span", null, text));
   if (look !== "quiet") node.style.clipPath = torn(4, 14);
   return node;
-}
-
-export function markPicture(mark: MarkId, size: number, color: string): HTMLCanvasElement {
-  const canvas = el("canvas", { class: "mark" }), sharp = 2;
-  canvas.width = canvas.height = size * sharp;
-  canvas.style.width = canvas.style.height = `${size}px`;
-  drawMark(canvas.getContext("2d")!, mark, 0, 0, size * sharp, color);
-  return canvas;
 }
 
 /** Shows one screen at a time, and hands the keyboard to its main button. */

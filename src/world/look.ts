@@ -35,6 +35,3 @@ export const townMaterial = (): THREE.Material => drawn({
 
 /** What the player has built so far, 0 to 1, for windows and lamps. */
 export const BUILT = { uBuilt: { value: 0 }, uLampPower: { value: 0.75 }, uBloom: { value: 0 } };
-
-/** The dark line around a figure: the same shape once more, inside out and a little fatter. */
-export const INK = new THREE.Color("#10122A");

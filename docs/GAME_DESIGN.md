@@ -1,65 +1,64 @@
 # Game design
 
-**The hook, which every decision protects:** every other game teaches you to dodge. Here, getting hit is how you save the town.
+**The hook, which every decision protects:** every other game teaches you to dodge. Here, getting hit is what makes you strong.
 
-You lead four bearers who carry a god's chair through a town in 1885. A sickness is putting out the lights. Fire drives it away, but only when it hits. So everyone runs from the fireworks, and you run into them. Each hit gives light, and light wakes sick families, one dark window at a time.
+You are one runner among eight on the night of the rocket towers. Eight devils of sickness sleep in eight towers. Fire wakes them, and fire beats them, but only if it goes through you.
 
-The game calls it **light**. The code and the first design call it luck.
+## One tower
 
-## One cycle, repeated 28 times
+| Part | Seconds | What happens |
+| --- | --- | --- |
+| Race | 22 to 38 | A beam of light calls. The first rockets already hunt through the streets. Whoever is there early waits only 3 seconds |
+| Fire | 24 to 38 | The tower fires in waves of 5 seconds with a short breath between them |
+| Count | 3 | Enough hits here? Then the devil wakes. If not, the tower loads again and nothing is lost |
+| Fight | up to 48 | Every hit charges you, up to 40. A flash through the devil lets the whole charge go. If time runs out, it slips back into the tower and keeps its wounds |
+| Gift | 6 | You take its power, in one of three strengths |
+| Build | open | Spend light on the town, or save it |
 
-1. Run towards the next tower while the town runs away from it, right past you.
-2. Two people light the fuse. The drum stops. Everything goes silent.
-3. The tower fires. Run into the burning rings before the fireballs land. Bounce on the beat, and choose when to face, turn or shout.
-4. A last lone rocket whistles out. The people come back and jump around the chair.
-5. Run through the paper-money fire. Only the light that was burned there is safe.
-6. Two or three dark windows wait, with a price and one line about the family. There is never enough for all of them.
-7. The window lights up and someone waves. It never goes dark again.
+## Towers
 
-## Fireballs
+| | Square | Hits to wake it | Devil | Life | Power |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Temple Yard | 12 | Frost Fever | 8 | **Blue Thunder** pulls every rocket near you |
+| 2 | Night Market | 18 | The Howler | 12 | **Storm Orb** sucks in the rockets of the whole square |
+| 3 | Willow Park | 24 | Mirebloom | 15 | **Healing Light** closes burns and turns them into hits |
+| 4 | Hill Station | 30 | Red Ague | 18 | **Red Thunder** makes you half as fast again |
+| 5 | School Field | 34 | Nightmaw | 22 | **Devil Blade** counts every hit twice |
+| 6 | Cinema Square | 40 | Cinderwing | 25 | **Phoenix Cloak** catches rockets far around you, and glides |
+| 7 | Old Harbour | 44 | The Hourless | 28 | **Time Seal** stops every rocket in the air |
+| 8 | Town Hall | 48 | The Pale King | 36 | **Crown of Fire** does everything at once |
 
-Each barrage throws 12 to 30 big, slow fireballs. They are the thing to run for.
+**Strength.** 1.6 times the needed hits gives strength II, 2.4 times gives strength III. Each step makes a power last 30% longer. Powers are ready again after 15 seconds.
 
-- They fly for 1.75 seconds, and a ring on the ground closes until they land.
-- They aim where the pattern of the tower aims, but never farther away than a running chair can reach. A test checks this for every stage.
-- One catch counts as 14 small rockets and adds 0.2 to the chain. A miss takes 0.3 away.
-- Hundreds of small rockets fly as well. They bring a little light, and most of the danger.
+## Rockets
 
-## Luck
+| Kind | How it moves | How to catch it |
+| --- | --- | --- |
+| Lob | High arc. A ring on the ground closes until it lands | Stand in the ring |
+| Dart | Glows for a moment, then flies flat over the square | Step into its line, or jump on time |
+| Hunter | Turns after the nearest runner | Let it come |
+| Street rocket | Runs along the streets and picks its corners | Turn round and meet it |
 
-Luck per hit = 1 x facing x chain x shout x difficulty.
+Hits in quick succession form a row. Each one adds 0.1 to the light you get, up to three times as much.
 
-| Part | Value |
-| --- | --- |
-| Facing | 2 from the front, 1 with backs turned (1.5 with the Green Cape) |
-| Chain | 1.0, plus 0.1 for each bounce on the beat, up to 3.0. A bounce off the beat resets it |
-| Shout | 2 for four seconds, with double damage. Three shouts per barrage |
-| Difficulty | 1 on Pilgrim, 1.25 on Bearer, 1.75 on Crazy |
+## Moving
 
-## Damage without a health bar
+Running, sprinting (costs breath), jumping, bouncing (jump again within 0.22 seconds of landing, twice), flashing (a dash of 0.2 seconds, after which the world is slow for almost a second, but you are not) and riding a bike. Walls, cars, trees, lamps and benches stop everyone, you and the rivals alike.
 
-Coats go from clean to sooty, holed and smoking. One more step and that bearer drops out, and the chair leans to the empty pole. The visor smokes, cracks and breaks, but only from the front. Heavy fire muffles the hearing. With fewer than two bearers the crowd lifts the chair, 5% to 15% of the carried luck spills, and play goes on. The third fall ends the attempt. A new try starts at the last fire, with the luck, the rockets and the chain it had there. Luck that was spent on windows stays spent, and those windows stay lit.
+## Rivals
 
-## The seven stages
+Kito, Mara, Bram, Suli, Odo, Nell and Finn. Each has a jogging speed, a sprint, a skill (how well they read a landing ring) and a nerve (how close they stand to the tower). Every one of them values streets differently, so they spread out over the town instead of running in a line. From the first tower on, they win powers as well.
 
-| Stage | New idea | Signature tower | Barrages | Windows |
-| --- | --- | --- | --- | --- |
-| Temple Yard | Everyone runs away, you run in | A first small tower | 1 | 1 |
-| A. Red Snow Lane | Bounce on the beat | The Long Shelf, 18 m of rockets | 3 | 5 |
-| B. Night Market | Face the tower, or turn | The Cat, which falls apart into lanterns | 4 | 6 |
-| C. The Gorge | Rockets bounce off walls | The Twins, one at each end | 4 | 7 |
-| D. Inside the Hive | The burning fuse races you | The Queen, who fires every way | 5 | 7 |
-| E. The Old Harbour | Water shows the attack first | The Mirror, a tower and its reflection | 5 | 8 |
-| Finale. The School Field | Everyone you woke is here | Ten Thousand Suns | 6 | 1 |
+## Light, town and mayor
 
-Each route starts with a pattern the player knows, shows its new idea alone, mixes it with an old one, and ends at its signature tower. Five-barrage routes have an easy breath before the end, where the golden rocket always comes.
+Every hit gives light. Eight projects cost 25 to 220 light. Each one changes the town for good and brings votes. At the end, votes are hits plus projects. If you win, you are mayor. Either way the town and your powers stay for one more night.
 
-## Choices made while building
+## What we left out on purpose
 
-- **The first version was not clear enough.** Its first player said: "I do not understand what I am trying to do." You stood still under rockets that were too fast to see, and a number went up. Now the fire is big and slow, the town runs, the goal is always written on the screen, and three pictures tell the story first.
-- **The belt in Temple Yard is gone.** Standing still was the wrong first lesson for a game about running into fire. The Firecracker Belt is still a gift.
-- **Helmet and looks come after the first tower.** Choosing a difficulty means little before you know what the game is.
-- **Families you do not choose wait at the next stop.** So every stop can offer two or three windows, and all 35 can be woken.
-- **Pilgrim has lower window prices.** It fires fewer rockets and pays less luck per hit. With full prices a first-time player could afford only 45% of the windows.
-- **The Hive leans.** The corridor tips on its side by about 24 degrees in its third barrage. "Reduce motion" keeps it level.
-- **Crazy starts with three bearers** and has a fire only after every second barrage, as planned.
+- **No health bar and no death.** Burnt cloth, cracked glass and soot show how much you took. That is the score, not a punishment.
+- **No fighting between runners.** They race, and that is enough.
+- **Nothing from other people's stories.** The powers follow old ideas such as thunder, wind, wings and time. Every shape, name and sign is our own.
+
+## Numbers
+
+Every number on this page lives in [`src/data/town.ts`](../src/data/town.ts).

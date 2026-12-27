@@ -66,6 +66,7 @@ export class TownView {
   constructor(readonly night: Night, private quality: Quality) {
     const { scene } = this, { map } = night, random = createRandom(1885), yard: Yard = { folder: new Folder(), signs: new SignPainter(), lamps: [] as Lamp[], fuel: [] };
     FINISH.fine = quality.fine;
+    BUILT.uBloom.value = 0;
     scene.fog = new THREE.Fog("#4A5AB8", 70, 330);
     furnish(map, yard);
     buildLandmarks(map, yard, random);
@@ -107,7 +108,7 @@ export class TownView {
   }
 
   handle(event: NightEvent): void {
-    const { sparks, smoke, night } = this, tint = (color: string, power: number): [number, number, number] => { this.color.set(color); return [this.color.r * power + 0.25, this.color.g * power + 0.25, this.color.b * power + 0.25]; };
+    const { sparks, smoke } = this, tint = (color: string, power: number): [number, number, number] => { this.color.set(color); return [this.color.r * power + 0.25, this.color.g * power + 0.25, this.color.b * power + 0.25]; };
     switch (event.type) {
       case "hit": { const own = event.runner.id === 0, big = event.kind === BOLT.roamer; sparks.burst(event.x, event.y, event.z, big ? 120 : own ? 38 : 14, big ? 12 : own ? 8 : 5, 0, 0.5, 0, tint(event.color, 1.8), big ? 1.2 : 0.7); if (own || big) smoke.puff(event.x, event.y, event.z, 0, 0.8, 0, big ? 2 : 0.9, 0.9, 0.3); if (own) this.fire.hit(0.04); break; }
       case "boom": sparks.burst(event.x, event.y, event.z, 20, 6, 0, 0.8, 0, tint(event.color, 1.6), 0.8); if (Math.random() < 0.4) smoke.puff(event.x, 0.4, event.z, 0, 0.6, 0, 1.1, 1.1, 0.26); if (Math.random() < 0.09) this.burning.land(event, 0.85); break;
@@ -117,7 +118,7 @@ export class TownView {
       case "strike": sparks.burst(event.x, 1.8, event.z, 90 + event.blow * 6, 14, 0, 0.4, 0, [2, 2, 2.2], 0.9); break;
       case "fallen": this.devil.fall(sparks, smoke); break;
       case "built": this.build(event.project); break;
-      case "phase": if (event.phase === "tally") this.towers[event.tower]!.forEach((tower) => { tower.uniforms.uUsed.value = Math.max(0.8, tower.uniforms.uUsed.value); }); if (event.phase === "gift") this.towers[event.tower]!.forEach((tower) => { tower.collapse = 1; }); void night; break;
+      case "phase": if (event.phase === "tally") this.towers[event.tower]!.forEach((tower) => { tower.uniforms.uUsed.value = Math.max(0.8, tower.uniforms.uUsed.value); }); if (event.phase === "gift") this.towers[event.tower]!.forEach((tower) => { tower.collapse = 1; }); break;
       default: break;
     }
   }
@@ -130,7 +131,7 @@ export class TownView {
     BUILT.uBuilt.value = night.projects.includes("shops") ? Math.min(1, this.built + 0.35) : this.built * 0.75;
     const lamps = night.projects.includes("lamps") ? 1.15 : 0.7; SHARED.uLamps.value += (lamps - SHARED.uLamps.value) * Math.min(1, dt * 1.5);
     if (night.projects.includes("blossom")) BUILT.uBloom.value = Math.min(1, BUILT.uBloom.value + dt * 0.35);
-    SHARED.uChair.value.set(player.x, player.y + 1.4, player.z);
+    SHARED.uHero.value.set(player.x, player.y + 1.4, player.z);
     this.hero.rite = phase === "gift" ? Math.min(1, night.phaseTime * 0.7, night.left * 1.2) : 0;
     blaze.begin(); lightning.begin(); this.rings.begin();
     this.hero.update(night, step, camera, blaze, this.smoke, this.sparks, lightning);

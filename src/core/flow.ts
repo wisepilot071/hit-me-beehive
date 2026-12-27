@@ -16,7 +16,7 @@ export class Flow {
 
   constructor(private readonly app: App) {
     FINISH.fine = app.stage.quality.fine;
-    this.scene = new TitleScene(app.save.data.dress);
+    this.scene = new TitleScene();
   }
 
   async start(): Promise<void> {
@@ -76,14 +76,13 @@ export class Flow {
       const session = new Session(this.app, seed, from);
       this.session = session;
       const way = await session.run(() => card.remove());
-      if (way === "done") save.data.night = null;
+      // The town and the powers stay, and the next night begins at the first tower.
+      if (way === "done") { from = save.data.night = session.night.encore(); save.write(); }
       this.stand(0);
       this.session = null;
-      const again = way === "done" && (await endScreen(screens, session.night, save.data.dress)) === "again";
+      const again = way === "done" && (await endScreen(screens, session.night)) === "again";
       session.dispose();
       if (!again) return;
-      // The town keeps what was built, and the next night begins at the first tower.
-      from = null;
     }
   }
 }

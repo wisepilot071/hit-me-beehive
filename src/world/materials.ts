@@ -15,8 +15,8 @@ export const SHARED = {
   /** Power of lanterns and stall lights. Falls to 0 when every light fails. */
   uLamps: { value: 1 },
   uGrain: { value: null as THREE.Texture | null },
-  /** Middle of the chair. Streaks between it and the camera fade, so that the player always finds it. */
-  uChair: { value: new THREE.Vector3() },
+  /** Middle of the player. Streaks between it and the camera fade, so that they are always easy to find. */
+  uHero: { value: new THREE.Vector3() },
   /** Burnt places: middle and reach, and when they caught fire. */
   uScorch: { value: Array.from({ length: SCORCHES }, () => new THREE.Vector4(0, -99, 0, 0)) },
   uScorchAt: { value: new Array<number>(SCORCHES).fill(0) },

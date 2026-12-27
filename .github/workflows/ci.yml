@@ -31,7 +31,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       # Runners have no graphics card, so only the menu tests run here. The full run is described in docs/TESTING.md.
-      - run: npx playwright test -g "reload|blocks saving|link"
+      - run: npx playwright test -g "judges|blocks saving|without 3D"
 
   publish:
     if: github.ref == 'refs/heads/main'

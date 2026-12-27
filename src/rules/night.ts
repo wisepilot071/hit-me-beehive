@@ -81,6 +81,9 @@ export class Night {
     return { tower: this.tower, hits: this.runners.map(({ hits }) => hits), hitsAt: [...player.hitsAt], light: Math.floor(player.light), powers: [...player.powers], grades: { ...player.grades }, projects: [...this.projects] };
   }
 
+  /** What stays for one more night: the town, the light and the powers. Hits are counted from zero. */
+  encore(): Progress { return { ...this.progress(), tower: 0, hits: [], hitsAt: [] }; }
+
   get player(): Runner { return this.runners[0]!; }
   get def(): TowerDef { return TOWERS[this.tower]!; }
   get plaza(): Plaza { return this.map.plazas[this.tower]!; }

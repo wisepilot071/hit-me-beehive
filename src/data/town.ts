@@ -15,11 +15,6 @@ export const BLOCKS: readonly (readonly BlockKind[])[] = [
   ["temple", "homes", "harbour", "homes"],
 ];
 
-export const STREET_NAMES = {
-  across: ["Hill Road", "Lantern Street", "Clock Street", "River Street", "Harbour Road"],
-  along: ["West Gate", "Paper Lane", "Drum Avenue", "Silver Street", "East Gate"],
-} as const;
-
 export type PowerId = "thunder" | "orb" | "heal" | "rush" | "devil" | "phoenix" | "still" | "crown";
 export type TowerShapeId = "gate" | "shelf" | "mirror" | "twins" | "cat" | "sun" | "queen";
 

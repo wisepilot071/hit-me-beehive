@@ -10,6 +10,7 @@
 - **Numbers live in `src/data`.** Changing difficulty must never need a change in `src/rules`. Run `npm run balance` afterwards.
 - **Words live in `src/data/text.ts`.** English only. A test fails when any other script appears in the source.
 - **Files stay under 300 lines.** Split by what a part does, not by size alone.
-- **Create nothing during a barrage.** Reuse pools and instances.
-- **Every light that fills the picture goes through the flash guard** in `src/rules/flash.ts`. There is no setting that turns it off.
+- **Create nothing while a tower fires.** Reuse pools and instances.
+- **Nothing goes around the flash limiter** in `src/camera/gentle.ts`. There is no setting that turns it off.
+- **Nobody walks through walls.** Whatever stands in a street is also a solid in `src/rules/townMap.ts`.
 - **The statue never fights, speaks, jokes, falls or takes damage.** Guan Yu is a deity whom people worship today.

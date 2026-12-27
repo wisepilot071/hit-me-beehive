@@ -1,4 +1,4 @@
-/** Seeded random numbers: the same seed always gives the same barrage. */
+/** Seeded random numbers: the same seed always gives the same night. */
 export interface Random {
   /** 0 up to, not including, 1. */
   next(): number;
@@ -26,11 +26,4 @@ export function createRandom(seed: number): Random {
     bell: () => (next() + next() + next() + next() - 2) * 1.2,
     pick: (items) => items[Math.floor(next() * items.length)]!,
   };
-}
-
-/** Turns any text, such as a date, into a seed. */
-export function seedFrom(text: string): number {
-  let hash = 2166136261;
-  for (let index = 0; index < text.length; index += 1) hash = Math.imul(hash ^ text.charCodeAt(index), 16777619);
-  return hash >>> 0;
 }

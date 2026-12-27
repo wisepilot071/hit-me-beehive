@@ -1,7 +1,7 @@
 {
   "name": "hit-me-beehive",
   "version": "1.0.0",
-  "description": "A 3D browser game about the Yanshui Beehive Fireworks Festival, where getting hit is how you save the town.",
+  "description": "A 3D browser game about the Yanshui Beehive Fireworks Festival, where getting hit makes you strong.",
   "license": "MIT",
   "private": true,
   "type": "module",
@@ -15,7 +15,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:browser": "playwright test",
-    "balance": "vitest run tests/balance --reporter=verbose"
+    "balance": "vitest run tests/town/night.test.ts --disable-console-intercept"
   },
   "dependencies": {
     "postprocessing": "6.39.6",

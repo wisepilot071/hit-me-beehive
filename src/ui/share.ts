@@ -1,14 +1,13 @@
-import { drawMark } from "../characters/marks";
-import type { Dress } from "../characters/marks";
-import { CAPES } from "../data/palettes";
+import { drawFlame } from "../characters/marks";
+import { CAPE } from "../data/palettes";
 import { say, TEXT } from "../data/text";
 import { createRandom } from "../core/random";
 import { button, el, sheet, type Screens } from "./dom";
 
-export interface ShareFacts { dress: Dress; hits: number; powers: number; wear: number; link: string }
+export interface ShareFacts { hits: number; powers: number; wear: number; link: string }
 
 /** A 1200 x 630 picture: the player's own helmet with its real damage, and one sentence. */
-export function shareCard({ dress, hits, powers, wear }: ShareFacts): HTMLCanvasElement {
+export function shareCard({ hits, powers, wear }: ShareFacts): HTMLCanvasElement {
   const canvas = el("canvas"), pen = canvas.getContext("2d")!, random = createRandom(hits + 7);
   canvas.width = 1200; canvas.height = 630;
   pen.fillStyle = "#101A4E"; pen.fillRect(0, 0, 1200, 630);
@@ -17,9 +16,9 @@ export function shareCard({ dress, hits, powers, wear }: ShareFacts): HTMLCanvas
   for (let scrap = 0; scrap < 520; scrap += 1) { pen.fillStyle = random.chance(0.12) ? "#E6D9BC" : random.chance(0.5) ? "#5CC8FF" : "#FF7AC0"; const y = 630 - Math.pow(random.next(), 2.2) * 150; pen.save(); pen.translate(random.range(0, 1200), y); pen.rotate(random.range(0, 3)); pen.fillRect(-7, -4, random.range(8, 18), random.range(5, 10)); pen.restore(); }
   pen.save();
   pen.translate(300, 300);
-  pen.fillStyle = CAPES[dress.cape] ?? CAPES[0]; pen.beginPath(); pen.moveTo(-138, 120); pen.lineTo(138, 120); for (let fold = 0; fold <= 8; fold += 1) pen.lineTo(226 - fold * 56.5, 258 + (fold % 2) * 26); pen.fill();
+  pen.fillStyle = CAPE; pen.beginPath(); pen.moveTo(-138, 120); pen.lineTo(138, 120); for (let fold = 0; fold <= 8; fold += 1) pen.lineTo(226 - fold * 56.5, 258 + (fold % 2) * 26); pen.fill();
   pen.fillStyle = "#F1ECDF"; pen.beginPath(); pen.ellipse(0, -10, 190, 196, 0, 0, 7); pen.fill(); pen.fillRect(-150, 60, 300, 100);
-  drawMark(pen, dress.mark, -44, -196, 88, "#2E5BE8");
+  drawFlame(pen, -44, -196, 88, "#2E5BE8");
   pen.fillStyle = "#1D1518"; pen.beginPath(); pen.moveTo(-164, -70); pen.lineTo(164, -70); pen.lineTo(146, 84); pen.lineTo(-146, 84); pen.fill();
   pen.fillStyle = "#3D7DD8"; pen.fillRect(-26, -52, 52, 118); pen.fillStyle = "#FFC21A"; for (let dot = 0; dot < 28; dot += 1) pen.fillRect(-21 + (dot % 4) * 12, -46 + Math.floor(dot / 4) * 16, 6, 9);
   // The soot and the cracks are the ones from this night.

@@ -8,18 +8,17 @@ The Yanshui Beehive Fireworks Festival takes place in Yanshui, in the south of T
 
 | Real festival | In the game |
 | --- | --- |
-| Burnt red paper lies deep enough to shovel | Streets start grey and turn red, up to 25 cm deep |
-| Towers of slatted shelves, wrapped in red with gold writing | Every tower is built from one tilted honeycomb shelf |
-| Technicians tear the red paper off just before the fuse is lit | The wrapping tears away during the silence |
-| A strange silence falls before a barrage | The drum stops, and only breathing is left |
-| The first rockets go high, then the fire comes in flat | One lone whistle, then the waves |
-| Rockets skid on the road and bounce off houses | Skids everywhere, and one bounce off each wall in the Gorge |
-| Air that turns solid amber, with dark helmets in front of it | Fog, smoke and rim light take the colour of the fire |
-| Oversized coats, full-face helmets, a towel around the neck | The bearers' outline |
-| People stamp and jump to shake embers off | Bouncing on the beat |
-| The chair is rocked over a pile of burning paper money | Paper-money fires, where luck is banked |
-| Towers shaped like animals | The Cat, designed from scratch |
-| Processions through several routes at once | Five routes, A to E |
+| Towers of slatted shelves, wrapped in paper with gold writing | Every tower is built from tilted honeycomb shelves, each in its own colour |
+| Technicians tear the paper off just before the fuse is lit | The wrapping tears away in the last seconds of the race |
+| Several towers burn in different parts of town on one night | Eight towers call one after another, all over town |
+| The first rockets go high, then the fire comes in flat | Lobs with landing rings, and darts that sweep over the square |
+| Rockets skid down the streets and past the houses | Street rockets that run through town and turn corners |
+| Oversized coats, full-face helmets, a towel around the neck | How everybody in the game is dressed |
+| People count their burn holes with pride | Burnt cloth is the score, and there is a button to look at it |
+| People stamp and jump to shake embers off | Bouncing, and a crowd that jumps |
+| Smoke lit from inside, with dark helmets in front of it | Air that takes the colour of the fire |
+| Towers shaped like animals | The tower at the Cinema Square, designed from scratch |
+| Firecrackers drove the sickness out in 1885 | The devils are sicknesses, and only fire beats them |
 
 ## Sources
 
@@ -36,4 +35,4 @@ These were studied and not copied. Nothing from them is in the game.
 
 ## Respect
 
-Guan Yu is worshipped today. In the game he is a calm seated shape, lit from behind. He never fights, speaks, falls or takes damage. When the chair sinks, the bearers put their bodies under it. Illness is only ever a dark window and one quiet line. The families, their names and their lines are invented.
+Guan Yu is worshipped today. In the game he rests in his chair in the temple, calm, and takes no part. He never fights, speaks, falls or takes damage. The devils are invented sicknesses and not figures from any religion. The people, their names and their shops are invented as well.

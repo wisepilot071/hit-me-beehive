@@ -7,13 +7,13 @@ export const TEXT = {
     heading: "One night. Eight towers.", go: "Run",
     lines: ["Eight devils of sickness sleep in eight rocket towers.", "Every rocket that hits you makes you stronger. Seven rivals want the same rockets.", "Beat each devil, take its power, rebuild the town and become its mayor."],
   },
-  menu: { heading: "Yanshui tonight", go: "Run to tower {number}", again: "New night", towers: "Start at a tower", tower: "{number}. {name}", locked: "Beat the towers before it", best: "Best night: {hits} hits", settings: "Settings", kept: "Your town and your powers are kept." },
+  menu: { heading: "Yanshui tonight", go: "Run to tower {number}", again: "New night", towers: "Start at a tower", locked: "Beat the towers before it", best: "Best night: {hits} hits", settings: "Settings" },
   /** The line at the top of the picture. */
   goal: {
     race: "Run to {tower}", there: "Get ready. It fires in {left}", fire: "Get hit! {left}", tally: "{hits} hits at {tower}", short: "{need} hits wake the devil. It fires again!", wake: "{devil} is awake",
     devil: "Get hit to charge, then flash through {devil}", gift: "You took {power}", build: "Build your town", crowned: "The night is over",
   },
-  play: { hits: "hits", here: "{hits} of {need} here", light: "light", row: "x{row}", you: "You", charge: "Charge {charge}", ready: "Flash through it!", votes: "votes", breath: "Breath", missed: "missed", rider: "E: ride", off: "E: get off", burnt: "Coat {share}% burnt", selfie: "You, right now", incoming: "Rocket in the street!", first: "You lead!", passed: "{name} passed you", overtook: "You passed {name}", tower: "Tower {number}", locked: "It drew back into the tower. Get hit again!" },
+  play: { hits: "hits", here: "{hits} of {need} here", light: "light", row: "x{row}", you: "You", charge: "Charge {charge}", ready: "Flash through it!", rider: "E: ride", off: "E: get off", burnt: "Coat {share}% burnt", selfie: "You, right now", first: "You lead!", passed: "{name} passed you", overtook: "You passed {name}", tower: "Tower {number}", locked: "It drew back into the tower. Get hit again!" },
   touch: { jump: "Jump", run: "Run", flash: "Flash", power: "Power", ride: "Ride", see: "See me", pause: "Pause" },
   teach: {
     move: { keys: "Run with WASD or the arrow keys", touch: "Drag on the left to run, on the right to look" },
@@ -41,9 +41,9 @@ export const TEXT = {
     crown: { name: "Crown of Fire", line: "Everything at once. The town has never seen this." },
   },
   grades: ["", "I", "II", "III"],
-  gift: { heading: "New power", grade: "Strength {grade}", why: "{hits} hits at {tower}", use: "Press Q to use it", tap: "Tap Power to use it" },
+  gift: { use: "Press Q to use it", tap: "Tap Power to use it" },
   build: {
-    heading: "Light for the town", have: "You carry {light} light", cost: "{cost} light, +{votes} votes", done: "Run on to {tower}", last: "Let the town vote", built: "Built", poor: "Needs {cost} light",
+    heading: "Light for the town", have: "You carry {light} light", cost: "{cost} light, +{votes} votes", done: "Run on to {tower}", last: "Let the town vote", poor: "Needs {cost} light",
     lamps: { name: "New street lamps", line: "No dark corner is left." }, blossom: { name: "Cherry blossom", line: "Every tree in town flowers." }, shops: { name: "Open the shops", line: "Windows light up in every street." }, fountain: { name: "Park fountain", line: "Water and colours in Willow Park." },
     billboards: { name: "Bright billboards", line: "The roofs start to talk." }, boats: { name: "Lantern boats", line: "A hundred lights on the harbour." }, wheel: { name: "Harbour wheel", line: "Seen from every street." }, statue: { name: "A statue of you", line: "In front of the town hall. Too much? No." },
   },

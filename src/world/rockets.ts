@@ -15,10 +15,10 @@ const MOVE = `
     float shake = (t + aLook.y) * 21.0 + aLook.z * 40.0;
     return place + vec3(sin(shake), cos(shake * 1.3), sin(shake * 0.8 + 2.0)) * 0.045;
   }
-  uniform vec3 uChair;
+  uniform vec3 uHero;
   /** 0 right in front of the chair, 1 anywhere else. */
   float clearView(vec3 p) {
-    vec3 line = uChair - cameraPosition;
+    vec3 line = uHero - cameraPosition;
     float along = dot(p - cameraPosition, line) / dot(line, line), aside = length(p - cameraPosition - line * clamp(along, 0.0, 1.0));
     return max(smoothstep(0.7, 2.5, aside), smoothstep(0.92, 1.12, along));
   }
@@ -71,7 +71,7 @@ export class RocketField {
 
   private heads(): THREE.Mesh {
     const material = new THREE.ShaderMaterial({
-      uniforms: { uTime: SHARED.uTime, uFire: SHARED.uFire, uChair: SHARED.uChair, ...FOG.uniforms() },
+      uniforms: { uTime: SHARED.uTime, uFire: SHARED.uFire, uHero: SHARED.uHero, ...FOG.uniforms() },
       fog: true,
       vertexShader: `${MOVE}
         attribute float tube;
@@ -108,7 +108,7 @@ export class RocketField {
     geometry.setAttribute("position", new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3));
     geometry.setIndex([0, 1, 2, 0, 2, 3]);
     const material = new THREE.ShaderMaterial({
-      uniforms: { uTime: SHARED.uTime, uFire: SHARED.uFire, uChair: SHARED.uChair, uTracer: this.tint, uHead: { value: new THREE.Color("#FFFFFF") }, ...FOG.uniforms() },
+      uniforms: { uTime: SHARED.uTime, uFire: SHARED.uFire, uHero: SHARED.uHero, uTracer: this.tint, uHead: { value: new THREE.Color("#FFFFFF") }, ...FOG.uniforms() },
       fog: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
       vertexShader: `${MOVE}
         varying vec2 vUv2;

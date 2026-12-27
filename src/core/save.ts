@@ -1,4 +1,3 @@
-import type { Dress } from "../characters/marks";
 import type { Progress as Kept } from "../rules/night";
 import type { QualityChoice } from "./quality";
 
@@ -6,7 +5,6 @@ export interface Settings { music: number; effects: number; calm: boolean; quali
 
 export interface Progress {
   version: 2;
-  dress: Dress;
   /** The night that is still running, to go on after a break. */
   night: Kept | null;
   /** Hits of the best finished night, and how often this player became mayor. */
@@ -22,7 +20,7 @@ export interface Progress {
 const KEY = "hit-me";
 
 export const fresh = (): Progress => ({
-  version: 2, dress: { mark: "flame", cape: 0 }, night: null, best: 0, mayor: 0, reached: 0, taught: [], seen: false,
+  version: 2, night: null, best: 0, mayor: 0, reached: 0, taught: [], seen: false,
   settings: { music: 0.7, effects: 0.9, calm: matchMedia("(prefers-reduced-motion: reduce)").matches, quality: "auto", large: false, left: false, open: false },
 });
 
@@ -37,7 +35,7 @@ export class Save {
       if (!text) return;
       const stored = JSON.parse(text) as Partial<Progress>, base = fresh();
       if (stored.version !== 2) return;
-      this.data = { ...base, ...stored, settings: { ...base.settings, ...stored.settings }, dress: { ...base.dress, ...stored.dress } };
+      this.data = { ...base, ...stored, settings: { ...base.settings, ...stored.settings } };
     } catch { this.blocked = true; }
   }
 

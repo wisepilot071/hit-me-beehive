@@ -70,6 +70,11 @@ describe("the night", () => {
     const night = new Night(5); expect(night.build("lamps")).toBe(false); night.player.light = 30; const before = night.votes(night.player);
     expect(night.build("lamps")).toBe(true); expect(night.build("lamps")).toBe(false); expect(night.votes(night.player)).toBeGreaterThan(before);
   });
+  it("the town and the powers stay for one more night, the hits do not", () => {
+    const night = new Night(6), { player } = night; takeHit(player, 0, 30); player.light = 99; night.build("lamps"); player.powers = ["thunder"]; player.grades = { thunder: 2 };
+    const next = new Night(7, night.encore());
+    expect(next).toMatchObject({ tower: 0, projects: ["lamps"] }); expect(next.player).toMatchObject({ hits: 0, light: 74, powers: ["thunder"], grades: { thunder: 2 } });
+  });
   it("a power has to gather strength before it can be used again", () => { const runner = createRunner(0, "You", map.spawn); runner.powers = [TOWERS[0]!.power]; expect(usePower(runner)).toBe("thunder"); runner.using = null; expect(usePower(runner)).toBeNull(); });
 });
 

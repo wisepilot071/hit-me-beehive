@@ -5,51 +5,49 @@
 | Command | What it checks |
 | --- | --- |
 | `npm run typecheck` | Types |
-| `npm test` | Rules and balance, without a screen, in about 10 seconds |
-| `npm run balance` | Only the balance tests, with details |
+| `npm test` | Rules, camera, words and three whole nights, without a screen, in about 10 seconds |
+| `npm run balance` | Only the whole nights, with their numbers |
 | `npm run build && npm run test:browser` | The real build in a real browser. First run `npx playwright install chromium`, or set `PLAYWRIGHT_CHANNEL=chrome` to use an installed Chrome |
 
 ## What the tests protect
 
-- **Rules:** the luck formula, the chain, coats and visor, the beat, falls and checkpoints, all seven fortunes.
-- **Fairness:** every arena, fire and window can be reached. The gift cloth always shows exactly three gifts and never two "press Q" gifts. Envelopes are never idle.
-- **Repeatable luck:** the same seed gives the same barrage.
-- **New tries:** spent luck stays spent, and nothing earned before the fire is lost.
-- **Language:** no character outside plain English text in the words or anywhere in the source.
-- **Flash safety:** the guard is tested against random strobes. The browser test then measures the finished picture of three of the loudest barrages while the chair catches every fireball. It allows at most three flashes in any second, for the whole picture and for each twelfth of it. A strobe that blinks eight times a second must also reach the screen as three flashes at most, even on a slowed computer. The counter has a test of its own.
-- **Browser:** a new player gets hit, wakes a window and reaches the next route by keyboard. Progress survives a reload. The game works when saving is blocked. Challenge links work, and broken ones are ignored. Pausing at the last moment cannot freeze a new try, held keys survive loading, a gamepad works in the menus, and a browser without 3D gets a clear message.
+- **Nobody inside walls.** Three bots play whole nights. In every step, all eight runners are checked against every solid thing in town. The camera is checked at every house while a player leans on its walls.
+- **The night can be won.** The three bots have low, middle and high skill, and each of them becomes the last one standing at tower 8.
+- **Rules:** sprinting and breath, bouncing, landing rings, street rockets, stopped time, hits for each tower, towers that fire again, charge and blow, the strength of a power, light and votes, and what stays for the next night.
+- **Words:** plain English letters only, in the texts and anywhere in the source. Every tower, power and project has its words. No file grows beyond 300 lines.
+- **Flash safety:** the browser test measures the finished picture at three of the brightest moments, while a player stands in every rocket and uses every power without a break. It allows at most three flashes in any second, for the whole picture and for each twelfth of it. A strobe that blinks eight times a second must also reach the screen as three flashes at most, even on a slowed computer. The counter has a test of its own.
+- **Browser:** a new player runs with the keyboard, gets hit, beats the first devil, takes its power, builds and runs on. A night goes on after a reload. The vote names a mayor. The game works when saving is blocked, pausing stops the night, a gamepad works in the menus, and a browser without 3D gets a clear message.
+
+On every push GitHub runs the rules and the tests of the menus. Its machines have no graphics card, so the long browser tests run on a computer with one.
 
 ## Balance
 
-Three bots play the real rules: careful, average and reckless (`tests/balance/bots.ts`). Measured on Bearer, four runs per stage:
+Bots play the real rules (`tests/town/pilot.ts`):
 
-| Bot | Windows woken | Time in the streets | Rockets taken | Finishes every stage |
+| Skill | Night | Fires needed at towers 1 to 8 | Hits | Rivals' best |
 | --- | --- | --- | --- | --- |
-| Careful | 49% | 20 min | 4,700 | Yes |
-| Average | 70% | 20 min | 5,300 | Yes |
-| Reckless | 75% | 22 min | 6,700 | Yes |
+| Low | 13 min | 1 1 1 1 2 1 2 2 | 802 | 544 |
+| Middle | 16 min | 1 1 1 1 1 1 3 4 | 729 | 577 |
+| High | 14 min | 1 1 2 1 1 1 2 3 | 794 | 541 |
 
-The time does not include menus, gifts, reading and choosing. Bots do none of that.
+The time leaves out menus and building. Bots flash and use powers without thinking, so a new player should plan a little more time.
 
 ## Speed
 
-Measured in Chrome on an NVIDIA RTX 2050 laptop at 1920 x 1080, during the climax, with the frame limit switched off:
+Measured in Chrome on an NVIDIA RTX 2050 laptop at 1920 x 1080, with the frame limit switched off:
 
 | Scene | Quality | Average frame | Draw calls |
 | --- | --- | --- | --- |
-| The Long Shelf | High | 8.5 ms | 64 |
-| The Cat | High | 12.6 ms | 67 |
-| The Queen | High | 8.3 ms | 80 |
-| The Mirror | High | 7.0 ms | 68 |
-| Ten Thousand Suns | High | 8.2 ms | 71 |
-| Ten Thousand Suns | Low | 1.8 ms | 48 |
+| Running through the streets | High | 7.0 ms | 205 |
+| Tower 2 fires | High | 7.6 ms | 176 |
+| Tower 5 fires | High | 7.5 ms | 167 |
+| Tower 8 fires | High | 7.9 ms | 206 |
+| Tower 8 fires | Low | 3.0 ms | 107 |
 
-60 pictures a second need less than 16.7 ms. On a first visit a street needs up to 4 seconds to prepare, and its name is shown meanwhile. The download is about 0.4 MB compressed.
+60 pictures a second need less than 16.7 ms. The town needs about 2 to 6 seconds to prepare, and the name of the first tower is shown meanwhile. The download is about 0.5 MB.
 
-**Without a graphics card** the game starts at the lowest detail. The menu tests run that way on every push.
-
-**Phones.** Touch play and layout were checked in Chrome's phone emulation at 390 x 844 and 844 x 390. With the processor slowed six times, the title appears after about 2 seconds, a route is ready after 1 to 3 seconds, and the climax runs at about 50 pictures a second. This does not slow the graphics chip, so it is a hint and not proof. The game has not been measured on a real phone yet.
+**Phones.** Layout and touch buttons were checked in Chrome's phone emulation at 390 x 844 and 844 x 390. The game has not been measured on a real phone yet.
 
 ## Looking inside a running game
 
-The page has a `hitMe` object for tests. `hitMe.flow.session.route.state` is the state of the current route. Nothing in the game uses it.
+The page has a `hitMe` object for tests. `hitMe.flow.session.night` is the state of the running night. Nothing in the game uses it.
