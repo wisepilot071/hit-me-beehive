@@ -1,5 +1,5 @@
 import { GIFT_POWER } from "../data/gifts";
-import { CHAIR, SICKNESS, STREET } from "../data/tuning";
+import { BEAT_LAG, CHAIR, SICKNESS, STREET } from "../data/tuning";
 import { lean, shakeOff, standing } from "./damage";
 import { clamp, distance, forward, right, turnTowards, yawTo, type Spot } from "./geometry";
 import { growChain } from "./luck";
@@ -90,7 +90,7 @@ export function bounce(state: RouteState): void {
   if (chair.hop > 0.08 || state.phase === "lifted" || state.phase === "over" || state.phase === "done") return;
   chair.hop = CHAIR.hopTime;
   if (!drumming(state)) { events.push({ type: "bounce", result: "free", chain: state.chain }); return; }
-  const sure = state.sureBeats > 0, offset = clock.offset, on = (sure || Math.abs(offset) <= beatWindow(state)) && clock.nearest !== state.lastBeat;
+  const sure = state.sureBeats > 0, offset = clock.offset - (sure ? 0 : BEAT_LAG), on = (sure || Math.abs(offset) <= beatWindow(state)) && clock.nearest !== state.lastBeat;
   if (on) {
     if (sure) state.sureBeats -= 1;
     state.lastBeat = clock.nearest;

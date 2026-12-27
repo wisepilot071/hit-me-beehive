@@ -82,7 +82,11 @@ export class Sound {
       case "fall": rockets.boom(0.6); tone(mixer, effects, { wave: "sawtooth", from: 220, to: 80, seconds: 0.8, loud: 0.12 }); break;
       case "volunteer": case "help": case "envelope": case "pair": tone(mixer, effects, { wave: "triangle", from: 523, seconds: 0.16, loud: 0.17 }); tone(mixer, effects, { wave: "triangle", from: 784, seconds: 0.34, loud: 0.17, at: now + 0.12 }); break;
       case "cat": tone(mixer, effects, { wave: "sine", from: 620, to: 880, seconds: 0.16, loud: 0.14 }); tone(mixer, effects, { wave: "sine", from: 880, to: 560, seconds: 0.3, loud: 0.12, at: now + 0.15 }); break;
-      case "phase": if (event.phase === "cheer") gong(mixer, now, 0.22); break;
+      case "phase":
+        if (event.phase === "cheer") gong(mixer, now, 0.22);
+        // The first rocket flies alone: one long whistle out of the silence.
+        if (event.phase === "barrage" && state.barrage?.part === "lead") { mixer.hush(false); rockets.whistle(0.3, 1.15, 0.75); }
+        break;
       default: break;
     }
   }
@@ -93,14 +97,13 @@ export class Sound {
     if (!mixer) return;
     const { clock, phase, barrage, chain, body, stage } = state;
     // After the very last rocket nobody cheers for a while. Everybody looks at the sky.
-    const dawn = stage.id === "finale" && state.station === 5 && phase === "cheer", quiet = !drumming(state) || dawn;
+    const dawn = stage.id === "finale" && state.station === 5 && phase === "cheer", whistling = phase === "barrage" && barrage?.part === "lead", quiet = (!drumming(state) && !whistling) || dawn;
     if (quiet !== this.hushed) { this.hushed = quiet; mixer.hush(quiet); }
-    if (barrage?.part === "lead" && this.hushed) { this.hushed = false; mixer.hush(false); }
     const length = 60 / clock.bpm / 2, half = Math.floor(clock.beat * 2) + 1, wait = half * length - clock.time;
     if (wait < AHEAD && half !== this.half) {
       this.half = half;
       const at = mixer.context.currentTime + wait;
-      if (!quiet) {
+      if (!quiet && !whistling) {
         if (half % 2 === 0) strikeDrum(mixer, half / 2, at, phase === "barrage" ? 1 : 0.6);
         playStep(mixer, half, at, length, stage.id === "night" ? 6 : RUN.indexOf(stage.id), phase === "walk");
       }

@@ -49,9 +49,12 @@ export class Session {
     this.first = request.stage === "temple";
   }
 
-  run(): Promise<RunReport> {
+  async run(): Promise<RunReport> {
     const { app, view } = this, { stage, input, camera, sound, visor } = app;
     app.screens.clear();
+    this.hud.root.hidden = true;
+    await stage.warm(view.scene);
+    this.hud.root.hidden = false;
     stage.useScene(view.scene);
     stage.paused = false;
     stage.onLevel = () => { view.setQuality(stage.quality); };

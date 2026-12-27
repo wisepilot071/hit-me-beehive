@@ -14,6 +14,9 @@ export const CHAIR = {
   stumbleTime: 0.7,
 } as const;
 
+/** Light and sound reach the player a little after the rules' clock, so a perfect tap arrives this late. In seconds. */
+export const BEAT_LAG = 0.028;
+
 export const LUCK = { facing: 2, turned: 1, turnedWithCape: 1.5, chainStart: 1, chainStep: 0.1, chainTop: 3, shout: 2 } as const;
 
 export const SHOUT = { seconds: 4, perBarrage: 3, reach: 9, bend: 26, damage: 2 } as const;

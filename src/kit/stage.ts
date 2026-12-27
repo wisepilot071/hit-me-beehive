@@ -4,6 +4,8 @@ import { BloomEffect, EffectComposer, EffectPass, NoiseEffect, RenderPass, ToneM
 import { createJudge, LEVELS, type Quality } from "../core/quality";
 
 export const STEP = 1 / 60;
+/** A slow driver may not hold the game back for longer than this, in milliseconds. */
+const WARM_LIMIT = 6000;
 
 export interface Stage {
   readonly renderer: THREE.WebGLRenderer;
@@ -20,6 +22,8 @@ export interface Stage {
   setLevel(level: number, fixed: boolean): void;
   /** Shows another scene from the next picture on. */
   useScene(scene: THREE.Scene): void;
+  /** Prepares a scene for the graphics card in the background, so that its first picture does not freeze the game. */
+  warm(scene: THREE.Scene): Promise<void>;
   start(): void;
 }
 
@@ -32,6 +36,8 @@ export function createStage(parent: HTMLElement, firstLevel: number): Stage {
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.info.autoReset = false;
+  // Asking for shader errors makes the browser wait for the driver, so only development does it.
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
   const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 420);
   const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType });
   const bloom = new BloomEffect({ mipmapBlur: true, intensity: 0.95, luminanceThreshold: 0.72, luminanceSmoothing: 0.25, radius: 0.72 });
@@ -86,6 +92,13 @@ export function createStage(parent: HTMLElement, firstLevel: number): Stage {
       stage.onLevel?.(level);
     },
     useScene(scene) { base.mainScene = scene; },
+    async warm(scene) {
+      // Shaders differ between the screen and the glow pass, so they are prepared for the one that is really used.
+      renderer.setRenderTarget(composer.inputBuffer);
+      const ready = renderer.compileAsync(scene, camera);
+      renderer.setRenderTarget(null);
+      await Promise.race([ready.then(() => undefined, () => undefined), new Promise<void>((resolve) => { setTimeout(resolve, WARM_LIMIT); })]);
+    },
     start() { last = performance.now(); renderer.setAnimationLoop(tick); },
   };
 

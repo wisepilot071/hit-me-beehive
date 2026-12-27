@@ -120,8 +120,9 @@ export class Flow {
   }
 
   private async play(request: ConstructorParameters<typeof Session>[1]): Promise<RunReport> {
-    this.session = new Session(this.app, request);
-    const report = await this.session.run();
+    const session = new Session(this.app, request);
+    this.session = session;
+    const report = await session.run();
     this.session = null;
     return report;
   }

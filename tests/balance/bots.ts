@@ -5,6 +5,7 @@ import type { StageId } from "../../src/data/stages";
 import { forward, right, type Spot } from "../../src/rules/geometry";
 import { objective } from "../../src/rules/chair";
 import { Route, type RouteOptions } from "../../src/rules/route";
+import { BEAT_LAG } from "../../src/data/tuning";
 import { REST, type Command, type RouteEvent } from "../../src/rules/state";
 
 /** How a kind of player behaves. Three bots stand in for careful, average and reckless people. */
@@ -56,7 +57,7 @@ function drive(bot: Habits, route: Route, report: Report): void {
     const fire = state.phase === "barrage";
     if (clock.nearest !== planned && clock.offset > -0.22) {
       planned = clock.nearest;
-      if (random.chance(bot.bounces) && (fire || state.volunteer || state.coughs.length > 0)) press = now - clock.offset + random.bell() * bot.timing;
+      if (random.chance(bot.bounces) && (fire || state.volunteer || state.coughs.length > 0)) press = now - clock.offset + BEAT_LAG + random.bell() * bot.timing;
     }
     if (press > 0 && now >= press) { command.bounce = true; press = -1; }
     let goal: Spot = objective(state);
