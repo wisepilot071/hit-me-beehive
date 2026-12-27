@@ -8,7 +8,7 @@ const CELL = 6;
 const keyOf = (cx: number, cz: number): number => (cx + 500) * 1000 + cz + 500;
 
 /**
- * Paints the light of all small lamps into a mesh once, while the stage is built. Hundreds of lanterns then colour walls, road and
+ * Paints the light of all small lamps into a mesh once, while the town is built. Hundreds of lanterns then colour walls, road and
  * people without costing anything during play.
  */
 export function bakeLamps(geometry: THREE.BufferGeometry, lamps: readonly Lamp[], attribute = "position", power = 1): void {

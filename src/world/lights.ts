@@ -27,7 +27,7 @@ function lanternPaper(): THREE.CanvasTexture {
   return texture;
 }
 
-/** All small lights of a stage. They are glowing shapes with a halo, never real lights, so there can be hundreds. */
+/** All small lights of the town. They are glowing shapes with a halo, never real lights, so there can be hundreds. */
 export class Lamps {
   readonly group = new THREE.Group();
 

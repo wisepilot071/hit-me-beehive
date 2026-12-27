@@ -47,6 +47,8 @@ export class DevilView {
     this.falling = Math.max(0, this.falling - dt * 0.9);
     const wanted = devil ? 1 : this.falling;
     this.seen += (wanted - this.seen) * Math.min(1, dt * 3.2);
+    // A beaten devil never stands in front of the picture of the winner.
+    if (!devil && Math.hypot(camera.x - this.last.x, camera.z - this.last.z) < 4) this.seen = 0;
     this.group.visible = this.seen > 0.02;
     if (!this.group.visible) return;
     if (devil) { this.last = { x: devil.x, z: devil.z, yaw: devil.yaw }; this.marks.uMark.value.set(color); this.people.dress(0, { size }); }

@@ -22,7 +22,7 @@ export const SHARED = {
   uScorchAt: { value: new Array<number>(SCORCHES).fill(0) },
 };
 
-/** Weak devices shade every surface in the simple way. Set before a stage is built. */
+/** Weak devices shade every surface in the simple way. Set before the town is built. */
 export const FINISH = { fine: true };
 export const surface = (options: THREE.MeshLambertMaterialParameters): THREE.Material => (FINISH.fine ? new THREE.MeshStandardMaterial({ ...options, roughness: 0.88, metalness: 0 }) : new THREE.MeshLambertMaterial(options));
 

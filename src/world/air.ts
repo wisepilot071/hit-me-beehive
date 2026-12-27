@@ -5,7 +5,7 @@ import { paperGrain, SHARED } from "./materials";
 /** Lights that make the smoke in the air glow: the tower first, then the floodlight, then flying fire. */
 export const AIR_LIGHTS = 5;
 
-/** What the air of this moment looks like. The stage view fills it in, the effect draws it. */
+/** What the air of this moment looks like. The view of the town fills it in, the effect draws it. */
 export const AIR = {
   uAirAt: { value: Array.from({ length: AIR_LIGHTS }, () => new THREE.Vector4(0, 0, 0, 1)) },
   uAirColor: { value: Array.from({ length: AIR_LIGHTS }, () => new THREE.Color(0)) },
