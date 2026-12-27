@@ -49,7 +49,8 @@ export class Stampede {
   /** The brave ones keep their place around the chair: beside it, and at the edges of what the camera sees. */
   private join(state: RouteState, runner: Runner, index: number, dt: number): number {
     const { chair, layout, phase } = state, place = Math.floor(index / BRAVE), side = place % 2 ? 1 : -1, f = forward(chair.yaw), r = right(chair.yaw), narrow = state.stage.width < 6;
-    const half = state.stage.kind === "street" ? layout.halfWidth - 0.45 : 9, back = phase === "walk" ? 2.6 : 3.8, aside = side * Math.min(half, 2.5 + (place % 4) * 0.85 + (phase === "walk" ? 0 : 0.7)), along = (narrow ? -5.5 : 2.4) - (Math.floor(place / 2) % 7) * back * 0.55 + runner.fear;
+    // The camera looks past the right side of the chair, so people there keep farther away.
+    const half = state.stage.kind === "street" ? layout.halfWidth - 0.45 : 9, back = phase === "walk" ? 2.6 : 3.8, aside = side * Math.min(half, 2.5 + (place % 4) * 0.85 + (phase === "walk" ? 0 : 0.7) + (side > 0 ? 1.2 : 0)), along = (narrow ? -5.5 : 2.4) - (Math.floor(place / 2) % 7) * back * 0.55 + runner.fear;
     let goalX = chair.x + r.x * aside + f.x * along, goalZ = chair.z + r.z * aside + f.z * along;
     if (state.stage.kind === "street" && Math.abs(r.x) > 0.7) goalX = clamp(goalX, -half, half);
     if (runner.mood === "gone") { runner.mood = "join"; runner.x = goalX - f.x * 9; runner.z = goalZ - f.z * 9; }

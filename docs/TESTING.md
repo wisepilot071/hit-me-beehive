@@ -16,7 +16,7 @@
 - **Repeatable luck:** the same seed gives the same barrage.
 - **New tries:** spent luck stays spent, and nothing earned before the fire is lost.
 - **Language:** no character outside plain English text in the words or anywhere in the source.
-- **Flash safety:** the guard is tested against random strobes. The browser test then measures the finished picture of three of the loudest barrages, and allows at most three flashes in any second.
+- **Flash safety:** the guard is tested against random strobes. The browser test then measures the finished picture of three of the loudest barrages while the chair catches every fireball. It allows at most three flashes in any second, for the whole picture and for each twelfth of it. The counter has a test of its own.
 - **Browser:** a new player gets hit, wakes a window and reaches the next route by keyboard. Progress survives a reload. The game works when saving is blocked. Challenge links work, and broken ones are ignored. Pausing at the last moment cannot freeze a new try, held keys survive loading, a gamepad works in the menus, and a browser without 3D gets a clear message.
 
 ## Balance
@@ -25,9 +25,9 @@ Three bots play the real rules: careful, average and reckless (`tests/balance/bo
 
 | Bot | Windows woken | Time in the streets | Rockets taken | Finishes every stage |
 | --- | --- | --- | --- | --- |
-| Careful | 55% | 23 min | 7,400 | Yes |
-| Average | 68% | 24 min | 8,300 | Yes |
-| Reckless | 69% | 26 min | 8,900 | Yes |
+| Careful | 49% | 20 min | 4,700 | Yes |
+| Average | 70% | 20 min | 5,300 | Yes |
+| Reckless | 75% | 22 min | 6,700 | Yes |
 
 The time does not include menus, gifts, reading and choosing. Bots do none of that.
 

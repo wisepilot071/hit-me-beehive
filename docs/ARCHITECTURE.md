@@ -39,7 +39,7 @@ flowchart LR
 
 ## Fireballs and the fleeing town
 
-`rules/fireballs.ts` decides where the big fireballs land and whether the chair is there. `world/fireballs.ts` draws them, and `world/stampede.ts` moves the people who run away, swerve around the chair and come back to cheer. The runners are only a picture: they never touch the rules.
+`rules/fireballs.ts` decides where the big fireballs land and whether the chair is there. `world/fireballs.ts` draws them, and `world/stampede.ts` moves the running crowd: most people flee and swerve around the chair, every third one is brave and runs into the fire beside it. The runners are only a picture: they never touch the rules.
 
 ## Thousands of rockets
 
@@ -47,6 +47,18 @@ flowchart LR
 - **Sky rockets cost nothing after launch.** The graphics card works out their flight from a start, a speed and a birth time.
 - **Two draw calls.** One instanced mesh draws all rockets, another all trails.
 - **The chair stays visible.** Streaks between the camera and the chair fade, and each streak gets dimmer as the sky fills.
+
+## People without a skeleton
+
+`characters/human.ts` builds one person out of tubes and balls: coat, towel, gloves, boots, helmet, visor. Every point knows its bone, and the shader in `humanMaterial.ts` bends hips, knees, shoulders and elbows. Bearers, runners and the standing crowd share that shape and that shader, so hundreds of people cost a handful of draw calls. The same shader paints soot, ragged burn holes, embers and the edge of a fire that creeps up a coat, and lets helmets mirror the flames.
+
+## Air that glows
+
+`world/air.ts` works on the finished picture. For each pixel it adds up the light that smoke scatters towards the eye from five sources: the tower, a floodlight behind the crowd, two fireballs and the strongest street fire. That sum has an exact formula, so there is no marching along the ray. It is what turns people in front of the fire into dark shapes.
+
+## Things that burn
+
+Each stage lists what can catch fire: washing, awnings, signs, crates, coats on a rack. `world/burning.ts` lights the nearest of them when a fireball lands. `world/blaze.ts` draws every flame in one call, and walls and road stay black around it through a short list of burnt places that every surface reads.
 
 ## Fake light
 
