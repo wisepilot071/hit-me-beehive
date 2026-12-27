@@ -65,6 +65,25 @@ const PICTURES: Draw[] = [
   },
 ];
 
+/** The true festival: a dark town, people with a lantern and firecrackers, rockets over the roofs. */
+const FESTIVAL: Draw = (pen, t) => {
+  night(pen, "#101A5E", "#E07AA8"); houses(pen, (index) => ((index * 5) % 7 === 0 ? 0.9 : 0.12));
+  for (let index = 0; index < 6; index += 1) { const part = (t * 0.35 + index / 6) % 1, x = 40 + index * 70; if (part < 0.6) rocket(pen, x + part * 40, H - 60 - part * 330, 70, -1.35, TOWERS[index]!.color); else { pen.globalAlpha = 1 - (part - 0.6) * 2.5; pen.fillStyle = TOWERS[index]!.color; for (let ray = 0; ray < 14; ray += 1) { const angle = ray * 0.449, far = (part - 0.6) * 150; pen.beginPath(); pen.arc(x + 24 + Math.cos(angle) * far, 52 + Math.sin(angle) * far, 3.4, 0, 7); pen.fill(); } pen.globalAlpha = 1; } }
+  for (let index = 0; index < 5; index += 1) { const x = 44 + index * 84; runner(pen, x, H - 16, 1.05, t * 0.45 + index, ["#F2B632", "#5AA9E6", "#F4F7FF", "#8E7CE0", "#3FB8A8"][index]!, ["#5A3E12", "#24406B", "#2E5BE8", "#2A1230", "#E8E4DA"][index]!, "#FF7A9A"); }
+};
+
+/** Said once, before the first night: this festival is real, and it is in Taiwan. */
+export function festivalScreen(screens: Screens, tap: () => void): Promise<void> {
+  return screens.show<void>("table festival", (done) => {
+    const canvas = el("canvas", { width: W, height: H }), pen = canvas.getContext("2d")!, { festival } = TEXT, card = el("div", { class: "festival-card" }, canvas, el("div", null, el("h2", null, festival.heading), ...festival.lines.map((line) => el("p", null, line)), button(festival.go, () => { cancelAnimationFrame(frame); tap(); done(); })));
+    let frame = 0;
+    const draw = (now: number) => { frame = requestAnimationFrame(draw); FESTIVAL(pen, now / 1000); };
+    frame = requestAnimationFrame(draw);
+    card.style.clipPath = torn(5, 30);
+    return [card];
+  });
+}
+
 /** Three pictures say what the game is about, before the first step. */
 export function storyScreen(screens: Screens, tap: () => void): Promise<void> {
   return screens.show<void>("table story", (done) => {

@@ -52,6 +52,11 @@ describe("the night", () => {
     const { player } = new Night(1); takeHit(player, 0, 3); takeHit(player, 2, 4);
     expect(player.hitsAt).toEqual([3, 0, 4, 0, 0, 0, 0, 0]); expect(player.hits).toBe(7); expect(player.light).toBeGreaterThan(7);
   });
+  it("level 1 holds 100 rockets, and every one of them flies", () => {
+    const night = new Night(11), { bolts } = night, seen = new Set<object>(); night.phaseTime = night.length; skip(night, 0.1); expect(night.shots).toBeGreaterThan(95);
+    for (let step = 0; step < 60 * 60 && night.phase === "fire"; step += 1) { night.step(1 / 60, REST); for (const bolt of bolts.list) if (bolt.kind !== BOLT.roamer) seen.add(bolt); }
+    expect(night.phase).toBe("tally"); expect(night.shots).toBe(0); expect(seen.size).toBeGreaterThanOrEqual(97); expect(seen.size).toBeLessThanOrEqual(100);
+  });
   it("a tower fires again when its devil was not woken", () => {
     const night = new Night(2); night.phaseTime = night.length; skip(night, 0.1); expect(night.phase).toBe("fire");
     night.phaseTime = night.length; skip(night, 3.2); expect(night.phase).toBe("reload"); expect(night.tower).toBe(0);

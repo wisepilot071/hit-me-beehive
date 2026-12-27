@@ -21,6 +21,8 @@ export class Hud {
   private readonly combo = el("div", { class: "combo" });
   private readonly light = el("div", { class: "light" });
   private readonly breath = el("div", { class: "breath" }, el("i"));
+  private readonly rise = el("div", { class: "rise" }, el("b"), el("div", { class: "pips" }, ...TOWERS.map(({ color }) => el("i", { style: `--tone:${color}` }))), el("span"));
+  private readonly jump = el("div", { class: "skill jump" }, el("i"), el("b", null, "Space"), el("span", null, TEXT.touch.jump));
   private readonly flash = el("div", { class: "skill flash" }, el("i"), el("b", null, "F"), el("span", null, TEXT.touch.flash));
   private readonly power = el("div", { class: "skill power" }, el("i"), el("b", null, "Q"), el("span"));
   private readonly devil = el("div", { class: "devil" }, el("b"), el("div", { class: "life" }, el("i")), el("div", { class: "charge" }, el("i"), el("span")));
@@ -31,14 +33,14 @@ export class Hud {
   private readonly incoming = Array.from({ length: 3 }, () => el("div", { class: "incoming" }, el("i"), el("span")));
   private readonly touch = el("div", { class: "touch" });
   readonly map: MiniMap;
-  private last = { hits: -1, place: 8, order: "", goal: "", light: -1 };
+  private last = { hits: -1, place: 8, order: "", goal: "", phase: "" };
 
-  constructor(layer: HTMLElement, private readonly night: Night, private readonly input: Input, pause: () => void) {
+  constructor(layer: HTMLElement, private readonly night: Night, private readonly input: Input, pause: (help: boolean) => void) {
     this.map = new MiniMap(night, COLORS);
     this.root.append(
       el("div", { class: "goal" }, this.goal, el("div", { class: "tower-row" }, ...this.towers), this.devil), el("ol", { class: "ranking" }, ...this.rows), this.map.root,
-      el("div", { class: "score" }, this.combo, el("div", { class: "score-row" }, this.hits, el("span", null, TEXT.play.hits)), this.bar, this.light), el("div", { class: "skills" }, this.breath, el("div", { class: "skill-row" }, this.flash, this.power)),
-      this.ride, this.mirror, this.tip, ...this.tags, ...this.incoming, this.touch, el("button", { class: "pause-button", type: "button", onclick: pause }, TEXT.touch.pause));
+      el("div", { class: "score" }, this.combo, el("div", { class: "score-row" }, this.hits, el("span", null, TEXT.play.hits)), this.bar, this.light, this.rise), el("div", { class: "skills" }, this.breath, el("div", { class: "skill-row" }, this.jump, this.flash, this.power)),
+      this.ride, this.mirror, this.tip, ...this.tags, ...this.incoming, this.touch, el("button", { class: "pause-button", type: "button", onclick: () => pause(false) }, TEXT.touch.pause), el("button", { class: "help-button", type: "button", "aria-label": TEXT.help.open, onclick: () => pause(true) }, "?"));
     layer.append(this.root);
     this.buildTouch();
     input.onTouch = () => this.buildTouch();
@@ -70,8 +72,8 @@ export class Hud {
   /** `project` turns a place in the town into a place on the screen. */
   update(yaw: number, selfie: boolean, dt: number, size: { wide: number; high: number }, project: (x: number, y: number, z: number) => { x: number; y: number; seen: boolean }): { place: number; passed: string | null } {
     const { night } = this, { player, phase, def, left, here } = night, { goal: G } = TEXT, tower = TEXT.places[def.block], there = distance(player, night.plaza) < night.plaza.reach;
-    const line = phase === "race" ? (there ? say(G.there, { left: Math.ceil(left) }) : say(G.race, { tower })) : phase === "fire" ? say(G.fire, { left: Math.ceil(left) }) : phase === "tally" ? (here >= def.need ? say(G.tally, { hits: here, tower }) : say(G.short, { need: def.need - here })) : phase === "reload" ? (here >= def.need ? TEXT.play.locked : say(G.short, { need: Math.max(1, def.need - here) })) : phase === "wake" ? say(G.wake, { devil: def.devil.name }) : phase === "devil" ? say(G.devil, { devil: def.devil.name }) : phase === "gift" ? say(G.gift, { power: TEXT.powers[def.power].name }) : phase === "build" ? G.build : G.crowned;
-    if (line !== this.last.goal) { this.last.goal = line; this.goal.textContent = line; this.goal.classList.remove("fresh"); void this.goal.offsetWidth; if (phase !== "fire" && !there) this.goal.classList.add("fresh"); }
+    const line = phase === "race" ? (there ? say(G.there, { left: Math.ceil(left), number: night.tower + 1 }) : say(G.race, { tower, number: night.tower + 1, left: Math.ceil(left) })) : phase === "fire" ? say(G.fire, { shots: night.shots }) : phase === "tally" ? (here >= def.need ? say(G.tally, { hits: here, tower }) : say(G.short, { need: def.need - here })) : phase === "reload" ? (here >= def.need ? TEXT.play.locked : say(G.short, { need: Math.max(1, def.need - here) })) : phase === "wake" ? say(G.wake, { devil: def.devil.name }) : phase === "devil" ? say(G.devil, { devil: def.devil.name }) : phase === "gift" ? say(G.gift, { number: night.tower + 1 }) : phase === "build" ? say(G.build, { number: night.tower + 1 }) : G.crowned;
+    if (line !== this.last.goal) { this.last.goal = line; this.goal.textContent = line; this.goal.classList.remove("fresh"); void this.goal.offsetWidth; if (phase !== this.last.phase) this.goal.classList.add("fresh"); this.last.phase = phase; }
     this.root.style.setProperty("--tower", def.color);
     this.goal.toggleAttribute("data-low", phase === "gift" || phase === "wake" || phase === "devil" || selfie);
     this.towers.forEach((chip, index) => { chip.lastElementChild!.textContent = String(player.hitsAt[index]); chip.classList.toggle("now", index === night.tower); chip.classList.toggle("done", index < night.tower || (index === night.tower && player.powers.includes(def.power))); });
@@ -81,17 +83,28 @@ export class Hud {
     this.combo.textContent = player.combo > 1.15 ? say(TEXT.play.row, { row: player.combo.toFixed(1) }) : ""; this.combo.style.opacity = String(Math.min(1, player.comboTime));
     this.light.textContent = `${Math.floor(player.light)} ${TEXT.play.light}`;
     (this.breath.firstElementChild as HTMLElement).style.transform = `scaleX(${player.breath})`; this.breath.classList.toggle("low", player.breath < 0.2);
+    this.jump.classList.add("ready"); this.jump.classList.toggle("on", player.y > 0.05); this.grow(player.powers);
     this.dial(this.flash, 1 - player.flashWait / RUN.flashWait, false);
     const chosen = player.powers[player.chosen]; this.power.hidden = !chosen;
-    if (chosen) { this.dial(this.power, player.using === chosen ? player.usingTime / (POWER.seconds[chosen] * 1.6) : 1 - (player.waits[chosen] ?? 0) / POWER.wait, player.using !== null); this.power.style.setProperty("--tone", TOWERS.find(({ power }) => power === chosen)!.color); this.power.lastElementChild!.textContent = TEXT.powers[chosen].name; }
+    if (chosen) { this.dial(this.power, player.using === chosen ? player.usingTime / (POWER.seconds[chosen] * 1.6) : 1 - (player.waits[chosen] ?? 0) / POWER.wait, player.using !== null); this.power.style.setProperty("--tone", TOWERS.find(({ power }) => power === chosen)!.color); this.power.lastElementChild!.textContent = TEXT.powers[chosen].name; const own = this.touch.querySelector<HTMLElement>(".use-power"); if (own && own.textContent !== TEXT.powers[chosen].name) own.textContent = TEXT.powers[chosen].name; }
+    this.root.classList.toggle("no-power", !chosen);
     this.devil.hidden = !night.devil;
     if (night.devil) { const { devil, charge } = night; this.devil.firstElementChild!.textContent = devil.name; (this.devil.children[1]!.firstElementChild as HTMLElement).style.transform = `scaleX(${Math.max(0, devil.life / devil.full)})`; const full = Math.min(1, charge / Math.min(DEVIL.charge, 14)); (this.devil.children[2]!.firstElementChild as HTMLElement).style.transform = `scaleX(${full})`; this.devil.children[2]!.lastElementChild!.textContent = charge > 0 ? `${say(TEXT.play.charge, { charge })}${full >= 0.5 ? `. ${TEXT.play.ready}` : ""}` : ""; this.devil.classList.toggle("ready", full >= 0.5); }
-    const bike = player.bike >= 0 ? TEXT.play.off : night.bikes.some((entry) => entry.rider < 0 && distance(entry, player) < RIDE_REACH) ? TEXT.play.rider : ""; this.ride.textContent = bike; this.ride.hidden = !bike || this.input.touch;
+    const bike = player.bike >= 0 ? TEXT.play.off : night.bikes.some((entry) => entry.rider < 0 && distance(entry, player) < RIDE_REACH) ? TEXT.play.rider : ""; this.touch.querySelector(".use-ride")?.classList.toggle("ready", bike !== ""); this.ride.textContent = bike; this.ride.hidden = !bike || this.input.touch;
     this.mirror.hidden = !selfie;
     if (selfie) this.mirror.replaceChildren(el("b", null, TEXT.play.selfie), el("span", null, `${player.hits} ${TEXT.play.hits}`), el("span", null, say(TEXT.play.burnt, { share: Math.round((player.wear / 3) * 100) })));
     this.map.update(night, yaw, dt);
     this.label(size, project);
     return this.rank();
+  }
+
+  /** Eight dots fill on the way to the most powerful person in town. */
+  private grow(powers: readonly string[]): void {
+    const { rise } = this, count = powers.length;
+    if (rise.dataset["count"] === String(count)) return;
+    rise.dataset["count"] = String(count);
+    rise.children[0]!.textContent = TEXT.ranks[count]!; rise.children[2]!.textContent = say(TEXT.play.rise, { count });
+    [...rise.children[1]!.children].forEach((pip, index) => pip.classList.toggle("won", powers.includes(TOWERS[index]!.power)));
   }
 
   private dial(node: HTMLElement, share: number, on: boolean): void { const full = Math.max(0, Math.min(1, share)); node.style.setProperty("--full", `${full * 360}deg`); node.classList.toggle("ready", full >= 1); node.classList.toggle("on", on); }

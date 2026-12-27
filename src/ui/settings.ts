@@ -15,6 +15,6 @@ export function settingsScreen(screens: Screens, save: Save, apply: () => void):
   });
 }
 
-export function pauseScreen(screens: Screens, settings: () => Promise<void>): Promise<"resume" | "leave"> {
-  return screens.over("pause", (done) => [sheet("pause-sheet", el("h2", null, TEXT.pause.heading), el("div", { class: "row" }, button(TEXT.pause.resume, () => done("resume")), button(TEXT.pause.settings, () => void settings(), "plain")), el("div", { class: "row" }, button(TEXT.pause.leave, () => done("leave"), "quiet")))]);
+export function pauseScreen(screens: Screens, settings: () => Promise<void>, help: () => Promise<void>): Promise<"resume" | "leave"> {
+  return screens.over("pause", (done) => [sheet("pause-sheet", el("h2", null, TEXT.pause.heading), el("div", { class: "row" }, button(TEXT.pause.resume, () => done("resume")), button(TEXT.help.open, () => void help(), "plain"), button(TEXT.pause.settings, () => void settings(), "plain")), el("div", { class: "row" }, button(TEXT.pause.leave, () => done("leave"), "quiet")))]);
 }

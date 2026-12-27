@@ -7,6 +7,8 @@ test("a new player gets hit, beats the first devil, takes its power and builds",
   const troubles = watch(page);
   await openTitle(page);
   await pastNotice(page);
+  await expect(page.getByText("A true festival in Taiwan")).toBeVisible();
+  await page.getByRole("button", { name: "Go on" }).click();
   await expect(page.getByText("Eight devils of sickness")).toBeVisible();
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await playing(page);
@@ -27,8 +29,9 @@ test("a new player gets hit, beats the first devil, takes its power and builds",
   expect([...seen]).toEqual(expect.arrayContaining(["race", "fire", "wake", "devil", "gift", "build"]));
   await expect(page.getByText("Light for the town")).toBeVisible();
   await page.getByRole("button", { name: /New street lamps/ }).click();
-  await page.getByRole("button", { name: "Run on to the Night Market" }).click();
-  await expect(page.locator(".tower-chip.now i")).toHaveText("2");
+  await expect(page.getByText(/Level 2 starts in/)).toBeVisible();
+  // The next level comes by itself.
+  await expect(page.locator(".tower-chip.now i")).toHaveText("2", { timeout: 25_000 });
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("hit-me")!).night)).toMatchObject({ tower: 1, powers: ["thunder"], projects: ["lamps"] });
   expect(troubles).toEqual([]);
 });
@@ -37,14 +40,14 @@ test("a night goes on after a reload", async ({ page }) => {
   const troubles = watch(page), night = { tower: 3, hits: [120, 90, 80, 70, 60, 50, 40, 30], hitsAt: [30, 40, 50, 0, 0, 0, 0, 0], light: 77, powers: ["thunder", "orb", "heal"], grades: { thunder: 2 }, projects: ["lamps", "blossom"] };
   await openTitle(page, { ...OPEN, night, reached: 3 });
   await pastNotice(page);
-  await page.getByRole("button", { name: "Run to tower 4" }).click();
+  await page.getByRole("button", { name: "Run to level 4" }).click();
   await playing(page);
   await expect(page.locator(".score .big")).toHaveText("120");
   await expect(page.locator(".tower-chip.now i")).toHaveText("4");
   expect(troubles).toEqual([]);
 });
 
-test("every tower can be opened for judges", async ({ page }) => {
+test("every level can be opened for judges", async ({ page }) => {
   await openTitle(page, OPEN);
   await pastNotice(page);
   await expect(page.locator(".tower-card:enabled")).toHaveCount(8);
@@ -69,7 +72,7 @@ test("the game still works when the browser blocks saving", async ({ page }) => 
   await page.addInitScript(() => { Object.defineProperty(globalThis, "localStorage", { get() { throw new Error("blocked"); } }); });
   await openTitle(page);
   await pastNotice(page);
-  await expect(page.getByText("Eight devils of sickness")).toBeVisible();
+  await expect(page.getByText("A true festival in Taiwan")).toBeVisible();
   expect(troubles).toEqual([]);
 });
 
@@ -100,6 +103,22 @@ test("graphics quality can go back to automatic", async ({ page }) => {
   expect(first).toBeLessThanOrEqual(3);
 });
 
+test("a phone shows its own buttons, and what they do", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), troubles = watch(page);
+  await openTitle(page, OPEN);
+  await page.touchscreen.tap(60, 60);
+  await page.getByRole("button", { name: "Play", exact: true }).tap({ timeout: 20_000 });
+  await jump(page, 0);
+  await playing(page);
+  for (const name of ["Jump", "Run", "Flash", "Ride", "See me"]) await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "How to play" }).tap();
+  await expect(page.getByText("Turns gold next to a bike")).toBeVisible();
+  await page.getByRole("button", { name: "Got it" }).tap();
+  await expect(page.getByText("Turns gold next to a bike")).toBeHidden();
+  expect(troubles).toEqual([]);
+  await page.close();
+});
+
 test("a gamepad can press a button in the menu", async ({ page }) => {
   await page.addInitScript(() => {
     const pad = { buttons: Array.from({ length: 17 }, () => ({ pressed: false })), axes: [0, 0, 0, 0] };
@@ -111,7 +130,7 @@ test("a gamepad can press a button in the menu", async ({ page }) => {
   await page.getByRole("button", { name: "Settings" }).focus();
   // Held until the page has seen it: gamepads are asked once per picture, and a busy machine may skip some.
   await page.evaluate(() => { (globalThis as any).pad.buttons[0].pressed = true; });
-  await expect(page.getByText("Open every tower")).toBeVisible();
+  await expect(page.getByText("Open every level")).toBeVisible();
 });
 
 test("a browser without 3D gets a clear message", async ({ page }) => {

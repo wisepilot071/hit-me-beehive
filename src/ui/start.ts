@@ -18,7 +18,7 @@ export function titleScreen(screens: Screens, touch: boolean, fire: () => void):
       setTimeout(done, 2300);
     };
     addEventListener("keydown", go); addEventListener("pointerdown", go);
-    return [hook, press];
+    return [hook, el("p", { class: "place" }, TEXT.title.place), press];
   });
 }
 

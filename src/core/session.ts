@@ -11,6 +11,7 @@ import { REST, type Wish } from "../rules/runner";
 import { buildScreen } from "../ui/build";
 import type { Screens } from "../ui/dom";
 import { Hud } from "../ui/hud";
+import { helpScreen } from "../ui/help";
 import { pauseScreen } from "../ui/settings";
 import { Teacher } from "../ui/teacher";
 import { TownView } from "../world/townView";
@@ -31,6 +32,8 @@ export class Session {
   private ended = false;
   private opening: boolean;
   private selfie = false;
+  /** Name and use of the power that was just won. It is told after the level. */
+  private prize: [string, string] | null = null;
   /** A short stop of time at the hardest blows. */
   private freeze = 0;
   private finish!: (way: "done" | "leave") => void;
@@ -39,7 +42,7 @@ export class Session {
     const { save, stage, layer, input } = app;
     this.night = new Night(seed, from);
     this.view = new TownView(this.night, stage.quality);
-    this.hud = new Hud(layer, this.night, input, () => void this.pause());
+    this.hud = new Hud(layer, this.night, input, (help) => void this.pause(help));
     this.teacher = new Teacher(save.data.taught, (lesson) => { save.data.taught.push(lesson); save.write(); });
     this.opening = !from;
   }
@@ -90,7 +93,7 @@ export class Session {
     this.size.wide = app.layer.clientWidth; this.size.high = app.layer.clientHeight;
     // While the game waits, the picture stands still as well.
     const still = stage.paused || this.waiting, slow = still && night.phase !== "build" ? 0 : dt;
-    if (this.opening && camera.inside && !visor.busy) { this.opening = false; camera.inside = false; hud.note(TEXT.goal.race.replace("{tower}", TEXT.places[night.def.block]), night.def.devil.name, night.def.color); }
+    if (this.opening && camera.inside && !visor.busy) { this.opening = false; camera.inside = false; this.call(); }
     if (!still) camera.look(look.x, look.y);
     camera.selfie = this.selfie && !still;
     camera.update(slow, night, calm);
@@ -100,9 +103,13 @@ export class Session {
     visor.update(dt, camera.inside, Math.min(3, Math.floor(night.player.wear)));
     sound.update(night, slow, view.fire.level);
     const { passed } = hud.update(camera.yaw, camera.selfie, dt, this.size, (x, y, z) => this.project(x, y, z));
-    if (passed && night.time > 20) hud.note(passed.startsWith("-") ? say(TEXT.play.passed, { name: passed.slice(1) }) : night.ranking()[0]!.id === 0 ? TEXT.play.first : say(TEXT.play.overtook, { name: passed }));
-    hud.teach(visor.busy || still ? null : this.teacher.update(night, dt, input.touch));
+    if (passed && night.time > 20) hud.note(passed.startsWith("-") ? say(TEXT.play.passed, { name: passed.slice(1) }) : night.ranking()[0]!.id === 0 ? TEXT.play.lead : say(TEXT.play.overtook, { name: passed }));
+    if (this.prize && night.phase === "gift" && night.phaseTime > 2.8) { hud.note(...this.prize, night.def.color); this.prize = null; }
+    hud.teach(visor.busy || still || night.phase === "gift" ? null : this.teacher.update(night, dt, input.touch));
   }
+
+  /** A new level calls. */
+  private call(): void { const { night } = this; this.hud.note(say(TEXT.play.tower, { number: night.tower + 1 }), say(TEXT.play.run, { tower: TEXT.places[night.def.block], shots: night.def.shots }), night.def.color); }
 
   private project(x: number, y: number, z: number): { x: number; y: number; seen: boolean } {
     const { spot, size } = this;
@@ -127,10 +134,16 @@ export class Session {
       case "strike": { camera.shake(0.8); this.freeze = 0.13; const at = this.project(event.x, 3, event.z); if (at.seen) hud.pop(String(event.blow), at.x, at.y, "blow", night.def.color); break; }
       case "fallen": camera.shake(0.8); this.freeze = 0.3; break;
       case "power": if (event.runner.id === 0) { camera.shake(0.3); hud.note(TEXT.powers[event.power].name, "", ""); } break;
-      case "gift": hud.note(`${TEXT.powers[event.power].name} ${TEXT.grades[event.grade]}`, `${TEXT.powers[event.power].line} ${app.input.touch ? TEXT.gift.tap : TEXT.gift.use}`, night.def.color); break;
+      case "gift": {
+        // First the level, then what it brought.
+        const { player, runners, tower } = night, first = runners.every(({ hitsAt }) => hitsAt[tower]! <= player.hitsAt[tower]!), count = player.powers.length;
+        hud.note(say(TEXT.play.won, { number: tower + 1 }), `${first ? `${TEXT.play.first} ` : ""}${say(TEXT.play.grown, { rank: TEXT.ranks[count]!, count })}`, night.def.color);
+        this.prize = [`${TEXT.powers[event.power].name} ${TEXT.grades[event.grade]}`, `${TEXT.powers[event.power].line} ${app.input.touch ? TEXT.gift.tap : TEXT.gift.use}`];
+        break;
+      }
       case "phase":
         if (event.phase === "wake") hud.note(say(TEXT.goal.wake, { devil: night.def.devil.name }), "", night.def.color);
-        if (event.phase === "race" && event.tower > 0) hud.note(say(TEXT.play.tower, { number: event.tower + 1 }), say(TEXT.goal.race, { tower: TEXT.places[night.def.block] }), night.def.color);
+        if (event.phase === "race" && event.tower > 0) this.call();
         if (event.phase === "build") void this.build();
         if (event.phase === "crowned") this.end("done");
         data.reached = Math.max(data.reached, night.tower);
@@ -154,13 +167,15 @@ export class Session {
     app.stage.canvas.focus({ preventScroll: true });
   }
 
-  async pause(): Promise<void> {
+  /** Stops the night for a breath, or for a look at the buttons. */
+  async pause(help = false): Promise<void> {
     const { stage, input, screens, sound } = this.app;
     if (this.waiting || this.ended || stage.paused) return;
     stage.paused = true;
     input.active = false; input.release();
     sound.pause(true);
-    const answer = await pauseScreen(screens, this.app.settings);
+    if (help) await helpScreen(screens, input.touch);
+    const answer = help ? "resume" : await pauseScreen(screens, this.app.settings, () => helpScreen(screens, input.touch));
     sound.pause(false);
     stage.paused = false;
     if (answer === "leave") { this.end("leave"); return; }

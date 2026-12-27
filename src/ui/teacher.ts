@@ -13,7 +13,7 @@ const RULES: readonly Rule[] = [
   { id: "strike", when: ({ phase, charge }) => phase === "devil" && charge >= 6, done: (event) => event.type === "strike", patience: 60 },
   { id: "catch", when: ({ phase }) => phase === "fire", done: (event, { player }) => mine(event, "hit") && player.hits > 5, patience: 14 },
   { id: "run", when: ({ phase, time }) => phase === "race" && time > 13, done: (_, { player }) => player.breath < 0.8, patience: 7 },
-  { id: "jump", when: ({ phase, tower, phaseTime }) => phase === "fire" && tower === 0 && phaseTime > 12, done: (event) => mine(event, "jump"), patience: 7 },
+  { id: "jump", when: ({ phase, tower, phaseTime }) => phase === "fire" && tower === 0 && phaseTime > 6, done: (event) => mine(event, "jump"), patience: 7 },
   { id: "flash", when: ({ phase, tower, phaseTime }) => phase === "fire" && (tower > 0 || phaseTime > 18), done: (event) => mine(event, "flash"), patience: 9 },
   { id: "power", when: ({ phase, player }) => (phase === "fire" || phase === "devil") && player.powers.length > 0, done: (event) => mine(event, "power"), patience: 14 },
   { id: "ride", when: ({ phase, player, bikes, tower }) => phase === "race" && tower > 0 && player.bike < 0 && bikes.some((bike) => bike.rider < 0 && distance(bike, player) < 14), done: (event) => mine(event, "ride"), patience: 10 },

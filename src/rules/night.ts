@@ -47,6 +47,8 @@ export class Night {
   time = 0;
   /** After a flash the world goes slow for a moment. */
   slow = 0;
+  /** Rockets that are still in the tower. */
+  shots = 0;
   private struck = false;
   private owed = 0;
   private heralds = 0;
@@ -122,6 +124,7 @@ export class Night {
     this.phase = phase;
     this.phaseTime = 0;
     this.length = { race: def.race, fire: def.fire, tally: BEATS.tally, reload: BEATS.reload, wake: BEATS.wake, devil: DEVIL.time, gift: BEATS.gift, build: Infinity, crowned: Infinity }[phase];
+    if (phase === "race" || phase === "fire") this.shots = def.shots;
     if (phase === "race") { for (const rival of this.rivals) rival.call(this.plaza); this.heralds = 2.5; }
     if (phase === "wake") { this.devil = wakeDevil(def, this.plaza, this.kept ?? undefined); this.charge = 0; }
     if (phase !== "wake" && phase !== "devil") this.devil = null;
@@ -220,7 +223,7 @@ export class Night {
         if (time >= this.length) this.enter("tally");
         break;
       case "tally": if (time >= this.length) this.enter(this.here >= def.need ? "wake" : "reload"); break;
-      case "reload": if (time >= this.length) { this.enter("fire"); this.length *= 0.7; } break;
+      case "reload": if (time >= this.length) { this.enter("fire"); this.length *= 0.7; this.shots = Math.round(this.shots * 0.7); } break;
       case "wake": if (time >= this.length) this.enter("devil"); break;
       case "devil": this.fight(dt); break;
       case "gift": if (time >= this.length) this.enter("build"); break;
@@ -243,14 +246,15 @@ export class Night {
     return { x: plaza.tower.x + side + random.range(-0.45, 0.45) * def.width, y: random.range(1.6, def.height * 0.95), z: plaza.tower.z + (def.shape === "mirror" ? 3.2 : 1.4) };
   }
 
-  /** Rockets come in waves with a short breath between them. Many aim near the player, never exactly at them. */
+  /** Every rocket of the tower flies before the time is up, in waves with a short breath between them. Many aim near the player, never exactly at them. */
   private launch(dt: number): void {
     const { random, def, bolts, plaza } = this, cycle = BEATS.wave + BEATS.rest;
     if (this.phaseTime % cycle > BEATS.wave) return;
-    const last = this.left < 7 ? 1.5 : 1, near = this.runners.filter((runner) => distance(runner, plaza) < plaza.reach + 2);
-    this.owed += def.rate * last * dt;
-    while (this.owed >= 1) {
+    const near = this.runners.filter((runner) => distance(runner, plaza) < plaza.reach + 2);
+    this.owed += (this.shots / Math.max(0.4, (this.left - BEATS.last) * (BEATS.wave / cycle))) * dt;
+    while (this.owed >= 1 && this.shots > 0) {
       this.owed -= 1;
+      this.shots -= 1;
       const { player } = this, aimed = near.includes(player) && random.chance(0.45) ? player : near.length > 0 ? random.pick(near) : player, from = this.muzzle(), roll = random.next();
       if (roll < 0.62) {
         const flight = random.range(1.25, 1.85), angle = random.range(0, 6.28), off = random.range(0.5, 4.6), to = { x: aimed.x + aimed.vx * flight * 0.45 + Math.sin(angle) * off, z: aimed.z + aimed.vz * flight * 0.45 + Math.cos(angle) * off };
@@ -261,7 +265,7 @@ export class Night {
     }
     // Now and then a whole row sweeps over the square.
     this.fans += dt;
-    if (this.fans > 6.4) { this.fans = 0; const from = this.muzzle(), middle = Math.atan2(plaza.x - from.x, plaza.z - from.z); for (let index = -4; index <= 4; index += 1) bolts.dart({ ...from, y: 1.25 }, middle + index * 0.16, def.color, 0.6 + (index + 4) * 0.09); }
+    if (this.fans > 6.4 && this.shots >= 9) { this.fans = 0; this.shots -= 9; const from = this.muzzle(), middle = Math.atan2(plaza.x - from.x, plaza.z - from.z); for (let index = -4; index <= 4; index += 1) bolts.dart({ ...from, y: 1.25 }, middle + index * 0.16, def.color, 0.6 + (index + 4) * 0.09); }
   }
 
   private fight(dt: number): void {

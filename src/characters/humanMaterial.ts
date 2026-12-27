@@ -10,7 +10,15 @@ const f = (value: number) => value.toFixed(3);
  * `move` is step phase, stride, lean and crouch. `arms` is left and right shoulder, elbow and how far the arms spread.
  */
 export const BONES = `
-  attribute vec2 aPart;
+  attribute vec2 aPart; uniform float uMight, uArmour;
+  /** Broad shoulders and strong arms. Without armour the plates sink into the coat. */
+  void grow(inout vec3 p) {
+    float bone = aPart.y, side = sign(p.x);
+    if (aPart.x > 5.5 && aPart.x < 6.5) p = mix(vec3(p.x * 0.5, p.y - 0.04, p.z * 0.35), p, uArmour);
+    if (bone > 4.5 && bone < 8.5) { p.x = side * (${f(JOINT.shoulder[0])} * (1.0 + 0.3 * uMight) + (abs(p.x) - ${f(JOINT.shoulder[0])}) * (1.0 + 0.6 * uMight)); p.z *= 1.0 + 0.6 * uMight; }
+    else if (bone > 0.5 && bone < 4.5) { p.x *= 1.0 + 0.14 * uMight; p.z *= 1.0 + 0.3 * uMight; }
+    else if (bone < 0.5) { float up = smoothstep(0.92, 1.32, p.y); p.x *= 1.0 + 0.36 * uMight * up; p.z *= 1.0 + 0.26 * uMight * up; }
+  }
   void turnX(inout vec3 p, inout vec3 n, vec2 pivot, float angle) { float c = cos(angle), s = sin(angle); p.yz -= pivot; p.yz = vec2(p.y * c - p.z * s, p.y * s + p.z * c) + pivot; n.yz = vec2(n.y * c - n.z * s, n.y * s + n.z * c); }
   void turnZ(inout vec3 p, inout vec3 n, vec2 pivot, float angle) { float c = cos(angle), s = sin(angle); p.xy -= pivot; p.xy = vec2(p.x * c - p.y * s, p.x * s + p.y * c) + pivot; n.xy = vec2(n.x * c - n.y * s, n.x * s + n.y * c); }
   void bend(inout vec3 p, inout vec3 n, vec4 move, vec4 arms) {
@@ -46,15 +54,15 @@ export interface HumanOptions {
   uniforms?: Record<string, THREE.IUniform>;
 }
 
-/** Marks that only the player and the devils carry: their colour, how strongly they burn, and how far the horns have grown. */
-export const noMarks = (): Record<string, THREE.IUniform> => ({ uMark: { value: new THREE.Color("#3FA9FF") }, uMarks: { value: 0 }, uHorns: { value: 0 } });
+/** Marks that only the player and the devils carry: their colour, how strongly they burn, how far the horns have grown, muscles and armour. */
+export const noMarks = (): Record<string, THREE.IUniform> => ({ uMark: { value: new THREE.Color("#3FA9FF") }, uMarks: { value: 0 }, uHorns: { value: 0 }, uMight: { value: 0 }, uArmour: { value: 1 } });
 
 /** Cloth, plates, lacquer and dark glass in clear drawn colours, with real burns on top. */
 export function humanMaterial({ key, head, pose, uniforms = {} }: HumanOptions): THREE.Material {
   return drawn({
     key: `human-${key}`, rim: 1, uniforms: { ...noMarks(), ...uniforms },
     vertexHead: `${BONES}\n${head}\nattribute vec3 aCoat, aHelmet, aTowel; attribute vec4 aWear; uniform float uHorns; varying vec3 vCoat, vHelmet, vTowel, vLocal; varying vec4 vWear; varying float vPart;`,
-    vertexNormal: `vec3 bent = position; if (aPart.x > 6.5 && aPart.x < 7.5) bent = mix(vec3(0.0, 1.66, 0.0), bent, uHorns); vec4 move = vec4(0.0), arms = vec4(0.0); float lift = 0.0; ${pose} bend(bent, objectNormal, move, arms); bent.y += lift;`,
+    vertexNormal: `vec3 bent = position; if (aPart.x > 6.5 && aPart.x < 7.5) bent = mix(vec3(0.0, 1.66, 0.0), bent, uHorns); vec4 move = vec4(0.0), arms = vec4(0.0); float lift = 0.0; ${pose} grow(bent); bend(bent, objectNormal, move, arms); bent.y += lift;`,
     vertexBody: "transformed = bent; vCoat = aCoat; vHelmet = aHelmet; vTowel = aTowel; vWear = aWear; vPart = aPart.x; vLocal = position;",
     fragmentHead: "varying vec3 vCoat, vHelmet, vTowel, vLocal; varying vec4 vWear; varying float vPart; uniform vec3 uMark; uniform float uMarks, uHorns;",
     fragmentBody: `
@@ -120,7 +128,7 @@ export function humanDepth({ key, head, pose, uniforms = {} }: HumanOptions): TH
     Object.assign(shader.uniforms, SHARED, noMarks(), uniforms);
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", `#include <common>\nuniform float uTime, uHorns;\n${BONES}\n${head}`)
-      .replace("#include <begin_vertex>", `vec3 bent = position, objectNormal = vec3(0.0, 1.0, 0.0); if (aPart.x > 6.5 && aPart.x < 7.5) bent = mix(vec3(0.0, 1.66, 0.0), bent, uHorns); vec4 move = vec4(0.0), arms = vec4(0.0); float lift = 0.0; ${pose} bend(bent, objectNormal, move, arms); bent.y += lift; vec3 transformed = bent;`);
+      .replace("#include <begin_vertex>", `vec3 bent = position, objectNormal = vec3(0.0, 1.0, 0.0); if (aPart.x > 6.5 && aPart.x < 7.5) bent = mix(vec3(0.0, 1.66, 0.0), bent, uHorns); vec4 move = vec4(0.0), arms = vec4(0.0); float lift = 0.0; ${pose} grow(bent); bend(bent, objectNormal, move, arms); bent.y += lift; vec3 transformed = bent;`);
   };
   material.customProgramCacheKey = () => `human-depth-${key}`;
   return material;

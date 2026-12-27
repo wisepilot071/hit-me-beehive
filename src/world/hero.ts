@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { People, type Arms } from "../characters/people";
+import { OUTFITS } from "../data/palettes";
 import { POWER, TOWERS, type PowerId } from "../data/town";
 import { distance } from "../rules/geometry";
 import type { Night } from "../rules/night";
@@ -18,8 +19,8 @@ export const colorOf = (power: PowerId): string => TOWERS.find((tower) => tower.
 export class Hero {
   readonly group = new THREE.Group();
   readonly light = new THREE.PointLight("#8FC4FF", 0, 11, 1.6);
-  private readonly marks = { uMark: { value: new THREE.Color("#3FA9FF") }, uMarks: { value: 0 }, uHorns: { value: 0 } };
-  private readonly people = new People([{ coat: "#22357E", helmet: "#F6F9FF", cape: "#2E74F5", size: 1.1 }], 1.7, true, this.marks);
+  private readonly marks = { uMark: { value: new THREE.Color("#3FA9FF") }, uMarks: { value: 0 }, uHorns: { value: 0 }, uMight: { value: 0 }, uArmour: { value: 0 } };
+  private readonly people = new People([{ ...OUTFITS[0], size: 1 }], 1.7, true, this.marks);
   private readonly scarves = [new Scarf("#FF4F6E", 0.075, 1), new Scarf("#FF4F6E", 0.06, -1)];
   private readonly aura = auraMesh(0.95, 3.1);
   private readonly seal = sealMesh();
@@ -37,6 +38,9 @@ export class Hero {
   private stride = 0;
   private power = 0;
   private devil = 0;
+  /** Powers the clothes already show, and how strong the body has become, 0 to 1. */
+  private level = -1;
+  private might = 0;
   /** 1 during the ceremony in which a power enters the body. */
   rite = 0;
 
@@ -55,6 +59,7 @@ export class Hero {
     this.devil += ((using === "devil" || using === "crown" ? 1 : 0) - this.devil) * Math.min(1, dt * 5);
     this.stride += ((riding || player.y > 0.05 ? 0 : Math.min(1.2, pace / 6.2)) - this.stride) * Math.min(1, dt * 12);
     this.walk += dt * (2 + pace * 1.75);
+    this.becomeStronger(player.powers.length, dt);
     const charged = night.charge > 0 ? Math.min(1, night.charge / 12) * 0.5 : 0;
     this.marks.uMark.value.lerp(new THREE.Color(color), Math.min(1, dt * 6));
     // Every power that was won leaves a faint mark on the body for the rest of the night.
@@ -80,6 +85,16 @@ export class Hero {
     this.flames(player, y, blaze, smoke, sparks, dt);
     this.ghostly(dt, using === "rush" && pace > 3, player);
     this.light.color.set(this.power > 0.3 ? color : "#A8CCFF"); this.light.position.set(bodyX - aheadX * 0.8, y + 2.1, bodyZ - aheadZ * 0.8); this.light.intensity = 4 + this.power * 7;
+  }
+
+  /** Every won level: new colours, broader shoulders, a bigger body, and armour from the first one on. */
+  private becomeStronger(level: number, dt: number): void {
+    const { marks, people } = this, first = this.level < 0, ease = first ? 1 : Math.min(1, dt * 1.4);
+    if (level !== this.level) { this.level = level; people.dress(0, OUTFITS[level]!); }
+    this.might += (Math.sqrt(level / TOWERS.length) - this.might) * ease;
+    marks.uMight.value = this.might; marks.uArmour.value += ((level > 0 ? 1 + this.might * 0.12 : 0) - marks.uArmour.value) * ease;
+    people.dress(0, { size: 1 + this.might * 0.36 });
+    this.sword.scale.setScalar(1 + this.might * 0.2);
   }
 
   private show(using: PowerId | null, color: string, x: number, y: number, z: number, dt: number): void {

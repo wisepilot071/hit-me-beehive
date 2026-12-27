@@ -4,7 +4,8 @@ import type { Progress } from "../rules/night";
 import { el } from "../ui/dom";
 import { endScreen } from "../ui/end";
 import { menuScreen, noticeScreen, titleScreen } from "../ui/start";
-import { storyScreen } from "../ui/story";
+import { helpScreen } from "../ui/help";
+import { festivalScreen, storyScreen } from "../ui/story";
 import { TitleScene } from "../ui/titleScene";
 import { FINISH } from "../world/materials";
 import { Session, type App } from "./session";
@@ -28,7 +29,10 @@ export class Flow {
     scene.near = 0;
     await noticeScreen(screens, app.settings);
     if (!save.data.seen) {
+      await festivalScreen(screens, () => sound.click("paper"));
       await storyScreen(screens, () => sound.click("paper"));
+      // Fingers need to know their buttons. Keys are explained while running.
+      if (input.touch) await helpScreen(screens, true);
       save.data.seen = true;
       save.write();
       await this.play(null);
@@ -69,7 +73,7 @@ export class Flow {
     const { screens, save } = this.app;
     for (;;) {
       // Building the town takes a moment. The name of the first tower is on the screen meanwhile.
-      const tower = TOWERS[from?.tower ?? 0]!, card = el("div", { class: "arrive", role: "status" }, el("strong", null, TEXT.menu.heading), el("span", null, say(TEXT.goal.race, { tower: TEXT.places[tower.block] })), el("i"));
+      const tower = TOWERS[from?.tower ?? 0]!, card = el("div", { class: "arrive", role: "status" }, el("strong", null, TEXT.menu.heading), el("span", null, say(TEXT.play.run, { tower: TEXT.places[tower.block], shots: tower.shots })), el("i"));
       screens.clear();
       this.app.layer.append(card);
       await new Promise<void>((resolve) => { requestAnimationFrame(() => requestAnimationFrame(() => resolve())); });

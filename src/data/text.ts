@@ -1,19 +1,23 @@
 /** Every word the player can read. A test checks that nothing but plain English text appears here. */
 export const TEXT = {
   noPicture: { heading: "No 3D here", body: "This browser cannot draw 3D pictures. Turn on hardware acceleration in its settings, or open this page in a recent Chrome, Edge, Firefox or Safari." },
-  title: { hook: "Get hit.", press: "Press any key", tap: "Tap anywhere", name: "HIT ME" },
+  title: { hook: "Get hit.", press: "Press any key", tap: "Tap anywhere", name: "HIT ME", place: "Based on the Yanshui Beehive Fireworks Festival in Taiwan" },
+  festival: {
+    heading: "A true festival in Taiwan", go: "Go on",
+    lines: ["Yanshui is a small town in the south of Taiwan. In 1885 a sickness spread there, and nobody could stop it.", "So people carried the god Guan Yu through the streets and lit firecrackers all night, to drive the sickness out.", "They still do it every year. Thousands put on helmets and stand in front of towers of rockets, because being hit brings luck.", "This game is one such night."],
+  },
   notice: { heading: "Before you walk in", body: "Flashing lights and loud sounds. Real rockets injure people every year. This is only a game.", play: "Play", settings: "Settings" },
   story: {
-    heading: "One night. Eight towers.", go: "Run",
+    heading: "One night. Eight levels.", go: "Run",
     lines: ["Eight devils of sickness sleep in eight rocket towers.", "Every rocket that hits you makes you stronger. Seven rivals want the same rockets.", "Beat each devil, take its power, rebuild the town and become its mayor."],
   },
-  menu: { heading: "Yanshui tonight", go: "Run to tower {number}", again: "New night", towers: "Start at a tower", locked: "Beat the towers before it", best: "Best night: {hits} hits", settings: "Settings" },
+  menu: { heading: "Yanshui tonight", go: "Run to level {number}", again: "New night", towers: "Start at a level", locked: "Win the levels before it", best: "Best night: {hits} hits", settings: "Settings" },
   /** The line at the top of the picture. */
   goal: {
-    race: "Run to {tower}", there: "Get ready. It fires in {left}", fire: "Get hit! {left}", tally: "{hits} hits at {tower}", short: "{need} hits wake the devil. It fires again!", wake: "{devil} is awake",
-    devil: "Get hit to charge, then flash through {devil}", gift: "You took {power}", build: "Build your town", crowned: "The night is over",
+    race: "Level {number}: reach {tower} in {left}", there: "Level {number}: it fires in {left}", fire: "Get hit! {shots} rockets left", tally: "{hits} hits at {tower}", short: "{need} hits wake the devil. It fires again!", wake: "{devil} is awake",
+    devil: "Get hit to charge, then flash through {devil}", gift: "Level {number} won", build: "Level {number} won", crowned: "The night is over",
   },
-  play: { hits: "hits", here: "{hits} of {need} here", light: "light", row: "x{row}", you: "You", charge: "Charge {charge}", ready: "Flash through it!", rider: "E: ride", off: "E: get off", burnt: "Coat {share}% burnt", selfie: "You, right now", first: "You lead!", passed: "{name} passed you", overtook: "You passed {name}", tower: "Tower {number}", locked: "It drew back into the tower. Get hit again!" },
+  play: { hits: "hits", here: "{hits} of {need} here", light: "light", row: "x{row}", you: "You", charge: "Charge {charge}", ready: "Flash through it!", rider: "E: ride", off: "E: get off", burnt: "Coat {share}% burnt", selfie: "You, right now", lead: "You lead!", passed: "{name} passed you", overtook: "You passed {name}", tower: "Level {number}", run: "{shots} rockets wait at {tower}. Follow the line on the map.", won: "Level {number} won!", first: "You are the first to win it.", grown: "You are a {rank} now. {count} of 8 powers.", rise: "Power {count} of 8", locked: "It drew back into the tower. Get hit again!" },
   touch: { jump: "Jump", run: "Run", flash: "Flash", power: "Power", ride: "Ride", see: "See me", pause: "Pause" },
   teach: {
     move: { keys: "Run with WASD or the arrow keys", touch: "Drag on the left to run, on the right to look" },
@@ -41,15 +45,22 @@ export const TEXT = {
     crown: { name: "Crown of Fire", line: "Everything at once. The town has never seen this." },
   },
   grades: ["", "I", "II", "III"],
+  /** What the town calls the player, from no power to all eight. */
+  ranks: ["Newcomer", "Spark Runner", "Storm Runner", "Night Healer", "Red Racer", "Devil Tamer", "Phoenix Rider", "Time Keeper", "Fire King"],
+  help: {
+    heading: "How to play", close: "Got it", open: "How to play",
+    touch: [["Left side", "Drag to run"], ["Right side", "Drag to look around"], ["Jump", "Jump. Tap again as you land to bounce higher"], ["Run", "Hold to sprint"], ["Ride", "Turns gold next to a bike. Tap to ride, tap again to get off"], ["Flash", "A fast dash. It also strikes the devil"], ["Power", "Use the power you won"], ["See me", "Hold to look at yourself"]],
+    keys: [["WASD", "Run"], ["Mouse", "Click, then look around"], ["Space", "Jump. Press again as you land to bounce higher"], ["Shift", "Hold to sprint"], ["E", "Ride a bike, get off"], ["F", "A fast dash. It also strikes the devil"], ["Q", "Use the power you won"], ["C", "Hold to look at yourself"]],
+  },
   gift: { use: "Press Q to use it", tap: "Tap Power to use it" },
   build: {
-    heading: "Light for the town", have: "You carry {light} light", cost: "{cost} light, +{votes} votes", done: "Run on to {tower}", last: "Let the town vote", poor: "Needs {cost} light",
+    heading: "Light for the town", have: "You carry {light} light", cost: "{cost} light, +{votes} votes", done: "Run to level {number}", soon: "Level {number} starts in {left}. Follow the line to {tower}.", closer: "{left} more, and you are the most powerful person in town.", last: "Let the town vote", poor: "Needs {cost} light",
     lamps: { name: "New street lamps", line: "No dark corner is left." }, blossom: { name: "Cherry blossom", line: "Every tree in town flowers." }, shops: { name: "Open the shops", line: "Windows light up in every street." }, fountain: { name: "Park fountain", line: "Water and colours in Willow Park." },
     billboards: { name: "Bright billboards", line: "The roofs start to talk." }, boats: { name: "Lantern boats", line: "A hundred lights on the harbour." }, wheel: { name: "Harbour wheel", line: "Seen from every street." }, statue: { name: "A statue of you", line: "In front of the town hall. Too much? No." },
   },
   end: { mayor: "Mayor of Yanshui", second: "The town chose {name}", mayorLine: "{votes} votes. The bravest runner this town has ever had.", secondLine: "You came in at number {place}. Your town and your powers are kept for the next night.", towers: "Hits, tower by tower", total: "Hits", row: "Longest row", again: "One more night", share: "Show a friend", menu: "Back to the start" },
   pause: { heading: "A short breath", resume: "Run on", settings: "Settings", leave: "Leave the night" },
-  settings: { heading: "Settings", music: "Music", effects: "Sounds", calm: "Reduced motion", quality: "Graphics", auto: "Automatic", high: "High", low: "Low", large: "Larger text", left: "Touch buttons on the left", open: "Open every tower", reset: "Forget my progress", resetSure: "Really forget everything?", close: "Done", blocked: "This browser does not allow saving. The game works, but forgets when you close it." },
+  settings: { heading: "Settings", music: "Music", effects: "Sounds", calm: "Reduced motion", quality: "Graphics", auto: "Automatic", high: "High", low: "Low", large: "Larger text", left: "Touch buttons on the left", open: "Open every level", reset: "Forget my progress", resetSure: "Really forget everything?", close: "Done", blocked: "This browser does not allow saving. The game works, but forgets when you close it." },
   share: { line: "I was hit {hits} times and took {powers} powers.", foot: "Every other game teaches you to dodge.", save: "Save picture", copy: "Copy link", copied: "Copied", close: "Close" },
   shops: ["Mei's Noodles", "Paper Moon Books", "Juno Bikes", "Silver Barber", "Lotus Pharmacy", "Cloud Tea", "Old Kiln Pots", "Hana Flowers", "Tin Robot Toys", "Night Owl Records", "Blue Whale Fish", "Golden Thread", "Little Oven", "Corner 24", "Ping Hardware", "Moss Cafe"],
   offices: ["Harbour Radio", "Koi Cola", "Sky Tram", "Yanshui Post", "Crane Hotel", "Blue Bank"],

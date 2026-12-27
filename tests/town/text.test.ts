@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "vitest";
+import { OUTFITS } from "../../src/data/palettes";
 import { TEXT } from "../../src/data/text";
 import { PROJECTS, TOWERS } from "../../src/data/town";
 
@@ -18,5 +19,6 @@ test("no file grows beyond 300 lines", () => { for (const file of files("src").f
 
 test("every tower, power and project has its words", () => {
   for (const { block, power } of TOWERS) { expect(TEXT.places[block]).toBeTruthy(); expect(TEXT.powers[power].line).toBeTruthy(); }
+  expect(TEXT.ranks).toHaveLength(TOWERS.length + 1); expect(OUTFITS).toHaveLength(TOWERS.length + 1);
   for (const { id } of PROJECTS) expect(TEXT.build[id].name).toBeTruthy();
 });
