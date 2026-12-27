@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 import { jump, OPEN, openTitle, pastNotice, playing, watch } from "./helpers";
 
 test("a new player gets hit, beats the first devil, takes its power and builds", async ({ page }) => {
+  // A real race, a real fire and a real fight, and the tower fires again if the first try falls short.
+  test.setTimeout(300_000);
   const troubles = watch(page);
   await openTitle(page);
   await pastNotice(page);
@@ -10,7 +12,7 @@ test("a new player gets hit, beats the first devil, takes its power and builds",
   await playing(page);
   const seen = new Set<string>();
   // Runs with the keys, seen from the camera, as a person would: to the square, into the rings, through the devil.
-  for (let turn = 0; turn < 1200; turn += 1) {
+  for (const end = Date.now() + 210_000; Date.now() < end;) {
     const now = await page.evaluate(() => {
       const { session } = (globalThis as any).hitMe.flow, { night, app } = session, { player, plaza, devil, phase, charge } = night, ring = night.bolts.list.filter((bolt: any) => bolt.kind === 1).sort((a: any, b: any) => Math.hypot(a.toX - player.x, a.toZ - player.z) - Math.hypot(b.toX - player.x, b.toZ - player.z))[0];
       const goal = phase === "devil" && charge >= 5 ? devil : ring ? { x: ring.toX, z: ring.toZ } : { x: plaza.x, z: plaza.z + 3 }, dx = goal.x - player.x, dz = goal.z - player.z, { yaw } = app.camera;

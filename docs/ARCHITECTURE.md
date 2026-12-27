@@ -65,7 +65,7 @@ Up to 200 rockets can touch somebody. They live in `rules/bolts.ts` as plain num
 
 ## Two guards against flashing
 
-`rules/flash.ts` eases the light of a tower before anything is drawn. `camera/gentle.ts` then watches the finished picture in 48 fields. The whole picture shares one beat of 0.36 seconds, and each field may brighten strongly only once in every beat. If more light comes at another moment, the field is dimmed until the next beat. So no fire, however it is drawn, can flash more than three times a second.
+`rules/flash.ts` eases the light of a tower before anything is drawn. `camera/gentle.ts` then watches the finished picture in 48 fields. The whole picture shares one beat of 0.54 seconds, and each field may brighten strongly only once in every beat. If more light comes at another moment, the field is dimmed until the next beat. So no fire, however it is drawn, can flash more than three times a second.
 
 ## Quality
 

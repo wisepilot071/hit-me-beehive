@@ -49,7 +49,7 @@ export class TowerFire {
       this.owed += dt * share * (fire ? 150 + night.tower * 34 : 24) * (night.left < 7 && fire ? 2.2 : 1);
       while (this.owed >= 1) { this.owed -= 1; const angle = random() * 6.283, out = 5 + random() * 12, side = def.shape === "twins" ? (random() < 0.5 ? 7 : -7) : 0; rockets.decor(plaza.tower.x + side + (random() - 0.5) * def.width, def.height * (0.4 + random() * 0.6), plaza.tower.z, Math.sin(angle) * out, 13 + random() * 13, Math.cos(angle) * out, 1 + random() * 0.8); }
       this.puffs += dt * (fire ? 10 : 5) * (0.4 + share * 0.6);
-      while (this.puffs >= 1) { this.puffs -= 1; smoke.puff(plaza.tower.x + (random() - 0.5) * def.width * 1.6, 1 + random() * def.height, plaza.tower.z + 1, (random() - 0.5) * 2, 1 + random() * 1.6, random() * 1.6, 2.2 + random() * 2.4, 3.2, 0.36); }
+      while (this.puffs >= 1) { this.puffs -= 1; smoke.puff(plaza.tower.x + (random() - 0.5) * def.width * 1.6, 1 + random() * def.height, plaza.tower.z + 1, (random() - 0.5) * 2, 1 + random() * 1.6, random() * 1.6, 2 + random() * 2, 2.8, 0.27); }
       if (random() < dt * (fire ? 5 : 1.5)) sparks.burst(plaza.tower.x + (random() - 0.5) * 18, def.height + 7 + random() * 9, plaza.tower.z + (random() - 0.5) * 10, Math.round(46 * share), 8, 0, 0.1, 0, CRACKLE[Math.floor(random() * CRACKLE.length)]!, 1.5);
     }
     if (player.using === "still" && random() < dt * 20) sparks.burst(player.x + (random() - 0.5) * 12, 0.2 + random() * 3, player.z + (random() - 0.5) * 12, 1, 0.4, 0, 0.4, 0, [0.9, 0.7, 1.8], 1.4);
@@ -60,9 +60,11 @@ export class TowerFire {
     const at = AIR.uAirAt.value, colors = AIR.uAirColor.value;
     this.haze += ((night.phase === "race" || night.phase === "build" ? 0.2 : 0.3) - this.haze) * Math.min(1, dt * 0.8);
     AIR.uAirThick.value = this.haze;
-    at[0]!.set(this.at.x, this.at.y, this.at.z, 1.6); colors[0]!.copy(this.color).multiplyScalar(level * 0.2);
+    // Close to the tower the same glow would hide the runners, so it steps back.
+    const clear = THREE.MathUtils.clamp((Math.hypot(camera.x - this.at.x, camera.z - this.at.z) - 4) / 16, 0.28, 1);
+    at[0]!.set(this.at.x, this.at.y, this.at.z, 1.6); colors[0]!.copy(this.color).multiplyScalar(level * 0.18 * clear);
     // The tower that calls stands in a pillar of light, seen from everywhere.
-    const { plaza, def } = night; at[1]!.set(plaza.tower.x, def.height + 3, plaza.tower.z, 2.2); colors[1]!.copy(this.color).multiplyScalar(night.phase === "race" ? 0.3 : 0.12);
+    const { plaza, def } = night; at[1]!.set(plaza.tower.x, def.height + 3, plaza.tower.z, 2.2); colors[1]!.copy(this.color).multiplyScalar((night.phase === "race" ? 0.3 : 0.12) * clear);
     const roamer = night.bolts.list.filter(({ kind }) => kind === BOLT.roamer).sort((a, b) => Math.hypot(a.x - camera.x, a.z - camera.z) - Math.hypot(b.x - camera.x, b.z - camera.z))[0];
     if (roamer) at[2]!.set(roamer.x, roamer.y, roamer.z, 0.6);
     colors[2]!.lerp(roamer ? this.color.clone().multiplyScalar(0.14) : new THREE.Color(0), Math.min(1, dt * 5));

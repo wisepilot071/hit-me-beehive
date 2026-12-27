@@ -3,8 +3,11 @@ import * as THREE from "three";
 
 /** The picture is watched in this many fields. */
 const FIELDS = { x: 8, y: 6 }, SMALL = { x: 128, y: 96 };
-/** Strong brightening is only possible at the start of each period, for a moment. Both in seconds. */
-const PERIOD = 0.36, OPEN = 0.1;
+/**
+ * Strong brightening is only possible at the start of each period, for a moment. Both in seconds. Three flashes and a half need three brightenings with a
+ * darkening before and after them. That takes at least two periods without one moment, and this must be longer than a second.
+ */
+const PERIOD = 0.54, OPEN = 0.07;
 /** Smaller steps than this do not count as a flash. A tenth of full brightness is the common limit. */
 const STEP = 0.06;
 
@@ -14,7 +17,7 @@ const target = (width: number, height: number, filter: THREE.MagnificationTextur
 
 /**
  * The last guard against flashing: it works on the finished picture and cannot be switched off. The whole picture shares one beat of
- * 0.36 seconds. Each field may brighten strongly only once in every beat. If more light comes at another moment, the field is dimmed
+ * 0.54 seconds. Each field may brighten strongly only once in every beat. If more light comes at another moment, the field is dimmed
  * until the next beat. Getting darker is always allowed, so there can never be more than three flashes in a second.
  */
 export class GentleLight extends Effect {
