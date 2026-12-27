@@ -72,10 +72,10 @@ const FESTIVAL: Draw = (pen, t) => {
   for (let index = 0; index < 5; index += 1) { const x = 44 + index * 84; runner(pen, x, H - 16, 1.05, t * 0.45 + index, ["#F2B632", "#5AA9E6", "#F4F7FF", "#8E7CE0", "#3FB8A8"][index]!, ["#5A3E12", "#24406B", "#2E5BE8", "#2A1230", "#E8E4DA"][index]!, "#FF7A9A"); }
 };
 
-/** Said once, before the first night: this festival is real, and it is in Taiwan. */
+/** Before every game: which festival this is, where and when it is celebrated, and why. */
 export function festivalScreen(screens: Screens, tap: () => void): Promise<void> {
   return screens.show<void>("table festival", (done) => {
-    const canvas = el("canvas", { width: W, height: H }), pen = canvas.getContext("2d")!, { festival } = TEXT, card = el("div", { class: "festival-card" }, canvas, el("div", null, el("h2", null, festival.heading), ...festival.lines.map((line) => el("p", null, line)), button(festival.go, () => { cancelAnimationFrame(frame); tap(); done(); })));
+    const canvas = el("canvas", { width: W, height: H }), pen = canvas.getContext("2d")!, { festival } = TEXT, card = el("div", { class: "festival-card" }, canvas, el("div", null, el("h2", null, festival.heading), el("dl", null, ...festival.facts.flatMap(([name, what]) => [el("dt", null, name), el("dd", null, what)])), el("p", null, festival.game), button(festival.go, () => { cancelAnimationFrame(frame); tap(); done(); })));
     let frame = 0;
     const draw = (now: number) => { frame = requestAnimationFrame(draw); FESTIVAL(pen, now / 1000); };
     frame = requestAnimationFrame(draw);

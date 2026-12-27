@@ -28,8 +28,8 @@ export class Flow {
     await titleScreen(screens, input.touch, () => { sound.wake(); sound.whistle(); scene.fire(); });
     scene.near = 0;
     await noticeScreen(screens, app.settings);
+    await festivalScreen(screens, () => sound.click("paper"));
     if (!save.data.seen) {
-      await festivalScreen(screens, () => sound.click("paper"));
       await storyScreen(screens, () => sound.click("paper"));
       // Fingers need to know their buttons. Keys are explained while running.
       if (input.touch) await helpScreen(screens, true);

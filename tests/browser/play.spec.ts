@@ -7,8 +7,6 @@ test("a new player gets hit, beats the first devil, takes its power and builds",
   const troubles = watch(page);
   await openTitle(page);
   await pastNotice(page);
-  await expect(page.getByText("A true festival in Taiwan")).toBeVisible();
-  await page.getByRole("button", { name: "Go on" }).click();
   await expect(page.getByText("Eight devils of sickness")).toBeVisible();
   await page.getByRole("button", { name: "Run", exact: true }).click();
   await playing(page);
@@ -72,7 +70,7 @@ test("the game still works when the browser blocks saving", async ({ page }) => 
   await page.addInitScript(() => { Object.defineProperty(globalThis, "localStorage", { get() { throw new Error("blocked"); } }); });
   await openTitle(page);
   await pastNotice(page);
-  await expect(page.getByText("A true festival in Taiwan")).toBeVisible();
+  await expect(page.getByText("Eight devils of sickness")).toBeVisible();
   expect(troubles).toEqual([]);
 });
 
@@ -108,6 +106,7 @@ test("a phone shows its own buttons, and what they do", async ({ browser }) => {
   await openTitle(page, OPEN);
   await page.touchscreen.tap(60, 60);
   await page.getByRole("button", { name: "Play", exact: true }).tap({ timeout: 20_000 });
+  await page.getByRole("button", { name: "Start the game" }).tap();
   await jump(page, 0);
   await playing(page);
   for (const name of ["Jump", "Run", "Flash", "Ride", "See me"]) await expect(page.getByRole("button", { name, exact: true })).toBeVisible();

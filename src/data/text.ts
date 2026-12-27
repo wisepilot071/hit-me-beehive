@@ -3,8 +3,14 @@ export const TEXT = {
   noPicture: { heading: "No 3D here", body: "This browser cannot draw 3D pictures. Turn on hardware acceleration in its settings, or open this page in a recent Chrome, Edge, Firefox or Safari." },
   title: { hook: "Get hit.", press: "Press any key", tap: "Tap anywhere", name: "HIT ME", place: "Based on the Yanshui Beehive Fireworks Festival in Taiwan" },
   festival: {
-    heading: "A true festival in Taiwan", go: "Go on",
-    lines: ["Yanshui is a small town in the south of Taiwan. In 1885 a sickness spread there, and nobody could stop it.", "So people carried the god Guan Yu through the streets and lit firecrackers all night, to drive the sickness out.", "They still do it every year. Thousands put on helmets and stand in front of towers of rockets, because being hit brings luck.", "This game is one such night."],
+    heading: "Yanshui Beehive Fireworks Festival", go: "Start the game",
+    facts: [
+      ["Where", "In Yanshui, a small town in Tainan, in the south of Taiwan."],
+      ["When", "Every year on the 15th day of the lunar new year, in February or March."],
+      ["Why", "In 1885 a deadly sickness, cholera, spread through the town. People asked the god Guan Yu for help. They carried him through the streets and lit firecrackers all night, to drive the sickness out."],
+      ["Today", "The town still remembers that night and wishes for a healthy, lucky year. Thousands of people in helmets stand in front of the beehives, great walls of rockets, because being hit brings luck."],
+    ],
+    game: "This game takes you into that night. Get hit, and save the town.",
   },
   notice: { heading: "Before you walk in", body: "Flashing lights and loud sounds. Real rockets injure people every year. This is only a game.", play: "Play", settings: "Settings" },
   story: {

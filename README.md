@@ -21,9 +21,9 @@ It opens from one link, with nothing to install, no login and no server. One nig
 
 ## Festival theme
 
-At the real festival, people in helmets and thick coats stand in front of walls of bottle rockets on purpose. It remembers an epidemic in 1885, when residents carried the god Guan Yu through the town with firecrackers to drive the sickness out. So the enemies here are sicknesses, fire is the cure, and your coat, your helmet and the towers of rocket shelves come from photos, films and written accounts. The game tells this story once, before the first night. See [the research and its sources](docs/FESTIVAL_RESEARCH.md).
+At the real festival, people in helmets and thick coats stand in front of walls of bottle rockets on purpose. It remembers an epidemic in 1885, when residents carried the god Guan Yu through the town with firecrackers to drive the sickness out. So the enemies here are sicknesses, fire is the cure, and your coat, your helmet and the towers of rocket shelves come from photos, films and written accounts. The game tells this before every start: the name of the festival, the country, the date and the reason. See [the research and its sources](docs/FESTIVAL_RESEARCH.md).
 
-![The story of the festival, told once at the start](docs/screenshots/festival.jpg)
+![The story of the festival, told before every game](docs/screenshots/festival.jpg)
 
 **Safety:** real rockets injure people every year. This is only a game. It shows a warning about flashing lights before play, and it limits how fast the picture can flash. That limit cannot be switched off.
 

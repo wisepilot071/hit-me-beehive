@@ -24,6 +24,10 @@ export async function pastNotice(page: Page): Promise<void> {
   await expect(page.getByRole("heading", { name: "Get hit." })).toBeVisible({ timeout: 30_000 });
   await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "Play", exact: true }).click({ timeout: 20_000 });
+  // Every game begins with the festival: its name, its country and why it is celebrated.
+  await expect(page.getByRole("heading", { name: "Yanshui Beehive Fireworks Festival" })).toBeVisible();
+  await expect(page.getByText("in the south of Taiwan")).toBeVisible();
+  await page.getByRole("button", { name: "Start the game" }).click();
 }
 
 /** Starts a night at a tower, without the menu. */
