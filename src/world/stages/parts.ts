@@ -46,12 +46,12 @@ export function house(scenery: Scenery, side: number, z: number, width: number, 
   });
   const shop = random.pick(look.shops), style = random.pick(look.signs), out = side * (edge - 0.16);
   signs.hang(word(shop), style, out, 3.42, z, yaw, Math.min(3.1, width * 0.78), lean);
-  scenery.fuel.push({ x: out - side * 0.15, y: 2.9, z, wide: 2.2, tall: 1.1 });
+  scenery.fuel.push({ x: out - side * 0.55, y: 2.95, z, wide: 2.2, tall: 1.1 });
   if (random.chance(0.55)) {
     const at = z + width * 0.42;
     signs.hang(word(random.pick(look.shops)), style.startsWith("neon") ? "tallNeon" : "tall", side * (edge - 0.72), 5.4, at, 0, 0.62);
     folder.box(side * (edge - 0.36), 6.62, at, 0.75, 0.06, 0.06, "#2A2422");
-    scenery.fuel.push({ x: side * (edge - 0.72), y: 4.3, z: at, wide: 0.7, tall: 2.2 });
+    scenery.fuel.push({ x: side * (edge - 0.72), y: 4.3, z: at + 0.35, wide: 0.7, tall: 2.2 });
   }
   if (random.chance(0.75)) lamps.push({ x: side * (edge - 0.55), y: 2.55, z: z + random.range(-0.6, 0.6), color: look.lamp, kind: "lantern", power: 0.9 });
 }

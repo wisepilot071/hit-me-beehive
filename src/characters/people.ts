@@ -25,9 +25,9 @@ function armsOf(pose: Pose): [number, number, number, number] {
   switch (pose.arms) {
     // One hand steadies the pole at the shoulder.
     case "carry": return [1.02 + swing * 0.06, 1.02 - swing * 0.06, 1.62, -0.12];
-    case "panic": return [2.55 + beat * 0.22, 2.55 - beat * 0.22, 0.5, 0.42];
+    case "panic": return [2.55 + beat * 0.22, 2.55 - beat * 0.22, 0.45, 0.62];
     case "shield": return [1.75, 1.75, 1.5, -0.25];
-    case "wave": return [2.75 + beat * 0.2, 2.75 - beat * 0.2, 0.25, 0.4 + beat * 0.12];
+    case "wave": return [2.75 + beat * 0.2, 2.75 - beat * 0.2, 0.25, 0.62 + beat * 0.12];
     case "ears": return [1.95, 1.95, 2.25, 0.62];
     case "drum": { const hit = Math.cos((pose.time % 1) * Math.PI * 2); return [1.1 + Math.max(0, hit) * 0.9, 1.1 + Math.max(0, -hit) * 0.6, 0.75, 0.08]; }
     case "reach": return [1.25, 1.25, 0.35, -0.12];

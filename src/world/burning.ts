@@ -30,7 +30,7 @@ export class Burning {
   private light(thing: Fuel, life: number): void {
     if (this.fires.length >= MOST_FIRES) this.fires.shift();
     this.fires.push({ ...thing, age: 0, life, seed: Math.random() * 100 });
-    this.scorch(thing.x, thing.y + thing.tall * 0.3, thing.z, Math.max(0.7, thing.wide * 0.75));
+    this.scorch(thing.x, thing.y + thing.tall * 0.3, thing.z, Math.max(0.7, thing.wide * 0.6));
   }
 
   /** Blackens walls and road around a point. The newest marks stay, the oldest fade from memory. */

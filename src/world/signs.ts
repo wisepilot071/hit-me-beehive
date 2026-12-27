@@ -99,7 +99,7 @@ export class SignPainter {
     geometry.setAttribute("normal", new THREE.Float32BufferAttribute(this.normals, 3));
     geometry.setAttribute("uv", new THREE.Float32BufferAttribute(this.uvs, 2));
     geometry.setAttribute("glow", new THREE.Float32BufferAttribute(this.glows, 1));
-    return new THREE.Mesh(geometry, paint(new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide }), { key: "sign", rim: 0.3 }));
+    return new THREE.Mesh(geometry, paint(new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide }), { key: "sign", rim: 0.3, scorch: true }));
   }
 }
 

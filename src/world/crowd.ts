@@ -16,7 +16,7 @@ const POSE = `
   // Under fire people pull their heads in and turn their arms in front of them.
   move = vec4(aMood.x * 6.28, 0.05, 0.03 + sin(uTime * (0.8 + aMood.y) + aMood.x * 30.0) * 0.035 + duck * 0.2, clamp(duck * 0.75 + (1.0 - up) * joins * 0.14, 0.0, 1.0));
   float raise = mix(0.12 + aMood.y * 0.25, 2.7, wild);
-  arms = vec4(raise + sin(uTime * 8.0 + aMood.x * 50.0) * 0.2 * wild, raise, mix(0.5 + aMood.y, 0.35, wild) + duck * 0.9, 0.1 + wild * 0.3);
+  arms = vec4(raise + sin(uTime * 8.0 + aMood.x * 50.0) * 0.2 * wild, raise, mix(0.5 + aMood.y, 0.35, wild) + duck * 0.9, 0.12 + wild * 0.62);
   arms.xy += duck * 1.2;
   lift = up * (0.26 + aMood.y * 0.12);`;
 
