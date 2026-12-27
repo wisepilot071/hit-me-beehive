@@ -55,7 +55,7 @@ export class SparkField {
         void main() {
           float across = 1.0 - vAt.x * vAt.x, along = 1.0 - vAt.y;
           vec3 color = mix(vTint.rgb, vec3(2.4, 1.9, 1.2), along * along * vTint.a * 0.55);
-          gl_FragColor = vec4(color * across * along * (0.3 + vTint.a * 1.7) * smoothstep(0.0, 0.12, vTint.a) * (1.0 - fogShare() * 0.7), 1.0);
+          gl_FragColor = vec4(color * across * along * (0.25 + vTint.a * 1.1) * smoothstep(0.0, 0.12, vTint.a) * (1.0 - fogShare() * 0.7), 1.0);
         }`,
     });
     this.mesh = new THREE.Mesh(geometry, material);

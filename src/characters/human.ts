@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
 /** Which part of the clothes a point belongs to, for the material. */
-export const CLOTH = { coat: 0, trousers: 1, leather: 2, shell: 3, visor: 4, cape: 5 } as const;
+export const CLOTH = { coat: 0, trousers: 1, leather: 2, shell: 3, visor: 4, cape: 5, plate: 6, horn: 7, trim: 8 } as const;
 /** Which bone moves a point. */
 export const BONE = { trunk: 0, thighL: 1, shinL: 2, thighR: 3, shinR: 4, upperL: 5, foreL: 6, upperR: 7, foreR: 8, head: 9 } as const;
 /** Joints in metres, for a person of 1.76 m who looks along -z. The shader uses the same numbers. */
@@ -82,13 +82,13 @@ class Body {
   }
 }
 
-/** One festival-goer: long canvas coat with folds, a cape under the helmet, gloves, boots and a full-face helmet. `detail` 1 is close up. */
-export function humanShape(detail: number): THREE.BufferGeometry {
+/** One person of the festival: canvas coat with folds, a cape under the helmet, gloves, boots and a full-face helmet. `detail` 1 is close up. `armed` adds the armour, crest and horns of the player. */
+export function humanShape(detail: number, armed = false): THREE.BufferGeometry {
   const body = new Body(), n = (count: number, least = 5) => Math.max(least, Math.round(count * detail)), { hip, knee, shoulder, elbow } = JOINT;
   // The coat: wide at the hem, pulled in a little at the belt, broad at the shoulders.
-  const outline = [[0.5, 0.272, 0.215], [0.56, 0.268, 0.21], [0.7, 0.25, 0.192], [0.84, 0.228, 0.174], [0.95, 0.215, 0.166], [1.03, 0.222, 0.168], [1.15, 0.238, 0.172], [1.27, 0.25, 0.165], [1.36, 0.236, 0.146], [1.42, 0.17, 0.12], [1.46, 0.1, 0.09]] as const;
+  const outline = [[0.6, 0.285, 0.225], [0.64, 0.276, 0.216], [0.72, 0.252, 0.194], [0.84, 0.228, 0.174], [0.95, 0.215, 0.166], [1.03, 0.222, 0.168], [1.15, 0.238, 0.172], [1.27, 0.25, 0.165], [1.36, 0.236, 0.146], [1.42, 0.17, 0.12], [1.46, 0.1, 0.09]] as const;
   const kept = detail > 0.7 ? outline : outline.filter((_, index) => index % 2 === 0 || index === outline.length - 1);
-  body.tube(kept.map(([y, rx, rz]) => ({ x: 0, y, z: 0, rx, rz })), n(26, 9), CLOTH.coat, BONE.trunk, 0.07, 1);
+  body.tube(kept.map(([y, rx, rz]) => ({ x: 0, y, z: 0, rx: rx * (armed ? 0.88 : 1), rz: rz * (armed ? 0.9 : 1) })), n(26, 9), CLOTH.coat, BONE.trunk, 0.07, 1);
   // Open collar and a belt of rope.
   if (detail > 0.7) body.tube([{ x: 0, y: 0.965, z: 0, rx: 0.226, rz: 0.177 }, { x: 0, y: 0.985, z: 0, rx: 0.234, rz: 0.185 }, { x: 0, y: 1.005, z: 0, rx: 0.226, rz: 0.177 }], n(24), CLOTH.leather, BONE.trunk, 0.03, 1);
   for (const [side, thigh, shin, upper, fore] of [[-1, BONE.thighL, BONE.shinL, BONE.upperL, BONE.foreL], [1, BONE.thighR, BONE.shinR, BONE.upperR, BONE.foreR]] as const) {
@@ -103,7 +103,8 @@ export function humanShape(detail: number): THREE.BufferGeometry {
     if (detail > 0.7) { body.ball(arm, elbow - 0.315, -0.016, 0.03, 0.036, 0.04, n(8), CLOTH.cape, fore); body.ball(arm - side * 0.034, elbow - 0.27, -0.038, 0.014, 0.032, 0.016, n(7), CLOTH.cape, fore); }
   }
   // The cape: thick canvas tucked under the helmet, wide over the shoulders, longer at the back. It keeps rockets out of the collar.
-  const cape = [[1.13, 0.3, 0.232], [1.2, 0.302, 0.232], [1.28, 0.29, 0.222], [1.36, 0.258, 0.202], [1.42, 0.208, 0.18], [1.47, 0.158, 0.158], [1.51, 0.126, 0.138], [1.54, 0.1, 0.11]] as const, cut = detail > 0.7 ? cape : cape.filter((_, index) => index % 2 === 0 || index === cape.length - 1);
+  // Whoever wears armour has only a collar.
+  const cape = [...(armed ? [[1.37, 0.17, 0.15]] : [[1.13, 0.3, 0.232], [1.2, 0.302, 0.232], [1.28, 0.29, 0.222], [1.36, 0.258, 0.202]]), [1.42, armed ? 0.176 : 0.208, armed ? 0.16 : 0.18], [1.47, 0.158, 0.158], [1.51, 0.126, 0.138], [1.54, 0.1, 0.11]] as [number, number, number][], cut = detail > 0.7 ? cape : cape.filter((_, index) => index % 2 === 0 || index === cape.length - 1);
   body.tube(cut.map(([y, rx, rz], index) => ({ x: 0, y, z: index < 3 ? 0.012 : 0, rx, rz })), n(30, 10), CLOTH.cape, BONE.trunk, 0.075, 4);
   // Helmet: taller than wide, a chin bar that juts out, hinges, and a dark visor that catches every light.
   const [hx, hy, hz] = [0.143, 0.172, 0.176];
@@ -112,5 +113,30 @@ export function humanShape(detail: number): THREE.BufferGeometry {
   if (detail > 0.7) {
     for (const side of [-1, 1]) body.ball(side * 0.142, HEAD + 0.02, -0.03, 0.01, 0.019, 0.019, n(10), CLOTH.leather, BONE.head);
   }
+  if (armed) armour(body, n);
   return body.geometry();
+}
+
+/** Plates over the coat: each one follows the bone it is strapped to. Horns grow only when their power wakes. */
+function armour(body: Body, n: (count: number, least?: number) => number): void {
+  const { hip, knee, shoulder, elbow } = JOINT, plate = CLOTH.plate, trim = CLOTH.trim;
+  // Breast plate in two halves with a ridge, a back plate and a wide belt with a buckle.
+  body.ball(0, 1.24, -0.085, 0.205, 0.125, 0.115, n(22), plate, BONE.trunk, (x, y, z) => [x, y, z < 0 ? z * (1 - Math.abs(x) * 0.35) : z]);
+  body.ball(0, 1.1, -0.09, 0.15, 0.1, 0.095, n(18), CLOTH.cape, BONE.trunk);
+  body.tube([{ x: 0, y: 1.02, z: -0.175, rx: 0.012, rz: 0.012 }, { x: 0, y: 1.2, z: -0.205, rx: 0.028, rz: 0.018 }, { x: 0, y: 1.36, z: -0.165, rx: 0.05, rz: 0.016 }], n(10), trim, BONE.trunk);
+  body.ball(0, 1.16, 0.135, 0.19, 0.19, 0.075, n(18), plate, BONE.trunk);
+  body.tube([{ x: 0, y: 0.94, z: 0, rx: 0.236, rz: 0.186 }, { x: 0, y: 0.985, z: 0, rx: 0.25, rz: 0.2 }, { x: 0, y: 1.03, z: 0, rx: 0.236, rz: 0.186 }], n(24), trim, BONE.trunk);
+  body.ball(0, 0.985, -0.2, 0.055, 0.05, 0.025, n(10), CLOTH.shell, BONE.trunk);
+  for (const [side, thigh, shin, upper, fore] of [[-1, BONE.thighL, BONE.shinL, BONE.upperL, BONE.foreL], [1, BONE.thighR, BONE.shinR, BONE.upperR, BONE.foreR]] as const) {
+    const arm = side * shoulder[0], leg = side * hip[0];
+    // Three layered shoulder plates, the top one with a spike.
+    for (let layer = 0; layer < 3; layer += 1) body.ball(arm + side * (0.012 + layer * 0.022), shoulder[1] + 0.045 - layer * 0.058, 0, 0.13 - layer * 0.006, 0.062, 0.135 - layer * 0.006, n(16), layer === 1 ? trim : plate, layer < 2 ? BONE.trunk : upper);
+    body.tube([{ x: arm + side * 0.05, y: shoulder[1] + 0.09, z: 0, rx: 0.034, rz: 0.034 }, { x: arm + side * 0.095, y: shoulder[1] + 0.16, z: 0.01, rx: 0.018, rz: 0.018 }, { x: arm + side * 0.13, y: shoulder[1] + 0.225, z: 0.02, rx: 0.002, rz: 0.002 }], n(8), trim, BONE.trunk);
+    body.limb(arm, elbow - 0.03, elbow - 0.2, 0.088, 0.074, n(12), plate, fore, 0); body.ball(arm + side * 0.05, elbow - 0.09, 0, 0.045, 0.085, 0.05, n(10), trim, fore);
+    body.ball(leg + side * 0.055, hip[1] - 0.13, -0.02, 0.06, 0.15, 0.105, n(12), plate, thigh);
+    body.ball(leg, knee + 0.01, -0.07, 0.066, 0.075, 0.05, n(12), trim, shin); body.limb(leg, knee - 0.02, 0.15, 0.094, 0.078, n(12), plate, shin, 0);
+  }
+  // A fin over the crown and two horns that curl back.
+  for (let step = 0; step < 7; step += 1) { const angle = -0.85 + step * 0.36; body.ball(0, HEAD + Math.cos(angle) * 0.178, Math.sin(angle) * 0.186, 0.014, 0.034 + (step % 2) * 0.012, 0.04, n(8), trim, BONE.head); }
+  for (const side of [-1, 1]) { const rings = []; for (let step = 0; step <= 9; step += 1) { const t = step / 9, turn = t * 2.5; rings.push({ x: side * (0.118 + Math.sin(turn) * 0.12 + t * 0.03), y: HEAD + 0.1 + (1 - Math.cos(turn)) * 0.09 + t * 0.12, z: 0.02 + t * 0.07, rx: 0.042 * (1 - t) + 0.003, rz: 0.042 * (1 - t) + 0.003 }); } body.tube(rings, n(10), CLOTH.horn, BONE.head); }
 }

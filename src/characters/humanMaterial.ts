@@ -1,5 +1,6 @@
 import * as THREE from "three";
-import { paint, SHARED, surface } from "../world/materials";
+import { drawn } from "../world/look";
+import { SHARED } from "../world/materials";
 import { JOINT } from "./human";
 
 const f = (value: number) => value.toFixed(3);
@@ -45,80 +46,81 @@ export interface HumanOptions {
   uniforms?: Record<string, THREE.IUniform>;
 }
 
-/** Canvas, towel, leather, lacquered shell and dark glass on one body, each with its own shine, dirt and burns. */
+/** Marks that only the player and the devils carry: their colour, how strongly they burn, and how far the horns have grown. */
+export const noMarks = (): Record<string, THREE.IUniform> => ({ uMark: { value: new THREE.Color("#3FA9FF") }, uMarks: { value: 0 }, uHorns: { value: 0 } });
+
+/** Cloth, plates, lacquer and dark glass in clear drawn colours, with real burns on top. */
 export function humanMaterial({ key, head, pose, uniforms = {} }: HumanOptions): THREE.Material {
-  const material = paint(surface({}), {
-    key: `human-${key}`, rim: 1.15, uniforms,
-    vertexHead: `${BONES}\n${head}\nattribute vec3 aCoat, aHelmet, aTowel; attribute vec4 aWear; varying vec3 vCoat, vHelmet, vTowel, vLocal; varying vec4 vWear; varying float vPart;`,
-    vertexNormal: `vec3 bent = position; vec4 move = vec4(0.0), arms = vec4(0.0); float lift = 0.0; ${pose} bend(bent, objectNormal, move, arms); bent.y += lift;`,
+  return drawn({
+    key: `human-${key}`, rim: 1, uniforms: { ...noMarks(), ...uniforms },
+    vertexHead: `${BONES}\n${head}\nattribute vec3 aCoat, aHelmet, aTowel; attribute vec4 aWear; uniform float uHorns; varying vec3 vCoat, vHelmet, vTowel, vLocal; varying vec4 vWear; varying float vPart;`,
+    vertexNormal: `vec3 bent = position; if (aPart.x > 6.5 && aPart.x < 7.5) bent = mix(vec3(0.0, 1.66, 0.0), bent, uHorns); vec4 move = vec4(0.0), arms = vec4(0.0); float lift = 0.0; ${pose} bend(bent, objectNormal, move, arms); bent.y += lift;`,
     vertexBody: "transformed = bent; vCoat = aCoat; vHelmet = aHelmet; vTowel = aTowel; vWear = aWear; vPart = aPart.x; vLocal = position;",
-    fragmentHead: "varying vec3 vCoat, vHelmet, vTowel, vLocal; varying vec4 vWear; varying float vPart; float humanRough; float humanFlame;",
+    fragmentHead: "varying vec3 vCoat, vHelmet, vTowel, vLocal; varying vec4 vWear; varying float vPart; uniform vec3 uMark; uniform float uMarks, uHorns;",
     fragmentBody: `
       float seed = vWear.z, angle = atan(vLocal.z, vLocal.x);
       vec2 cloth = vec2(angle * 0.42, vLocal.y) + seed * 3.7;
-      float weave = texture2D(uGrain, cloth * 6.0).r, stain = texture2D(uGrain, cloth * 0.9).b * 0.65 + texture2D(uGrain, cloth * 2.6).g * 0.35;
-      vec3 dress = vCoat; humanRough = 0.93; humanFlame = 0.0;
-      if (vPart > 4.5) { dress = vTowel; dress *= 0.8 + weave * 0.35; }
-      else if (vPart > 3.5) { dress = vec3(0.012, 0.012, 0.016); humanRough = 0.05; }
+      float stain = texture2D(uGrain, cloth * 0.9).b * 0.65 + texture2D(uGrain, cloth * 2.6).g * 0.35;
+      // Bright cracks that run over cloth and plates while a power burns.
+      float vein = abs(texture2D(uGrain, vLocal.xy * vec2(1.5, 0.8) + vec2(vLocal.z * 0.9, seed)).a - 0.5), crack = smoothstep(0.05, 0.012, vein) * smoothstep(0.36, 0.62, texture2D(uGrain, vLocal.yz * 0.7 + 0.3).a + 0.08);
+      vec3 dress = vCoat;
+      if (vPart > 7.5) { dress = vec3(1.0, 0.68, 0.12); paintGlow += dress * 0.12; }
+      else if (vPart > 6.5) { dress = vec3(0.05, 0.045, 0.08); paintGlow += uMark * smoothstep(0.3, 0.0, abs(fract(vLocal.y * 26.0) - 0.5)) * 0.35; }
+      else if (vPart > 5.5) { dress = vHelmet; }
+      else if (vPart > 4.5) { dress = vTowel * (0.92 + 0.08 * step(0.5, stain)); }
+      else if (vPart > 3.5) {
+        dress = vec3(0.02, 0.03, 0.07);
+        // Two slanted eyes in the glass.
+        float side = abs(vLocal.x), eye = smoothstep(0.011, 0.004, abs(vLocal.y - 1.652 - (side - 0.05) * 0.42)) * smoothstep(0.1, 0.085, side) * smoothstep(0.018, 0.03, side) * step(vLocal.z, 0.0);
+        paintGlow += uMark * eye * uMarks * 3.0;
+      }
       else if (vPart > 2.5) {
-        // Racing helmets: a stripe over the crown, a slash on each side or plain lacquer, all of them scratched and sooty.
-        float style = fract(seed * 7.31), slash = vLocal.y - 1.6 - abs(vLocal.z) * 0.55; vec3 trim = mix(vec3(0.72, 0.7, 0.66), mix(vec3(0.5, 0.02, 0.015), vec3(0.6, 0.36, 0.02), step(0.5, fract(seed * 13.7))), step(0.4, fract(seed * 3.9)));
-        float mark = style < 0.3 ? smoothstep(0.03, 0.026, abs(vLocal.x)) : style < 0.7 ? smoothstep(0.02, 0.015, abs(slash)) + smoothstep(0.006, 0.003, abs(slash - 0.034)) : 0.0;
-        dress = mix(vHelmet, trim, clamp(mark, 0.0, 1.0)); dress = mix(dress, vec3(0.03, 0.025, 0.022), smoothstep(0.55, 0.85, stain) * 0.6);
-        humanRough = 0.16 + smoothstep(0.45, 0.75, stain) * 0.4;
+        // A stripe over the crown, a slash on each side or plain lacquer.
+        float style = fract(seed * 7.31), slash = vLocal.y - 1.6 - abs(vLocal.z) * 0.55; vec3 trim = mix(vec3(0.95), vTowel, 0.75);
+        float mark = style < 0.4 ? smoothstep(0.03, 0.026, abs(vLocal.x)) : style < 0.8 ? smoothstep(0.02, 0.016, abs(slash)) : 0.0;
+        dress = mix(vHelmet, trim, clamp(mark, 0.0, 1.0));
       }
-      else if (vPart > 1.5) { dress = vec3(0.028, 0.022, 0.018); humanRough = 0.6; }
-      else if (vPart > 0.5) { dress = vec3(0.028, 0.034, 0.05) * (0.7 + weave * 0.6); }
-      else {
-        // Nobody's coat is clean: ash and soot from other years, then the holes and burns of this night.
-        dress *= 0.72 + weave * 0.4;
-        float worn = vWear.x, soot = smoothstep(0.7 - worn * 0.1, 0.84 - worn * 0.08, stain);
-        dress = mix(dress, vec3(0.03, 0.024, 0.02), soot * (0.55 + worn * 0.15));
+      else if (vPart > 1.5) { dress = vec3(0.09, 0.08, 0.12); }
+      else if (vPart > 0.5) { dress = vec3(0.09, 0.12, 0.22); }
+      if (vPart < 0.5 || (vPart > 4.5 && vPart < 5.5)) {
+        float worn = vWear.x, soot = smoothstep(0.74 - worn * 0.1, 0.8 - worn * 0.08, stain);
+        dress = mix(dress, dress * 0.34, soot * (0.25 + worn * 0.2));
         // Rockets burn ragged holes with a brown rim. On the worst coats the rim still glows.
-        float ragged = texture2D(uGrain, cloth * 1.55 + 0.37).a * 0.8 + weave * 0.2, open3 = mix(1.02, 0.6, clamp((worn - 0.5) / 2.5, 0.0, 1.0));
-        dress = mix(dress, vec3(0.11, 0.055, 0.025), smoothstep(open3 - 0.13, open3 - 0.02, ragged) * step(0.5, worn));
-        dress = mix(dress, vec3(0.006, 0.005, 0.005), smoothstep(open3 - 0.02, open3 + 0.02, ragged) * step(0.5, worn));
-        float ember = smoothstep(0.022, 0.0, abs(ragged - open3 + 0.008)) * smoothstep(0.55, 0.7, texture2D(uGrain, cloth * 0.8 + uTime * 0.02).a);
-        paintGlow += vec3(1.7, 0.36, 0.04) * ember * smoothstep(1.4, 2.4, worn);
+        float ragged = texture2D(uGrain, cloth * 1.55 + 0.37).a * 0.9 + stain * 0.1, open3 = mix(1.02, 0.6, clamp((worn - 0.4) / 2.6, 0.0, 1.0));
+        dress = mix(dress, vec3(0.24, 0.12, 0.05), smoothstep(open3 - 0.09, open3 - 0.05, ragged) * step(0.4, worn));
+        dress = mix(dress, vec3(0.02, 0.018, 0.03), smoothstep(open3 - 0.01, open3 + 0.01, ragged) * step(0.4, worn));
+        paintGlow += vec3(1.9, 0.5, 0.06) * smoothstep(0.022, 0.0, abs(ragged - open3 + 0.008)) * smoothstep(1.0, 2.0, worn);
         // Burning cloth: the edge of the fire creeps upwards, and below it everything is black.
-        float line = vWear.y * 1.25 + 0.42 + (stain - 0.5) * 0.7 + sin(uTime * 2.0 + angle * 3.0) * 0.04, burning = smoothstep(line, line - 0.14, vLocal.y) * step(0.02, vWear.y);
-        dress = mix(dress, vec3(0.012, 0.009, 0.007), burning * 0.92);
-        float front = smoothstep(line + 0.05, line, vLocal.y) * smoothstep(line - 0.16, line - 0.02, vLocal.y) * step(0.02, vWear.y);
-        paintGlow += vec3(2.6, 0.8, 0.12) * front * (0.6 + 0.6 * texture2D(uGrain, vec2(angle, vLocal.y * 2.0 - uTime * 1.6)).r);
-        paintGlow += vec3(1.5, 0.3, 0.03) * burning * smoothstep(0.62, 0.78, texture2D(uGrain, cloth * 3.0 + vec2(0.0, -uTime * 0.05)).r) * 0.8;
+        float line = vWear.y * 0.95 + 0.5 + (stain - 0.5) * 0.7 + sin(uTime * 2.0 + angle * 3.0) * 0.04, front = smoothstep(line + 0.05, line, vLocal.y) * smoothstep(line - 0.15, line - 0.02, vLocal.y) * step(0.03, vWear.y);
+        dress = mix(dress, vec3(0.03, 0.02, 0.02), smoothstep(line, line - 0.14, vLocal.y) * step(0.03, vWear.y) * 0.85);
+        paintGlow += vec3(2.4, 0.85, 0.12) * front;
       }
+      // The devil power turns everything black before the cracks open.
+      dress = mix(dress, dress * vec3(0.1, 0.07, 0.14) + vec3(0.012, 0.008, 0.025), uHorns * 0.94);
+      if (vPart < 0.5 || vPart > 5.5) { dress = mix(dress, vec3(0.02, 0.015, 0.04), crack * uMarks); paintGlow += uMark * crack * uMarks * (1.7 + 0.5 * sin(uTime * 7.0 + vLocal.y * 9.0)); }
       diffuseColor.rgb = dress;`,
-    surface: `
-      roughnessFactor = humanRough;`,
     normals: `
-      // Folds and weave: the cloth catches light in small waves.
-      if (vPart < 0.5 || vPart > 4.5) {
-        float bumpA = texture2D(uGrain, vec2(atan(vLocal.z, vLocal.x) * 0.42, vLocal.y) * 1.6 + vWear.z).b * 0.03 + texture2D(uGrain, vec2(atan(vLocal.z, vLocal.x) * 0.42, vLocal.y) * 9.0).r * 0.0018;
-        vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition), r1 = cross(py, normal), r2 = cross(normal, px); float det = dot(px, r1);
-        vec3 grad = sign(det) * (dFdx(bumpA) * r1 + dFdy(bumpA) * r2);
-        normal = normalize(abs(det) * normal - grad);
+      vec3 out3 = inverseTransformDirection(normal, viewMatrix), eye3 = normalize(vWorld - cameraPosition), way3 = reflect(eye3, out3);
+      if (vPart > 2.5 && vPart < 4.5 || vPart > 5.5 && vPart < 6.5) {
+        // Lacquer, steel and glass: one hard highlight from the sky, one from the fire.
+        float hard = vPart < 3.5 ? 0.5 : vPart < 4.5 ? 0.85 : 0.42;
+        paintGlow += vec3(0.75, 0.85, 1.0) * step(0.93, dot(way3, normalize(vec3(-0.35, 0.8, 0.45)))) * hard;
+        paintGlow += uFireColor * uFire * smoothstep(0.8, 0.86, dot(way3, normalize(uFireAt - vWorld))) * hard * 1.3;
+        paintGlow += vec3(0.1, 0.16, 0.34) * smoothstep(-0.1, 0.2, way3.y) * hard * 0.5;
       }
-      if (vPart > 2.5 && vPart < 4.5) {
-        // Dark glass and lacquer mirror the night: the fire, a row of lamps on each side, a dim sky.
-        vec3 out3 = inverseTransformDirection(normal, viewMatrix), eye3 = normalize(vWorld - cameraPosition), way3 = reflect(eye3, out3); float glassy = vPart > 3.5 ? 1.0 : 0.35;
-        float edge3 = 0.25 + 0.75 * pow(1.0 - abs(dot(out3, eye3)), 3.0);
-        vec3 seen = uFireColor * uFire * (pow(max(dot(way3, normalize(uFireAt - vWorld)), 0.0), 14.0) * 2.6 + pow(max(dot(way3, normalize(uFireAt - vWorld)), 0.0), 90.0) * 7.0);
-        for (float lampSide = -1.0; lampSide < 2.0; lampSide += 2.0) seen += vec3(1.0, 0.6, 0.2) * uLamps * (pow(max(dot(way3, normalize(vec3(lampSide * 0.85, 0.5, 0.25))), 0.0), 60.0) + pow(max(dot(way3, normalize(vec3(lampSide * 0.6, 0.4, -0.8))), 0.0), 120.0)) * 2.2;
-        seen += vec3(0.04, 0.055, 0.1) * smoothstep(-0.1, 0.9, way3.y);
-        paintGlow += seen * edge3 * glassy;
-      }`,
-  });
-  return material;
+      // A clean bright edge, as animators paint it.
+      paintGlow += diffuseColor.rgb * vec3(0.7, 0.85, 1.25) * step(0.72, 1.0 - abs(dot(out3, eye3))) * smoothstep(-0.2, 0.5, out3.y) * 0.55 + uMark * uMarks * step(0.66, 1.0 - abs(dot(out3, eye3))) * 0.5;`,
+  }, false);
 }
 
 /** Shadows need the same bones. */
 export function humanDepth({ key, head, pose, uniforms = {} }: HumanOptions): THREE.MeshDepthMaterial {
   const material = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, SHARED, uniforms);
+    Object.assign(shader.uniforms, SHARED, noMarks(), uniforms);
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", `#include <common>\nuniform float uTime;\n${BONES}\n${head}`)
-      .replace("#include <begin_vertex>", `vec3 bent = position, objectNormal = vec3(0.0, 1.0, 0.0); vec4 move = vec4(0.0), arms = vec4(0.0); float lift = 0.0; ${pose} bend(bent, objectNormal, move, arms); bent.y += lift; vec3 transformed = bent;`);
+      .replace("#include <common>", `#include <common>\nuniform float uTime, uHorns;\n${BONES}\n${head}`)
+      .replace("#include <begin_vertex>", `vec3 bent = position, objectNormal = vec3(0.0, 1.0, 0.0); if (aPart.x > 6.5 && aPart.x < 7.5) bent = mix(vec3(0.0, 1.66, 0.0), bent, uHorns); vec4 move = vec4(0.0), arms = vec4(0.0); float lift = 0.0; ${pose} bend(bent, objectNormal, move, arms); bent.y += lift; vec3 transformed = bent;`);
   };
   material.customProgramCacheKey = () => `human-depth-${key}`;
   return material;

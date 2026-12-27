@@ -1,7 +1,4 @@
 import * as THREE from "three";
-import { ROCKET } from "../data/patterns";
-import { COLOR } from "../data/palettes";
-import { KIND, type RocketPool } from "../rules/rockets";
 import { FOG, SHARED } from "./materials";
 
 const MOVE = `
@@ -9,9 +6,8 @@ const MOVE = `
   attribute vec4 aWay;    // speed, seconds to live
   attribute vec4 aLook;   // kind, age at birth, seed, drop
   uniform float uTime;
-  uniform float uMirror;
   ${FOG.vertex}
-  float rocketTime() { return uTime + uMirror - aFrom.w; }
+  float rocketTime() { return uTime - aFrom.w; }
   bool flying(float t) { return t >= 0.0 && t < aWay.w; }
   vec3 speedAt(float t) { return aWay.xyz - vec3(0.0, aLook.w * t, 0.0); }
   vec3 placeAt(float t) {
@@ -26,7 +22,7 @@ const MOVE = `
     float along = dot(p - cameraPosition, line) / dot(line, line), aside = length(p - cameraPosition - line * clamp(along, 0.0, 1.0));
     return max(smoothstep(0.7, 2.5, aside), smoothstep(0.92, 1.12, along));
   }
-  vec3 mirrored(vec3 p) { return uMirror > 0.0 ? vec3(p.x, -p.y - 1.4, p.z) : p; }`;
+`;
 
 /** A stick with a paper tube, lying along +z, 0.6 m long. */
 function rocketShape(): THREE.InstancedBufferGeometry {
@@ -45,24 +41,24 @@ function rocketShape(): THREE.InstancedBufferGeometry {
 }
 
 /**
- * Draws every rocket with one mesh and every trail with another. The first places follow the rules' pool each frame,
- * the rest fill the sky: they fly by themselves on the graphics card and cost nothing once launched.
+ * Rockets that only fill the sky above a burning tower. One mesh draws all sticks, another all trails. They fly by themselves on
+ * the graphics card and cost nothing once launched.
  */
 export class RocketField {
   readonly group = new THREE.Group();
   private readonly from: THREE.InstancedBufferAttribute;
   private readonly way: THREE.InstancedBufferAttribute;
   private readonly look: THREE.InstancedBufferAttribute;
-  private next: number = ROCKET.pool;
+  private next = 0;
   private fresh = 0;
-  private readonly live: number = ROCKET.pool;
 
-  constructor(readonly size: number, mirror = false) {
+  /** Colour of the tower that fires. */
+  readonly tint = { value: new THREE.Color("#FFB347") };
+
+  constructor(readonly size: number) {
     const attribute = () => { const made = new THREE.InstancedBufferAttribute(new Float32Array(size * 4), 4); made.setUsage(THREE.DynamicDrawUsage); return made; };
     this.from = attribute(); this.way = attribute(); this.look = attribute();
-    this.group.add(this.heads(0), this.trails(0));
-    // The harbour shows the same rockets upside down in the water, one second early.
-    if (mirror) this.group.add(this.trails(1));
+    this.group.add(this.heads(), this.trails());
   }
 
   private share(geometry: THREE.InstancedBufferGeometry): THREE.InstancedBufferGeometry {
@@ -73,9 +69,9 @@ export class RocketField {
     return geometry;
   }
 
-  private heads(mirror: number): THREE.Mesh {
+  private heads(): THREE.Mesh {
     const material = new THREE.ShaderMaterial({
-      uniforms: { uTime: SHARED.uTime, uFire: SHARED.uFire, uChair: SHARED.uChair, uMirror: { value: mirror }, ...FOG.uniforms() },
+      uniforms: { uTime: SHARED.uTime, uFire: SHARED.uFire, uChair: SHARED.uChair, ...FOG.uniforms() },
       fog: true,
       vertexShader: `${MOVE}
         attribute float tube;
@@ -85,7 +81,7 @@ export class RocketField {
           if (!flying(t)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
           vec3 way = normalize(speedAt(t)), side = normalize(cross(vec3(0.0, 1.0, 0.01), way)), up = cross(way, side);
           float big = aLook.x > 1.5 && aLook.x < 2.5 ? 1.6 : 0.82;
-          vec3 place = mirrored(placeAt(t) + (side * position.x + up * position.y + way * position.z) * big);
+          vec3 place = placeAt(t) + (side * position.x + up * position.y + way * position.z) * big;
           vec4 view = viewMatrix * vec4(place, 1.0);
           gl_Position = projectionMatrix * view;
           vDepth = -view.z;
@@ -107,12 +103,12 @@ export class RocketField {
     return mesh;
   }
 
-  private trails(mirror: number): THREE.Mesh {
+  private trails(): THREE.Mesh {
     const geometry = new THREE.InstancedBufferGeometry();
     geometry.setAttribute("position", new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3));
     geometry.setIndex([0, 1, 2, 0, 2, 3]);
     const material = new THREE.ShaderMaterial({
-      uniforms: { uTime: SHARED.uTime, uFire: SHARED.uFire, uChair: SHARED.uChair, uMirror: { value: mirror }, uTracer: { value: new THREE.Color(COLOR.tracer) }, uHead: { value: new THREE.Color(COLOR.flash) }, ...FOG.uniforms() },
+      uniforms: { uTime: SHARED.uTime, uFire: SHARED.uFire, uChair: SHARED.uChair, uTracer: this.tint, uHead: { value: new THREE.Color("#FFFFFF") }, ...FOG.uniforms() },
       fog: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
       vertexShader: `${MOVE}
         varying vec2 vUv2;
@@ -131,7 +127,7 @@ export class RocketField {
           along.y += position.y * position.y * aLook.w * 0.02;
           vec3 toEye = normalize(cameraPosition - along), side = normalize(cross(way, toEye));
           float wide = mix(0.06, 0.15, position.y * position.y) * (1.0 + gold * 0.8);
-          vec4 view = viewMatrix * vec4(mirrored(along + side * position.x * wide), 1.0);
+          vec4 view = viewMatrix * vec4(along + side * position.x * wide, 1.0);
           gl_Position = projectionMatrix * view;
           vDepth = -view.z;
           vUv2 = position.xy;
@@ -142,7 +138,7 @@ export class RocketField {
         }`,
       fragmentShader: `${FOG.fragment}
         uniform vec3 uTracer, uHead;
-        uniform float uMirror, uFire;
+        uniform float uFire;
         varying vec2 vUv2;
         varying float vSeed, vKind, vLong, vClear;
         float grain(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1)) + vSeed * 57.0) * 43758.5453); }
@@ -157,8 +153,8 @@ export class RocketField {
           if (vKind > 2.5 && vKind < 3.5) color = mix(uHead * 2.0, vec3(1.3, 0.75, 0.55), along);
           // The fuller the sky, the less each streak adds, and the more orange it is. Otherwise the climax would only be white.
           float full = uFire * uFire, close = smoothstep(1.2, 4.5, vDepth) * mix(0.05, 1.0, vClear) * mix(0.75, 0.34, full);
-          color = mix(color, vec3(1.45, 0.62, 0.13), full * 0.55 * step(vKind, 1.5));
-          gl_FragColor = vec4(color * light * close * (1.0 - fogShare() * 0.7) * (uMirror > 0.5 ? 0.42 : 1.0), 1.0);
+          color = mix(color, uTracer * 1.3, full * 0.55 * step(vKind, 1.5));
+          gl_FragColor = vec4(color * light * close * (1.0 - fogShare() * 0.7), 1.0);
         }`,
     });
     const mesh = new THREE.Mesh(this.share(geometry), material);
@@ -167,34 +163,23 @@ export class RocketField {
     return mesh;
   }
 
-  private put(index: number, kind: number, x: number, y: number, z: number, vx: number, vy: number, vz: number, life: number, age: number, drop: number): void {
-    const at = index * 4, seed = (index * 0.61803) % 1;
+  /** Launches one. */
+  decor(x: number, y: number, z: number, vx: number, vy: number, vz: number, life: number): void {
+    const at = this.next * 4;
     (this.from.array as Float32Array).set([x, y, z, SHARED.uTime.value], at);
     (this.way.array as Float32Array).set([vx, vy, vz, life], at);
-    (this.look.array as Float32Array).set([kind, age, seed, drop], at);
-  }
-
-  /** A rocket that only fills the sky. */
-  decor(x: number, y: number, z: number, vx: number, vy: number, vz: number, life: number): void {
-    this.put(this.next, KIND.plain, x, y, z, vx, vy, vz, life, 0, ROCKET.drop);
-    this.next = this.next + 1 >= this.size ? this.live : this.next + 1;
+    (this.look.array as Float32Array).set([1, 0, (this.next * 0.61803) % 1, 2.4], at);
+    this.next = (this.next + 1) % this.size;
     this.fresh += 1;
   }
 
-  clear(): void { (this.way.array as Float32Array).fill(0); this.fresh = this.size; }
-
-  /** Copies the rules' rockets and sends only what changed to the graphics card. */
-  update(pool: RocketPool): void {
-    for (let index = 0; index < pool.size; index += 1) {
-      const kind = pool.kind[index]!;
-      if (kind === KIND.none) { this.way.array[index * 4 + 3] = 0; continue; }
-      this.put(index, kind, pool.px[index]!, pool.py[index]!, pool.pz[index]!, pool.vx[index]!, pool.vy[index]!, pool.vz[index]!, 0.2, pool.age[index]!, 0);
-    }
-    const decor = Math.min(this.fresh, this.size - this.live), wrapped = this.next - decor < this.live;
+  /** Sends only what is new to the graphics card. */
+  update(): void {
+    const count = Math.min(this.fresh, this.size), wrapped = this.next - count < 0;
+    if (count === 0) return;
     for (const attribute of [this.from, this.way, this.look]) {
       attribute.clearUpdateRanges();
-      attribute.addUpdateRange(0, this.live * 4);
-      if (decor > 0) attribute.addUpdateRange((wrapped ? this.live : this.next - decor) * 4, (wrapped ? this.size - this.live : decor) * 4);
+      attribute.addUpdateRange((wrapped ? 0 : this.next - count) * 4, (wrapped ? this.size : count) * 4);
       attribute.needsUpdate = true;
     }
     this.fresh = 0;

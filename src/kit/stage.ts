@@ -45,14 +45,14 @@ export function createStage(parent: HTMLElement, firstLevel: number): Stage {
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.info.autoReset = false;
   // Asking for shader errors makes the browser wait for the driver, so only development does it.
-  renderer.debug.checkShaderErrors = import.meta.env.DEV;
-  const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 420);
+  renderer.debug.checkShaderErrors = import.meta.env.DEV || location.hash === "#check";
+  const camera = new THREE.PerspectiveCamera(62, 1, 0.15, 480);
   const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType });
-  const bloom = new BloomEffect({ mipmapBlur: true, intensity: 0.72, luminanceThreshold: 0.8, luminanceSmoothing: 0.25, radius: 0.72 });
-  const tone = new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC });
-  const vignette = new VignetteEffect({ darkness: 0.52, offset: 0.28 });
+  const bloom = new BloomEffect({ mipmapBlur: true, intensity: 0.62, luminanceThreshold: 0.92, luminanceSmoothing: 0.2, radius: 0.66 });
+  const tone = new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL });
+  const vignette = new VignetteEffect({ darkness: 0.3, offset: 0.25 });
   const grain = new NoiseEffect({ blendFunction: BlendFunction.OVERLAY, premultiply: false });
-  grain.blendMode.opacity.value = 0.16;
+  grain.blendMode.opacity.value = 0.03;
   const base = new RenderPass(new THREE.Scene(), camera);
   composer.addPass(base);
   const full = new EffectPass(camera, new LitAir(camera), bloom, tone, vignette, grain), smooth = new EffectPass(camera, new SMAAEffect(), new GentleLight()), plain = new EffectPass(camera, tone, vignette), gentle = new EffectPass(camera, new GentleLight());

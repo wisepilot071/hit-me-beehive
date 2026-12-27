@@ -58,10 +58,10 @@ export class SmokeField {
         void main() {
           float round = 1.0 - smoothstep(0.1, 1.0, length(vPoint));
           float cloud = texture2D(uGrain, vPoint * 0.13 + vSeed * 7.0 + vLight.z * 0.05).a * 0.75 + texture2D(uGrain, vPoint * 0.31 + vSeed * 3.0 - vLight.z * 0.08).a * 0.45;
-          float alpha = round * smoothstep(0.28, 0.95, cloud - (1.0 - round) * 0.35) * vLight.x;
+          float puffy = cloud - (1.0 - round) * 0.45, alpha = smoothstep(0.3, 0.38, puffy) * vLight.x;
           // Close to the fire smoke is nearly white, farther off it is amber, and in the dark it is grey. Thick parts shade themselves.
-          vec3 hot = mix(mix(uHaze * 0.7, uFireColor, smoothstep(0.1, 0.5, vLight.y)), vec3(1.5, 1.12, 0.7), smoothstep(0.45, 0.95, vLight.y));
-          vec3 color = mix(uCold * 1.9 + 0.012, hot * (0.3 + vLight.y * 0.95), clamp(uFire * 1.25, 0.0, 1.0) * (0.25 + vLight.y * 0.75)) * (1.55 - cloud * 1.05);
+          vec3 hot = mix(mix(uHaze, uFireColor, smoothstep(0.1, 0.5, vLight.y)), vec3(1.15), smoothstep(0.5, 0.95, vLight.y));
+          vec3 color = mix(uCold * 1.9 + 0.012, hot * (0.3 + vLight.y * 0.95), clamp(uFire * 1.25, 0.0, 1.0) * (0.25 + vLight.y * 0.75)) * (0.8 + 0.3 * step(0.5, puffy) + 0.25 * step(0.66, puffy));
           gl_FragColor = vec4(mix(color, fogColor, fogShare() * 0.6), alpha);
         }`,
     });

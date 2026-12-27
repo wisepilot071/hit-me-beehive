@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { HEAD, humanShape, JOINT } from "./human";
 import { humanDepth, humanMaterial } from "./humanMaterial";
 
-export type Arms = "carry" | "wave" | "ears" | "rest" | "drum" | "reach" | "stick" | "panic" | "shield";
+export type Arms = "wave" | "ears" | "rest" | "ride" | "panic" | "shield" | "charge" | "blade" | "seal";
 
 export interface Look { coat: string; helmet: string; cape: string; size: number }
 
@@ -23,15 +23,16 @@ const OPTIONS = { key: "people", head: "attribute vec4 aMove, aArms;", pose: "mo
 function armsOf(pose: Pose): [number, number, number, number] {
   const swing = Math.sin(pose.walk) * pose.stride, beat = Math.sin(pose.time * 9);
   switch (pose.arms) {
-    // One hand steadies the pole at the shoulder.
-    case "carry": return [1.02 + swing * 0.06, 1.02 - swing * 0.06, 1.62, -0.12];
+    // Hands on the handlebar.
+    case "ride": return [1.15, 1.15, 0.55, 0.02];
+    // One hand low and open with the power in it, the other one swings.
+    case "charge": return [-0.5 - swing * 0.2, 0.55 + swing * 0.5, 0.7, 0.22];
+    case "blade": return [2.3 + beat * 0.25, 2.1 + beat * 0.25, 0.85, -0.12];
+    case "seal": return [1.35, 1.35, 1.35, -0.42];
     case "panic": return [2.55 + beat * 0.22, 2.55 - beat * 0.22, 0.45, 0.62];
     case "shield": return [1.75, 1.75, 1.5, -0.25];
     case "wave": return [2.75 + beat * 0.2, 2.75 - beat * 0.2, 0.25, 0.62 + beat * 0.12];
     case "ears": return [1.95, 1.95, 2.25, 0.62];
-    case "drum": { const hit = Math.cos((pose.time % 1) * Math.PI * 2); return [1.1 + Math.max(0, hit) * 0.9, 1.1 + Math.max(0, -hit) * 0.6, 0.75, 0.08]; }
-    case "reach": return [1.25, 1.25, 0.35, -0.12];
-    case "stick": return [-swing * 0.5, 0.75, 0.55, 0.08];
     default: return [-swing * 0.95, swing * 0.95, 0.35 + pose.stride * 1.15, 0.1];
   }
 }
@@ -51,14 +52,14 @@ export class People {
   private readonly up = new THREE.Vector3(0, 1, 0);
   private readonly tint = new THREE.Color();
 
-  constructor(looks: readonly Look[], detail = 1) {
-    const count = looks.length, geometry = humanShape(detail), made = (size: number) => new THREE.InstancedBufferAttribute(new Float32Array(count * size), size);
+  constructor(looks: readonly Look[], detail = 1, armed = false, uniforms: Record<string, THREE.IUniform> = {}) {
+    const count = looks.length, geometry = humanShape(detail, armed), made = (size: number) => new THREE.InstancedBufferAttribute(new Float32Array(count * size), size);
     this.colors = { aCoat: made(3), aHelmet: made(3), aTowel: made(3) };
     this.wear = made(4); this.move = made(4); this.arms = made(4);
     this.sizes = new Float32Array(count);
     for (const [name, attribute] of Object.entries({ ...this.colors, aWear: this.wear, aMove: this.move, aArms: this.arms })) geometry.setAttribute(name, attribute);
-    this.mesh = new THREE.InstancedMesh(geometry, humanMaterial(OPTIONS), count);
-    this.mesh.customDepthMaterial = humanDepth(OPTIONS);
+    this.mesh = new THREE.InstancedMesh(geometry, humanMaterial({ ...OPTIONS, uniforms }), count);
+    this.mesh.customDepthMaterial = humanDepth({ ...OPTIONS, uniforms });
     this.mesh.castShadow = true;
     this.mesh.receiveShadow = true;
     this.mesh.frustumCulled = false;

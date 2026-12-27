@@ -1,4 +1,4 @@
-import type { TowerKind } from "../data/stages";
+import type { TowerShapeId } from "../data/town";
 import { COLOR } from "../data/palettes";
 import { ShelfStack } from "./honeycomb";
 
@@ -168,14 +168,14 @@ function sun(width: number, height: number): TowerShape {
   return { body, board: { y: 1.4, z: 0.45, width: 3 }, top: { x: 0, y: 8.8, z: 0.1 } };
 }
 
-export function towerShape(kind: TowerKind, width: number, height: number): TowerShape {
+export function towerShape(kind: TowerShapeId, width: number, height: number): TowerShape {
   switch (kind) {
     case "shelf": return longShelf(width, height);
     case "cat": return cat();
     case "twins": return twin(width, height);
     case "queen": return queen(height);
     case "mirror": return mirror(width, height);
-    case "sun": case "suns": return sun(width, height);
+    case "sun": return sun(width, height);
     default: return gate(width, height);
   }
 }

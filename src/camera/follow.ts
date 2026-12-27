@@ -1,101 +1,76 @@
 import * as THREE from "three";
-import { CHAIR } from "../data/tuning";
-import { clamp, turnTowards } from "../rules/geometry";
-import { lookYaw } from "../rules/hits";
-import { HIVE_ROOM } from "../rules/layout";
-import type { RouteState } from "../rules/state";
+import { clamp, distance, turnTowards } from "../rules/geometry";
+import type { Night } from "../rules/night";
 import { createShake } from "./shake";
 
-const EASY = { back: 6.3, up: 2.75, aim: 1.75, fov: 64 }, FIRE = { back: 6.9, up: 3.35, aim: 2.05, fov: 72 };
-/** Running opens the view a little, which makes the speed felt. */
-const RUSH = 7;
-/** Seconds from the view through the visor to the view from behind. */
-const PULL_OUT = 1.1;
+const RUNNING = { back: 5.4, up: 2.5, fov: 64 }, RIDING = { back: 6.6, up: 2.7, fov: 72 }, FIGHTING = { back: 7.2, up: 3.4, fov: 68 };
+/** Seconds after the last look around until the camera follows by itself again. */
+const PATIENCE = 1.6;
 
 export interface FollowCamera {
+  /** The way the camera looks. Running is meant relative to it. */
+  readonly yaw: number;
   /** True for the view through the visor. */
   inside: boolean;
+  /** The runner looks at themself. */
+  selfie: boolean;
   shake(amount: number): void;
-  snap(): void;
-  update(dt: number, state: RouteState, at: THREE.Vector3, calm: boolean): void;
+  face(yaw: number): void;
+  look(x: number, y: number): void;
+  update(dt: number, night: Night, calm: boolean): void;
 }
 
-/** Keeps the camera out of walls and out of the crowd. */
-function keepInside(wanted: THREE.Vector3, { stage, layout, station, phase }: RouteState, at: THREE.Vector3, yaw: number): void {
-  if (stage.kind === "field") { wanted.x = clamp(wanted.x, -25.5, 25.5); wanted.z = clamp(wanted.z, -17.8, 17.8); return; }
-  if (stage.kind !== "street") return;
-  const { arena } = layout.stations[station]!, dx = wanted.x - arena.x, dz = wanted.z - arena.z, far = Math.hypot(dx, dz), most = HIVE_ROOM.wall - 1.3;
-  if (arena.kind === "ring" && phase !== "walk") {
-    if (far > most) { wanted.x = arena.x + (dx / far) * most; wanted.z = arena.z + (dz / far) * most; }
-    return;
-  }
-  if (Math.abs(Math.sin(yaw)) > 0.5) return;
-  // Along a street it stays nearer to the middle, away from signs.
-  wanted.x = clamp(at.x * (phase === "walk" ? 0.7 : 0.42) + (wanted.x - at.x) * 0.8, 0.9 - stage.width / 2, stage.width / 2 - 0.9);
-}
-
-/** The eyes of the bearer at the front left pole. */
-function eyeOf(eye: THREE.Vector3, { chair }: RouteState, at: THREE.Vector3): void {
-  const side = -0.98, ahead = 1.78;
-  eye.set(at.x + Math.cos(chair.yaw) * side - Math.sin(chair.yaw) * ahead, 1.7 + chair.y * 0.7, at.z - Math.sin(chair.yaw) * side - Math.cos(chair.yaw) * ahead);
-}
-
-/** Someone who runs behind the chair with a camera in one hand: just above the helmets, never quite still. */
+/** Runs behind the player, looks around with the mouse, stays out of walls, and turns around for a picture of the player. */
 export function createFollowCamera(camera: THREE.PerspectiveCamera): FollowCamera {
-  const shake = createShake(camera), spot = new THREE.Vector3(), aim = new THREE.Vector3(), eye = new THREE.Vector3();
-  let yaw = 0, heat = 0, swing = 0, lean = 0, time = 0, stride = 0, out = 0, first = true, fov: number = EASY.fov;
-  return {
-    inside: false,
+  const shake = createShake(camera), at = new THREE.Vector3(), spot = new THREE.Vector3(), goal = new THREE.Vector3(), aim = new THREE.Vector3();
+  let yaw = 0, pitch = 0.1, rest = 9, fov = 64, back = RUNNING.back, first = true, near = 1, front = 0, stride = 0, time = 0;
+  const view: FollowCamera = {
+    get yaw() { return yaw; },
+    inside: false, selfie: false,
     shake: (amount) => shake.add(amount),
-    snap() { first = true; },
-    update(dt, state, at, calm) {
-      const { chair, phase, stage } = state, fire = phase === "barrage" || phase === "silence" || phase === "lifted" || phase === "fuse", ease = (rate: number) => (first ? 1 : 1 - Math.exp(-rate * dt));
-      yaw = turnTowards(yaw, chair.yaw, ease(3.4));
-      heat += ((fire ? 1 : 0) - heat) * ease(1.5);
-      // With backs turned the bearers look at the camera, which swings a little to the side to show their chests.
-      swing += ((chair.turned ? 0.42 : 0) - swing) * ease(4);
-      const narrowScreen = camera.aspect < 0.8, narrow = narrowScreen ? 1.28 : 1, tight = stage.width < 5 ? 0.92 : 1, pace = Math.min(1, Math.hypot(chair.vx, chair.vz) / CHAIR.speed), wantedFov = calm ? 66 : EASY.fov + (FIRE.fov - EASY.fov) * heat + pace * RUSH;
-      fov += (wantedFov - fov) * ease(2);
-      camera.fov = fov * (narrowScreen ? 1.12 : 1);
-      camera.updateProjectionMatrix();
-      eyeOf(eye, state, at);
-      if (this.inside) {
-        const look = turnTowards(yaw, lookYaw(state), 1);
-        camera.position.copy(eye);
-        camera.lookAt(eye.x - Math.sin(look) * 8, 2.6 + heat * 0.8, eye.z - Math.cos(look) * 8);
-        first = true;
-        out = calm ? 0 : 1;
+    face(to) { yaw = to; pitch = 0.1; first = true; },
+    look(x, y) { if (Math.abs(x) + Math.abs(y) < 1e-4) return; yaw -= x; pitch = clamp(pitch + y, -0.45, 0.85); rest = 0; },
+    update(dt, night, calm) {
+      const { player, phase, plaza, devil, map } = night, ease = (rate: number) => (first ? 1 : 1 - Math.exp(-rate * dt)), pace = Math.hypot(player.vx, player.vz), riding = player.bike >= 0, there = distance(player, plaza) < plaza.reach + 2, fight = devil !== null && phase !== "gift";
+      rest += dt; time += dt; stride += dt * (2 + pace * 1.7);
+      if (rest > PATIENCE) {
+        if (fight) yaw = turnTowards(yaw, Math.atan2(player.x - devil.x, player.z - devil.z), ease(2.2));
+        else if (phase === "fire" && there) yaw = turnTowards(yaw, Math.atan2(player.x - plaza.tower.x, player.z - plaza.tower.z), ease(0.9));
+        else if (pace > 2) { const way = Math.atan2(-player.vx, -player.vz), off = Math.abs(Math.atan2(Math.sin(way - yaw), Math.cos(way - yaw))); if (off < 2.5) yaw = turnTowards(yaw, way, ease(riding ? 2.6 : 1.7)); }
+        pitch += (0.1 - pitch) * ease(0.7);
+      }
+      const look = fight || (phase === "fire" && there) ? FIGHTING : riding ? RIDING : RUNNING, narrow = camera.aspect < 0.8 ? 1.25 : 1;
+      back += (look.back * narrow - back) * ease(3);
+      fov += (look.fov + (player.flash > 0 ? 16 : player.using === "rush" ? 9 : pace > 8 ? 4 : 0) - fov) * ease(player.flash > 0 ? 18 : 5);
+      camera.fov = fov * (camera.aspect < 0.8 ? 1.12 : 1);
+      at.lerp(goal.set(player.x + (front > 0.5 ? player.vx * 0.05 : 0), player.y * 0.7, player.z + (front > 0.5 ? player.vz * 0.05 : 0)), ease(front > 0.5 ? 60 : 16));
+      front += ((view.selfie || phase === "gift" ? 1 : 0) - front) * ease(6);
+      if (view.inside) {
+        camera.position.set(player.x - Math.sin(player.yaw) * 0.15, player.y + 1.72, player.z - Math.cos(player.yaw) * 0.15);
+        camera.lookAt(camera.position.x - Math.sin(yaw) * 8, camera.position.y + 0.9 - pitch * 7, camera.position.z - Math.cos(yaw) * 8);
+        camera.updateProjectionMatrix(); first = true;
         if (!calm) shake.apply(dt);
         return;
       }
-      const angle = yaw + swing, back = (EASY.back + (FIRE.back - EASY.back) * heat) * narrow * tight, up = (EASY.up + (FIRE.up - EASY.up) * heat) * narrow;
-      // Under fire it steps to the right, so that the chair never hides the middle of the tower.
-      const roomy = stage.width >= 7 && !narrowScreen, step = roomy ? 1.15 + heat * 0.75 : 0.35, wanted = aim.set(at.x + Math.sin(angle) * back + Math.cos(yaw) * step, up, at.z + Math.cos(angle) * back - Math.sin(yaw) * step);
-      keepInside(wanted, state, at, yaw);
-      if (first) spot.copy(wanted); else spot.lerp(wanted, ease(9));
+      // In front of the player for a picture, behind them for running.
+      const angle = front > 0.5 ? player.yaw + Math.PI + 0.45 : yaw, far = front > 0.5 ? (phase === "gift" ? 5 - Math.min(1, night.phaseTime / 5) * 1.2 : 3.5) : back, up = front > 0.5 ? (phase === "gift" ? 1.5 : 1.35) : look.up;
+      const flat = Math.cos(pitch) * far;
+      goal.set(at.x + Math.sin(angle) * flat, at.y + (front > 0.5 ? up : Math.max(0.5, up + Math.sin(pitch) * far)), at.z + Math.cos(angle) * flat);
+      // Walls push the camera closer to the player instead of standing in front of it.
+      let open = 1;
+      for (let step = 1; step <= 10; step += 1) { const share = step / 10, x = at.x + (goal.x - at.x) * share, z = at.z + (goal.z - at.z) * share; if (map.houses.some((house) => Math.abs(x - house.x) < house.halfX + 0.35 && Math.abs(z - house.z) < house.halfZ + 0.35 && house.high > goal.y)) { open = Math.max(0.16, (step - 1) / 10); break; } }
+      near += (open - near) * ease(open < near ? 20 : 3);
+      spot.set(at.x + (goal.x - at.x) * near, goal.y - (1 - near) * 0.4, at.z + (goal.z - at.z) * near);
       camera.position.copy(spot);
-      const reach = 5.5 + heat * 2;
-      // Deep inside the Hive the whole corridor slowly leans on its side.
-      lean += ((!calm && stage.id === "D" && state.station === 2 && phase === "barrage" ? 0.42 : 0) - lean) * ease(0.35);
-      aim.set(at.x - Math.sin(yaw) * reach + Math.cos(yaw) * step, EASY.aim + (FIRE.aim - EASY.aim) * heat + chair.y * 0.2, at.z - Math.cos(yaw) * reach - Math.sin(yaw) * step);
-      if (out > 0) {
-        // Out of the helmet the camera swings around the side of the chair, never through it.
-        out = Math.max(0, out - dt / PULL_OUT);
-        const part = out * out * (3 - 2 * out), aside = Math.sin(part * Math.PI) * 2.8;
-        camera.position.lerp(eye, part).add(eye.set(-Math.cos(yaw) * aside, 0.4 * Math.sin(part * Math.PI), Math.sin(yaw) * aside));
-      }
+      const ahead = front > 0.5 ? 0 : 3.4;
+      aim.set(at.x - Math.sin(yaw) * ahead, at.y + (front > 0.5 ? (phase === "gift" ? 1.95 : 1.15) : 1.75 - pitch * 1.6), at.z - Math.cos(yaw) * ahead);
+      if (fight && front < 0.5) aim.lerp(goal.set(devil.x, 2.1, devil.z), 0.3);
       camera.lookAt(aim);
-      if (Math.abs(lean) > 0.001) camera.rotateZ(lean);
-      if (!calm) {
-        // The hand that holds the camera: slow drift while standing, a bounce for every stride while running.
-        time += dt;
-        stride += dt * (2 + pace * 9);
-        camera.rotateZ(Math.sin(time * 0.7) * 0.006 + Math.sin(stride) * 0.011 * pace);
-        camera.rotateX(Math.sin(time * 0.9 + 1) * 0.004 + Math.abs(Math.sin(stride)) * 0.007 * pace);
-        camera.position.y += Math.abs(Math.sin(stride)) * 0.06 * pace;
-      }
+      if (!calm && front < 0.5) { camera.rotateZ(Math.sin(stride) * 0.007 * Math.min(1, pace / 6)); camera.position.y += Math.abs(Math.sin(stride)) * 0.035 * Math.min(1, pace / 6) + Math.sin(time) * 0.012; }
+      camera.updateProjectionMatrix();
       first = false;
       if (!calm) shake.apply(dt);
     },
   };
+  return view;
 }

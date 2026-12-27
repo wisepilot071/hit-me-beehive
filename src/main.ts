@@ -38,7 +38,6 @@ function apply(): void {
   sound.volumes(settings.music, settings.effects);
   document.documentElement.classList.toggle("large", settings.large);
   root.classList.toggle("left-hand", settings.left);
-  input.toggleTurn = settings.toggle;
   if (settings.quality !== quality) { quality = settings.quality; stage.setLevel(firstLevel(quality), quality !== "auto"); }
 }
 apply();

@@ -18,15 +18,17 @@ export interface TowerUniforms {
   uBurn: THREE.IUniform<number>;
   /** Red paper wrapping, 0 whole to 1 torn off. */
   uTorn: THREE.IUniform<number>;
+  /** The colour of this tower. */
+  uTint: THREE.IUniform<THREE.Color>;
 }
 
 export const towerUniforms = (): TowerUniforms => ({
   uFoci: { value: Array.from({ length: FOCI }, () => new THREE.Vector4(0, 0, 1, 0)) },
-  uAxis: { value: new THREE.Vector2(1, 1) }, uUsed: { value: 0 }, uBurn: { value: 0 }, uTorn: { value: 0 },
+  uAxis: { value: new THREE.Vector2(1, 1) }, uUsed: { value: 0 }, uBurn: { value: 0 }, uTorn: { value: 0 }, uTint: { value: new THREE.Color("#3FA9FF") },
 });
 
 const GLOW = `
-  uniform vec4 uFoci[${FOCI}]; uniform vec2 uAxis; uniform float uUsed, uBurn;
+  uniform vec4 uFoci[${FOCI}]; uniform vec2 uAxis; uniform float uUsed, uBurn; uniform vec3 uTint;
   float warned(vec3 p) {
     float sum = 0.0;
     for (int i = 0; i < ${FOCI}; i++) { vec2 way = (p.xz - uFoci[i].xy) * uAxis; sum += uFoci[i].w * exp(-dot(way, way) / (uFoci[i].z * uFoci[i].z)); }
@@ -52,7 +54,7 @@ export function honeycombMaterial(uniforms: TowerUniforms): THREE.ShaderMaterial
         vec2 id = floor(p), q = fract(p) - 0.5;
         float far = length(q), blur = clamp(fwidth(p.y) * 1.3, 0.02, 1.0), seed = lot(id);
         float gone = step(seed, uUsed), glow = warned(vPlace);
-        vec3 paper = (seed < 0.74 ? vec3(0.36, 0.035, 0.022) : seed < 0.87 ? vec3(0.34, 0.27, 0.18) : seed < 0.94 ? vec3(0.05, 0.07, 0.17) : vec3(0.36, 0.2, 0.04)) * (0.6 + lot(id + 7.3) * 0.7);
+        vec3 paper = (seed < 0.74 ? uTint * 0.62 : seed < 0.87 ? vec3(0.34, 0.27, 0.18) : seed < 0.94 ? vec3(0.05, 0.07, 0.17) : vec3(0.36, 0.2, 0.04)) * (0.6 + lot(id + 7.3) * 0.7);
         float tube = 1.0 - smoothstep(0.36, 0.36 + blur, far), rim = tube * smoothstep(0.24 - blur, 0.27, far), core = 1.0 - smoothstep(0.1, 0.1 + blur, far);
         vec3 full = mix(vec3(0.03, 0.01, 0.008), paper * (0.55 + 0.45 * rim), tube) * (1.0 - smoothstep(0.3, 0.0, far) * 0.35) + vec3(0.3, 0.2, 0.11) * core * 0.55 * step(0.25, lot(id + 3.1));
         vec3 empty = vec3(0.028, 0.016, 0.012) + vec3(0.09, 0.05, 0.03) * rim;
@@ -76,11 +78,12 @@ export function honeycombMaterial(uniforms: TowerUniforms): THREE.ShaderMaterial
 export function wrapMaterial(uniforms: TowerUniforms): THREE.Material {
   return paint(new THREE.MeshLambertMaterial({ color: COLOR.ash, side: THREE.DoubleSide }), {
     key: "wrap", uniforms, vertexHead: "uniform float uTorn;", vertexBody: "transformed.y -= uTorn * uTorn * 2.4 * (0.4 + fract(position.x * 1.7 + position.z)); transformed.z += uTorn * 0.7;",
-    fragmentHead: "uniform float uTorn;",
+    fragmentHead: "uniform float uTorn; uniform vec3 uTint;",
     fragmentBody: `
       float strips = texture2D(uGrain, vec2(paintUv.x * 0.35, paintUv.y * 0.06)).g * 0.65 + paintGrain.r * 0.35;
       if (strips < uTorn * 1.12 - 0.04) discard;
       float band = step(0.9, fract(paintUv.y * 0.55)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.36, 0.05), band * 0.7);
+      diffuseColor.rgb = uTint * (0.35 + 0.5 * step(0.12, fract(paintUv.y * 0.55 + paintUv.x * 0.2))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.85, 0.35), band * 0.8);
       paintGlow += diffuseColor.rgb * (0.16 + uLamps * 0.2);
       paintGlow += vec3(1.8, 0.6, 0.1) * step(strips, uTorn * 1.12) * step(0.02, uTorn);`,
   });
@@ -88,8 +91,8 @@ export function wrapMaterial(uniforms: TowerUniforms): THREE.Material {
 
 export function frameMaterial(uniforms: TowerUniforms): THREE.Material {
   return paint(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), {
-    key: "frame", uniforms, fragmentHead: "uniform float uBurn;",
-    fragmentBody: "float char = smoothstep(1.0 - uBurn * 1.05, 1.15 - uBurn * 0.8, paintBlot * 0.75 + paintGrain.g * 0.35); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.022, 0.017, 0.015), char * step(0.01, uBurn)); paintGlow += diffuseColor.rgb * 0.16;",
+    key: "frame", uniforms, fragmentHead: "uniform float uBurn; uniform vec3 uTint;",
+    fragmentBody: "float redness = diffuseColor.r - max(diffuseColor.g, diffuseColor.b); diffuseColor.rgb = mix(diffuseColor.rgb, uTint * (0.12 + diffuseColor.r * 1.1), smoothstep(0.02, 0.12, redness)); float char = smoothstep(1.0 - uBurn * 1.05, 1.15 - uBurn * 0.8, paintBlot * 0.75 + paintGrain.g * 0.35); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.022, 0.017, 0.015), char * step(0.01, uBurn)); paintGlow += diffuseColor.rgb * 0.16;",
   });
 }
 

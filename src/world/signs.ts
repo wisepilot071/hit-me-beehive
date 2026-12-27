@@ -2,16 +2,21 @@ import * as THREE from "three";
 import { COLOR } from "../data/palettes";
 import { paint } from "./materials";
 
-export type SignStyle = "board" | "shop" | "neonPink" | "neonCyan" | "neonGold" | "tall" | "tallNeon" | "paper";
+export type SignStyle = "board" | "shopBlue" | "shopCream" | "shopGreen" | "neonPink" | "neonCyan" | "neonGold" | "neonMint" | "neonViolet" | "tallNeon" | "tallCyan" | "tallGold" | "paper";
 
 const LOOK: Record<SignStyle, { back: string; ink: string; edge: string; glow: number; tall?: boolean }> = {
   board: { back: COLOR.lacquer, ink: COLOR.gold, edge: COLOR.gold, glow: 0.5 },
-  shop: { back: "#3B2A22", ink: COLOR.canvas, edge: "#6B4A34", glow: 0.12 },
+  shopBlue: { back: "#1F4E8C", ink: "#FFFFFF", edge: "#8FC4FF", glow: 0.45 },
+  shopCream: { back: "#FFF4DC", ink: "#24406B", edge: "#E8B04A", glow: 0.4 },
+  shopGreen: { back: "#1E6B5C", ink: "#FFF6D8", edge: "#8FE0C0", glow: 0.45 },
   neonPink: { back: "#2A0F2E", ink: "#FF7CC0", edge: "#FF3D9A", glow: 1.5 },
   neonCyan: { back: "#0C2230", ink: "#8AF0FF", edge: "#29D3E8", glow: 1.5 },
   neonGold: { back: "#33210A", ink: "#FFE08A", edge: "#FFC21A", glow: 1.4 },
-  tall: { back: "#8E2018", ink: "#F3D9A0", edge: "#4A0F0B", glow: 0.18, tall: true },
-  tallNeon: { back: "#1C1236", ink: "#FFD1EA", edge: "#B06BFF", glow: 1.2, tall: true },
+  neonMint: { back: "#0A2A26", ink: "#9CFFD8", edge: "#32E0A8", glow: 1.4 },
+  neonViolet: { back: "#1E1440", ink: "#D8C4FF", edge: "#9A6BFF", glow: 1.4 },
+  tallNeon: { back: "#2A0F3A", ink: "#FFC4E8", edge: "#FF5AB0", glow: 1.3, tall: true },
+  tallCyan: { back: "#08283A", ink: "#A8F4FF", edge: "#2AC8F0", glow: 1.3, tall: true },
+  tallGold: { back: "#2E2408", ink: "#FFEBA0", edge: "#FFC53A", glow: 1.2, tall: true },
   paper: { back: COLOR.canvas, ink: "#8E2018", edge: "#C8B48E", glow: 0.1 },
 };
 
@@ -55,7 +60,7 @@ export class SignPainter {
     pen.translate(x, y);
     pen.fillStyle = look.back;
     pen.fillRect(0, 0, w, h);
-    pen.globalAlpha = 0.16;
+    pen.globalAlpha = 0.05;
     for (let stroke = 0; stroke < 26; stroke += 1) {
       pen.fillStyle = stroke % 2 ? "#000" : look.ink;
       pen.fillRect(Math.random() * w - 40, Math.random() * h, 60 + Math.random() * w * 0.5, 1 + Math.random() * 4);
@@ -66,7 +71,7 @@ export class SignPainter {
     pen.strokeRect(8, 8, w - 16, h - 16);
     pen.fillStyle = look.ink;
     if (look.tall) {
-      const letters = [...word.toUpperCase()].slice(0, 9), step = (h - 56) / letters.length, size = Math.min(82, step * 1.02);
+      const letters = [...word.toUpperCase()].slice(0, 9), step = (h - 56) / letters.length, size = Math.min(82, step * 0.98);
       pen.font = `${size}px "Dela Gothic One", sans-serif`;
       letters.forEach((letter, index) => pen.fillText(letter, w / 2, 28 + step * (index + 0.52)));
     } else {
@@ -99,7 +104,7 @@ export class SignPainter {
     geometry.setAttribute("normal", new THREE.Float32BufferAttribute(this.normals, 3));
     geometry.setAttribute("uv", new THREE.Float32BufferAttribute(this.uvs, 2));
     geometry.setAttribute("glow", new THREE.Float32BufferAttribute(this.glows, 1));
-    return new THREE.Mesh(geometry, paint(new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide }), { key: "sign", rim: 0.3, scorch: true }));
+    return new THREE.Mesh(geometry, paint(new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide }), { key: "sign", rim: 0.3, scorch: true, clean: true }));
   }
 }
 

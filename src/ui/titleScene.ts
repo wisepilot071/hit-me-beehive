@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { Dress } from "../characters/cast";
+import type { Dress } from "../characters/marks";
 import { HEAD } from "../characters/human";
 import { drawMark } from "../characters/marks";
 import { People, type Pose } from "../characters/people";
@@ -22,9 +22,9 @@ export class TitleScene {
   private readonly visor: THREE.ShaderMaterial;
   private readonly sparks = new SparkField(900);
   private readonly rocket: THREE.Mesh;
-  private readonly person = new People([{ coat: "#C9BEA4", helmet: "#E4E0D6", cape: CAPES[0], size: SIZE }], FINISH.fine ? 3 : 1.4);
+  private readonly person = new People([{ coat: "#22357E", helmet: "#F6F9FF", cape: "#2E74F5", size: SIZE }], FINISH.fine ? 3 : 1.4, true);
   private readonly crowd = new People(Array.from({ length: FINISH.fine ? CROWD : CROWD / 2 }, (_, index) => ({ coat: CROWD_COATS[index % CROWD_COATS.length]!, helmet: CROWD_HELMETS[(index * 3) % CROWD_HELMETS.length]!, cape: CROWD_COATS[(index * 5) % CROWD_COATS.length]!, size: SIZE * (0.94 + (index % 4) * 0.04) })), FINISH.fine ? 1.5 : 0.5);
-  private readonly smoke = new SmokeField(70, "#0a0608");
+  private readonly smoke = new SmokeField(70, "#7C86E0");
   private readonly badge: THREE.MeshBasicMaterial;
   private time = 0;
   private flight = -1;
@@ -40,8 +40,8 @@ export class TitleScene {
   constructor(dress: Dress) {
     const { scene, head } = this;
     // Without the glowing air the night behind the crowd is painted a little warmer.
-    scene.background = new THREE.Color(FINISH.fine ? "#050408" : "#2a1009");
-    scene.fog = new THREE.Fog("#0a0608", 14, 90);
+    scene.background = new THREE.Color(FINISH.fine ? "#141A55" : "#2A2F8A");
+    scene.fog = new THREE.Fog("#2A2F8A", 14, 110);
     head.add(this.person.mesh);
     this.visor = this.glass();
     const pane = new THREE.SphereGeometry(1.075, 48, 28, Math.PI * 0.5 - 1.12, 2.24, 1.14, 0.76), plate = pane.getAttribute("position");
@@ -56,7 +56,7 @@ export class TitleScene {
     this.rocket = rocket.mesh(paperMaterial(), false);
     this.rocket.visible = false;
     // The fire is behind the crowd: orange edges on everybody, and just enough cold light to see the coat in front.
-    const fire = new THREE.PointLight("#FF8A3A", 900, 70, 1.6), side = new THREE.PointLight("#FF9A4A", 15, 7, 1.5), cold = new THREE.DirectionalLight("#9FB4E8", 0.42), hemi = new THREE.HemisphereLight("#46507A", "#2A1410", 0.45);
+    const fire = new THREE.PointLight("#FF8AE0", 900, 70, 1.6), side = new THREE.PointLight("#5CC8FF", 13, 7, 1.5), cold = new THREE.DirectionalLight("#CFE0FF", 1.5), hemi = new THREE.HemisphereLight("#8FA8FF", "#4A3A8A", 1.1);
     fire.position.set(3, 5, -26); side.position.set(2.6, 1, 2.2); cold.position.set(-5, 5, 4);
     scene.add(head, this.crowd.mesh, this.smoke.mesh, fire, side, cold, hemi, this.sparks.mesh, this.rocket);
     this.wear(dress);
@@ -72,22 +72,22 @@ export class TitleScene {
         void main() {
           vec2 at = vec2(1.0 - vUv2.x, vUv2.y) * 2.0 - 1.0; at.x *= -1.0; vec2 p = vec2(at.x * 2.0, at.y);
           vec3 eye = normalize(vEye); p += (eye.xy - vNorm.xy) * vec2(0.55, 0.35); p *= 1.0 + 0.16 * dot(p, p) * 0.35;
-          vec3 color = mix(vec3(0.1, 0.03, 0.05), vec3(0.03, 0.015, 0.035), smoothstep(-0.4, 0.9, p.y));
-          color += vec3(0.5, 0.17, 0.05) * exp(-length(p * vec2(0.8, 1.2)) * 1.9);
+          vec3 color = mix(vec3(0.75, 0.36, 0.72), vec3(0.07, 0.13, 0.5), smoothstep(-0.5, 0.6, p.y));
+          color += vec3(0.1, 0.35, 0.6) * exp(-length(p * vec2(0.8, 1.2)) * 1.6);
           // The tower: shelves of glowing rocket ends.
           float wide = 0.66 - max(p.y, 0.0) * 0.22, inside = step(abs(p.x), wide) * step(-0.62, p.y) * step(p.y, 0.8);
           vec2 cell = vec2(p.x * 17.0, p.y * 24.0); cell.x += step(1.0, mod(floor(cell.y), 2.0)) * 0.5; vec2 id = floor(cell), q = fract(cell) - 0.5;
           float shelf = step(0.14, fract(p.y * 6.0)), seed = lot(id), wave = 0.5 + 0.5 * sin(uTime * 1.3 + id.x * 0.35 - id.y * 0.12);
           float dot2 = 1.0 - smoothstep(0.12, 0.42, length(q));
-          vec3 tower = vec3(0.32, 0.045, 0.03) * (0.5 + 0.5 * shelf) + vec3(2.0, 0.85, 0.22) * dot2 * shelf * (0.16 + 1.1 * pow(wave, 5.0) * step(0.3, seed)) ;
+          vec3 tower = vec3(0.08, 0.3, 0.72) * (0.5 + 0.5 * shelf) + vec3(1.5, 1.9, 2.2) * dot2 * shelf * (0.16 + 1.1 * pow(wave, 5.0) * step(0.3, seed)) ;
           color = mix(color, tower, inside);
           float board = step(abs(p.x), 0.5) * step(abs(p.y - 0.88), 0.055); color = mix(color, vec3(0.9, 0.55, 0.1), board);
           // The street on both sides: lanterns, and heads of people along the bottom.
           for (int i = 0; i < 6; i++) { float k = float(i); vec2 spot = vec2((mod(k, 2.0) * 2.0 - 1.0) * (0.95 + k * 0.17), 0.34 - k * 0.05); color += vec3(1.6, 0.95, 0.2) * smoothstep(0.075 + k * 0.012, 0.02, length((p - spot) * vec2(1.0, 0.8))); }
-          float heads = -0.74 + 0.07 * sin(p.x * 17.0) + 0.03 * sin(p.x * 41.0); color = mix(vec3(0.018, 0.01, 0.012), color, smoothstep(-0.02, 0.03, p.y - heads));
-          color += vec3(3.0, 1.9, 0.9) * uRocket * exp(-length(p - vec2(0.0, 0.02)) * (6.0 - uRocket * 4.0));
-          float soot = smoothstep(0.48, 0.72, texture2D(uGrain, at * vec2(0.42, 0.24) + 0.13).b * 0.7 + texture2D(uGrain, at * 1.3).r * 0.3); color *= 1.0 - soot * 0.8;
-          float edge = pow(1.0 - abs(dot(vNorm, eye)), 3.0); color += vec3(0.9, 0.42, 0.18) * edge * 0.5 + vec3(0.5) * smoothstep(0.03, 0.0, abs(at.y - 0.72 + at.x * 0.1)) * 0.12;
+          float heads = -0.74 + 0.07 * sin(p.x * 17.0) + 0.03 * sin(p.x * 41.0); color = mix(vec3(0.04, 0.05, 0.2), color, smoothstep(-0.02, 0.03, p.y - heads));
+          color += vec3(2.2, 2.4, 3.0) * uRocket * exp(-length(p - vec2(0.0, 0.02)) * (6.0 - uRocket * 4.0));
+          float soot = smoothstep(0.48, 0.72, texture2D(uGrain, at * vec2(0.42, 0.24) + 0.13).b * 0.7 + texture2D(uGrain, at * 1.3).r * 0.3); color *= 1.0 - soot * 0.45;
+          float edge = pow(1.0 - abs(dot(vNorm, eye)), 3.0); color += vec3(0.5, 0.75, 1.2) * edge * 0.5 + vec3(0.5) * smoothstep(0.03, 0.0, abs(at.y - 0.72 + at.x * 0.1)) * 0.12;
           vec2 pane = at * vec2(0.5, 0.5) / vec2(0.96, 0.86) + 0.5; float line = texture2D(uCracks, pane).r * step(0.0, pane.x) * step(pane.x, 1.0) * step(0.0, pane.y) * step(pane.y, 1.0);
           float reach = smoothstep(uCrack * 1.5, uCrack * 1.5 - 0.16, length(at * vec2(0.9, 0.6))) * step(0.001, uCrack);
           color = mix(color * (1.0 - reach * 0.55), vec3(1.02, 0.92, 0.74), line * reach);
@@ -97,7 +97,7 @@ export class TitleScene {
   }
 
   wear({ mark, cape }: Dress): void {
-    this.person.dress(0, { cape: CAPES[cape] ?? CAPES[0] });
+    this.person.dress(0, { cape: CAPES[cape] ?? "#2E74F5" });
     const canvas = document.createElement("canvas"), pen = canvas.getContext("2d")!;
     canvas.width = canvas.height = 256;
     drawMark(pen, mark, 28, 24, 200, COLOR.ash);
@@ -119,12 +119,12 @@ export class TitleScene {
     const { time } = this, random = Math.random, at = AIR.uAirAt.value, colors = AIR.uAirColor.value;
     SHARED.uFire.value += (0.62 + Math.sin(time * 0.8) * 0.06 - SHARED.uFire.value) * Math.min(1, dt * 1.5);
     SHARED.uFireAt.value.set(3, 4, -30);
-    SHARED.uFireColor.value.set(COLOR.tracer);
+    SHARED.uFireColor.value.set("#FF7AD8");
     SHARED.uLamps.value = 1;
     AIR.uAirThick.value = 0.7;
     colors.forEach((color) => color.setRGB(0, 0, 0));
-    at[0]!.set(3, 3, -30, 3.5); colors[0]!.setRGB(2.6, 1.3, 0.5).multiplyScalar(SHARED.uFire.value * 4.2);
-    at[1]!.set(-15, 11, -36, 2); colors[1]!.setRGB(0.4, 0.55, 0.9).multiplyScalar(1.1);
+    at[0]!.set(3, 3, -30, 3.5); colors[0]!.setRGB(1.5, 0.75, 2.2).multiplyScalar(SHARED.uFire.value * 1.15);
+    at[1]!.set(-15, 11, -36, 2); colors[1]!.setRGB(0.2, 0.7, 1.2).multiplyScalar(0.5);
     this.person.pose(0, { ...STILL, y: -HEAD * SIZE, yaw: Math.PI, time });
     const { count } = this.crowd.mesh;
     for (let index = 0; index < count; index += 1) {
@@ -132,7 +132,7 @@ export class TitleScene {
       this.crowd.pose(index, { ...STILL, x, y: -HEAD * SIZE - 1.2 + jump, z: -9 - row * 5.5, yaw: Math.sin(index * 3) * 0.5, arms: index % 4 === 0 ? "wave" : index % 4 === 1 ? "ears" : "rest", wear: 1.4, time: time * 0.6 + index });
     }
     if (random() < dt * 9) this.smoke.puff((random() - 0.5) * 34, -7 + random() * 10, -12 - random() * 16, random() - 0.5, 1.2 + random(), 0.8, 6 + random() * 5, 5, 0.5);
-    if (random() < dt * 40) this.sparks.burst((random() - 0.5) * 24, -2 + random() * 6, -18, 6, 12, (random() - 0.5) * 1.4, 0.8, 1.4, [1.6, 0.6, 0.12], 2);
+    if (random() < dt * 40) this.sparks.burst((random() - 0.5) * 24, -2 + random() * 6, -18, 6, 12, (random() - 0.5) * 1.4, 0.8, 1.4, [[0.5, 1.4, 1.9], [1.8, 0.7, 1.5], [1.8, 1.5, 0.6]][Math.floor(random() * 3)] as [number, number, number], 2);
   }
 
   update(dt: number, camera: THREE.PerspectiveCamera, height: number, calm: boolean): void {

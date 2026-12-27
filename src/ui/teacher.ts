@@ -1,58 +1,43 @@
-import { GIFTS } from "../data/gifts";
 import { TEXT } from "../data/text";
-import type { RouteEvent, RouteState } from "../rules/state";
-import type { Lesson } from "./play";
+import { distance } from "../rules/geometry";
+import type { Night, NightEvent } from "../rules/night";
 
-interface Plan { id: Lesson; when(state: RouteState): boolean; done(count: Counts): boolean; patience: number }
-interface Counts { moved: number; beats: number; shouts: number; turned: number; gifts: number; age: number }
+type Lesson = keyof typeof TEXT.teach;
+interface Rule { id: Lesson; when(night: Night): boolean; done(event: NightEvent, night: Night): boolean; patience: number }
 
-const fire = (state: RouteState) => state.phase === "barrage";
-
-/** Each control is shown when a route first needs it, and never again once the player has done it. */
-const PLANS: Plan[] = [
-  { id: "fever", when: (state) => state.fever !== null && fire(state), done: () => false, patience: 6 },
-  { id: "watcher", when: (state) => state.watcher !== null && fire(state), done: () => false, patience: 6 },
-  { id: "cough", when: (state) => state.coughs.some((cough) => cough.bearer >= 0), done: () => false, patience: 6 },
-  { id: "damp", when: (state) => state.damps.length > 0 && fire(state), done: () => false, patience: 6 },
-  { id: "dud", when: (state) => state.duds.length > 0, done: () => false, patience: 3 },
-  { id: "board", when: (state) => state.boards.length > 0, done: () => false, patience: 3 },
-  { id: "volunteer", when: (state) => state.volunteer !== null && state.phase === "walk" && state.banked, done: () => false, patience: 9 },
-  { id: "move", when: (state) => state.phase === "walk", done: (count) => count.moved > 3, patience: 60 },
-  { id: "bounce", when: (state) => fire(state) && state.stage.id !== "temple", done: (count) => count.beats >= 5, patience: 40 },
-  { id: "shout", when: (state) => fire(state) && state.station >= 1 && state.shoutsLeft > 0, done: (count) => count.shouts > 0, patience: 14 },
-  { id: "turn", when: (state) => fire(state) && state.stage.id !== "temple" && state.stage.id !== "A", done: (count) => count.turned > 0.8, patience: 14 },
-  { id: "gift", when: (state) => fire(state) && state.gifts.some((gift) => GIFTS[gift.id].use === "press" && gift.left > 0) && state.body.coats.some((coat) => coat.burning > 1 || coat.step > 1), done: (count) => count.gifts > 0, patience: 9 },
-  { id: "fuse", when: (state) => state.stage.id === "D" && (state.phase === "fuse" || fire(state)) && state.station < 4, done: () => false, patience: 10 },
-  { id: "queen", when: (state) => state.stage.id === "D" && fire(state) && state.station === 4, done: () => false, patience: 8 },
-  { id: "water", when: (state) => state.stage.id === "E" && fire(state), done: () => false, patience: 9 },
+const mine = (event: NightEvent, type: NightEvent["type"]): boolean => event.type === type && "runner" in event && event.runner.id === 0;
+/** One thing at a time, only when it matters, and never again once it was done. */
+const RULES: readonly Rule[] = [
+  { id: "move", when: ({ time }) => time > 0.5, done: () => false, patience: 6 },
+  { id: "look", when: ({ time }) => time > 7, done: () => false, patience: 5 },
+  { id: "strike", when: ({ phase, charge }) => phase === "devil" && charge >= 6, done: (event) => event.type === "strike", patience: 60 },
+  { id: "catch", when: ({ phase }) => phase === "fire", done: (event, { player }) => mine(event, "hit") && player.hits > 5, patience: 14 },
+  { id: "run", when: ({ phase, time }) => phase === "race" && time > 13, done: (_, { player }) => player.breath < 0.8, patience: 7 },
+  { id: "jump", when: ({ phase, tower, phaseTime }) => phase === "fire" && tower === 0 && phaseTime > 12, done: (event) => mine(event, "jump"), patience: 7 },
+  { id: "flash", when: ({ phase, tower, phaseTime }) => phase === "fire" && (tower > 0 || phaseTime > 18), done: (event) => mine(event, "flash"), patience: 9 },
+  { id: "power", when: ({ phase, player }) => (phase === "fire" || phase === "devil") && player.powers.length > 0, done: (event) => mine(event, "power"), patience: 14 },
+  { id: "ride", when: ({ phase, player, bikes, tower }) => phase === "race" && tower > 0 && player.bike < 0 && bikes.some((bike) => bike.rider < 0 && distance(bike, player) < 14), done: (event) => mine(event, "ride"), patience: 10 },
+  { id: "see", when: ({ player, phase }) => phase === "race" && player.wear > 0.5, done: () => false, patience: 6 },
 ];
-const ON_TOUCH: Partial<Record<Lesson, Lesson>> = { move: "moveTouch", bounce: "bounceTouch", shout: "shoutTouch", turn: "turnTouch", gift: "giftTouch" };
 
+/** Shows a short tip when it is needed. */
 export class Teacher {
-  private readonly count: Counts = { moved: 0, beats: 0, shouts: 0, turned: 0, gifts: 0, age: 0 };
-  private now: Plan | null = null;
+  private readonly known: Set<string>;
+  private now: Rule | null = null;
+  private shown = 0;
 
-  constructor(private readonly taught: readonly string[], private readonly learn: (lesson: Lesson) => void) {}
+  constructor(taught: readonly string[], private readonly learned: (lesson: string) => void) { this.known = new Set(taught); }
 
-  hear(event: RouteEvent): void {
-    const { count } = this;
-    if (event.type === "bounce" && event.result === "on") count.beats += 1;
-    if (event.type === "shout") count.shouts += 1;
-    if (event.type === "gift" && event.useful) count.gifts += 1;
-  }
+  hear(event: NightEvent, night: Night): void { for (const rule of RULES) if (!this.known.has(rule.id) && rule.done(event, night)) this.finish(rule); }
 
-  update(state: RouteState, dt: number, touch: boolean): Lesson | null {
-    const { count } = this;
-    count.moved += Math.hypot(state.chair.vx, state.chair.vz) * dt;
-    if (state.chair.turned) count.turned += dt;
-    if (this.now) {
-      count.age += dt;
-      if (this.now.done(count) || count.age > this.now.patience) { this.learn(this.now.id); this.now = null; }
-      else if (!this.now.when(state)) { if (count.age > 2.5) this.learn(this.now.id); this.now = null; }
-    }
-    if (!this.now) { this.now = PLANS.find((plan) => !this.taught.includes(plan.id) && plan.when(state)) ?? null; count.age = 0; }
+  private finish(rule: Rule): void { this.known.add(rule.id); this.learned(rule.id); if (this.now === rule) this.now = null; }
+
+  update(night: Night, dt: number, touch: boolean): string | null {
+    if (this.now && !this.now.when(night)) this.now = null;
+    if (!this.now) { this.now = RULES.find((rule) => !this.known.has(rule.id) && rule.when(night)) ?? null; this.shown = 0; }
     if (!this.now) return null;
-    const id = (touch && ON_TOUCH[this.now.id]) || this.now.id;
-    return id in TEXT.teach ? id : null;
+    this.shown += dt;
+    if (this.shown > this.now.patience) { this.finish(this.now); return null; }
+    return TEXT.teach[this.now.id][touch ? "touch" : "keys"];
   }
 }

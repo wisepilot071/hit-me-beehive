@@ -1,4 +1,6 @@
 /** Helmet marks, drawn with code: used on the 3D helmet, in the menus and on the share card. All fit a 100 x 100 square. */
+export interface Dress { mark: MarkId; cape: number }
+
 export type MarkId = "flame" | "star" | "fish" | "bolt" | "wave" | "eye" | "ring" | "paw" | "sun";
 export const MARKS: MarkId[] = ["flame", "star", "fish", "bolt", "wave", "eye", "ring", "paw"];
 export const KEEPSAKE: MarkId = "sun";

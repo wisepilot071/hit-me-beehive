@@ -2,226 +2,182 @@ import * as THREE from "three";
 import type { FollowCamera } from "../camera/follow";
 import type { VisorOverlay } from "../camera/visor";
 import type { Sound } from "../audio/sound";
-import { FAMILIES, familiesOf } from "../data/families";
-import type { ModeId } from "../data/difficulty";
-import type { FortuneId, GiftId } from "../data/gifts";
-import { FAMILY_TEXT, say, TEXT } from "../data/text";
-import type { StageId } from "../data/stages";
+import { say, TEXT } from "../data/text";
 import type { Input } from "../kit/input";
 import type { Stage } from "../kit/stage";
-import { Route } from "../rules/route";
-import { meiGift } from "../rules/giftbox";
-import type { Checkpoint, RouteEvent } from "../rules/state";
+import { BOLT } from "../rules/bolts";
+import { Night, type NightEvent, type Progress } from "../rules/night";
+import { REST, type Wish } from "../rules/runner";
+import { buildScreen } from "../ui/build";
 import { el, type Screens } from "../ui/dom";
-import { envelopeScreen, envelopeText, meiScreen, PlayScreen } from "../ui/play";
+import { Hud } from "../ui/hud";
 import { pauseScreen } from "../ui/settings";
 import { Teacher } from "../ui/teacher";
-import { StageView } from "../world/stageView";
+import { TownView } from "../world/townView";
 import type { Save } from "./save";
 
 export interface App { stage: Stage; save: Save; sound: Sound; input: Input; screens: Screens; layer: HTMLElement; camera: FollowCamera; visor: VisorOverlay; settings(): Promise<void> }
 
-export interface RunRequest { stage: StageId; seed: number; gifts: { id: GiftId; lent: boolean }[]; fortune: FortuneId | null; from?: Checkpoint; mode?: ModeId }
-
-export interface RunReport { stage: StageId; way: "done" | "over" | "restart" | "leave"; hits: number; chain: number; woke: string[]; waves: number; visor: number; wear: number; checkpoint: Checkpoint }
-
-const FIRST_HIT_PAUSE = 0.4;
-
-/** Plays one route from start to end: rules, picture, sound and the little that is on screen. */
+/** Plays one night from the first tower to the vote: rules, picture, sound and what is on the screen. */
 export class Session {
-  readonly route: Route;
-  private readonly view: StageView;
-  private readonly hud: PlayScreen;
+  readonly night: Night;
+  readonly view: TownView;
+  private readonly hud: Hud;
   private readonly teacher: Teacher;
   private readonly spot = new THREE.Vector3();
-  private frozen = 0;
   private waiting = false;
   private ended = false;
-  private first: boolean;
-  private finish!: (report: RunReport) => void;
+  private opening: boolean;
+  private selfie = false;
+  /** A short stop of time at the hardest blows. */
+  private freeze = 0;
+  private finish!: (way: "done" | "leave") => void;
 
-  constructor(private readonly app: App, private readonly request: RunRequest) {
-    const { save, stage, layer, input } = app, { data } = save;
-    this.route = new Route({
-      stage: request.stage, mode: request.mode ?? data.mode, seed: request.seed, lit: data.windows, gifts: request.gifts, fortune: request.fortune, helps: Math.min(6, Math.floor(data.windows.length / 5)),
-      catFound: data.cats.includes(request.stage), keepsakes: !data.keepsake, ...(request.from ? { from: request.from } : {}),
-    });
-    this.view = new StageView(this.route.state, stage.quality, data.dress, data.windows);
-    this.hud = new PlayScreen(layer, input, () => void this.pause());
-    this.teacher = new Teacher(data.taught, (lesson) => { save.add("taught", lesson); save.write(); });
-    this.first = request.stage === "temple";
+  constructor(private readonly app: App, seed: number, from: Progress | null) {
+    const { save, stage, layer, input } = app;
+    this.night = new Night(seed, from);
+    this.view = new TownView(this.night, stage.quality);
+    this.hud = new Hud(layer, this.night, input, () => void this.pause());
+    this.teacher = new Teacher(save.data.taught, (lesson) => { save.data.taught.push(lesson); save.write(); });
+    this.opening = !from;
   }
 
-  async run(): Promise<RunReport> {
-    const { app, view } = this, { stage, input, camera, sound, visor } = app;
+  async run(): Promise<"done" | "leave"> {
+    const { app, view, night } = this, { stage, input, camera, sound, visor, layer } = app;
     app.screens.clear();
     this.hud.root.hidden = true;
-    // The first visit to a street takes the graphics card a moment. Its name is on the screen meanwhile.
-    const { name, idea } = TEXT.stage[this.request.stage], card = el("div", { class: "arrive", role: "status" }, el("strong", null, name), el("span", null, idea), el("i"));
-    app.layer.append(card);
+    // The first visit to the town takes the graphics card a moment. Its name is on the screen meanwhile.
+    const card = el("div", { class: "arrive", role: "status" }, el("strong", null, TEXT.menu.heading), el("span", null, say(TEXT.goal.race, { tower: TEXT.places[night.def.block] })), el("i"));
+    layer.append(card);
+    camera.update(0, night, true);
     await stage.warm(view.scene);
     card.remove();
     this.hud.root.hidden = false;
     stage.useScene(view.scene);
     stage.paused = false;
-    stage.onLevel = () => { view.setQuality(stage.quality); };
+    stage.onLevel = () => view.setQuality(stage.quality);
     stage.onStep = (dt) => this.step(dt);
-    stage.onFrame = (dt, share) => this.frame(dt, share);
+    stage.onFrame = (dt) => this.frame(dt);
     input.active = true;
-    input.toggleTurn = app.save.data.settings.toggle;
     input.clear();
-    camera.inside = false;
-    camera.snap();
+    camera.inside = this.opening; camera.selfie = false;
+    camera.face(Math.atan2(night.player.x - night.plaza.x, night.player.z - night.plaza.z));
+    night.player.yaw = camera.yaw;
     sound.start();
-    if (this.first && !this.request.from) { camera.inside = true; visor.wipe(); }
-    this.hud.note(name, idea);
+    if (this.opening) visor.wipe();
     stage.canvas.focus({ preventScroll: true });
     return new Promise((resolve) => { this.finish = resolve; });
   }
 
   private step(dt: number): void {
-    const { input, visor } = this.app;
+    const { night } = this, { input, camera, visor } = this.app;
     if (input.pressed("pause")) { void this.pause(); return; }
-    if (input.pressed("view") && !visor.busy) this.app.camera.inside = !this.app.camera.inside;
-    const command = input.read();
-    if (this.waiting || this.route.state.phase === "over" || this.route.state.phase === "done") return;
-    if (this.frozen > 0) { this.frozen -= dt; return; }
-    this.route.rhythm = this.app.save.data.settings.rhythm;
-    this.route.step(dt, command);
-    for (const event of this.route.drain()) this.hear(event);
-    if (this.route.envelopes) void this.pickEnvelope();
+    if (input.pressed("view") && !visor.busy) camera.inside = !camera.inside;
+    this.selfie = input.holds("see");
+    const command = input.read(), choice = input.choice(), { player } = night;
+    if (this.waiting || this.ended) return;
+    if (this.freeze > 0) { this.freeze -= dt; return; }
+    if (choice > 0 && choice <= player.powers.length) player.chosen = choice - 1;
+    if (input.pressed("next") && player.powers.length > 0) player.chosen = (player.chosen + 1) % player.powers.length;
+    const { yaw } = camera, busy = night.phase === "gift" || night.phase === "build" || night.phase === "crowned" || visor.busy;
+    const wish: Wish = busy ? { ...REST } : { x: Math.cos(yaw) * command.x - Math.sin(yaw) * command.y, z: -Math.sin(yaw) * command.x - Math.cos(yaw) * command.y, run: command.run, jump: command.jump, flash: command.flash, ride: command.ride, power: command.power };
+    if (visor.busy) { this.night.step(0, REST); return; }
+    night.step(dt, wish);
+    for (const event of night.drain()) this.hear(event);
   }
 
-  private frame(dt: number, share: number): void {
-    const { app, view, route, hud } = this, { stage, camera, save, sound, visor, input } = app, { state } = route, calm = save.data.settings.calm;
-    // While the game waits, the picture stands still as well and no lesson runs out.
-    const still = stage.paused || this.waiting, slow = still || this.frozen > 0 ? 0 : dt;
-    if (this.first && camera.inside && !visor.busy) { this.first = false; camera.inside = false; }
-    view.update(slow, slow === 0 ? 0 : share, calm);
+  private frame(dt: number): void {
+    const { app, view, night, hud } = this, { stage, camera, save, sound, visor, input } = app, { calm } = save.data.settings, look = input.look();
+    // While the game waits, the picture stands still as well.
+    const still = stage.paused || this.waiting, slow = still && night.phase !== "build" ? 0 : dt;
+    if (this.opening && camera.inside && !visor.busy) { this.opening = false; camera.inside = false; hud.note(TEXT.goal.race.replace("{tower}", TEXT.places[night.def.block]), night.def.devil.name, night.def.color); }
+    if (!still) camera.look(look.x, look.y);
+    camera.selfie = this.selfie && !still;
+    camera.update(slow, night, calm);
+    view.hero.hide(camera.inside);
+    view.update(slow, stage.camera.position);
     view.resize(app.layer.clientHeight * stage.renderer.getPixelRatio(), stage.camera.fov);
-    camera.update(dt, state, view.at, calm);
-    view.lookThrough(camera.inside);
-    visor.update(dt, camera.inside, state.body.visorStep);
-    sound.update(state, dt, view.fire.level);
-    if (hud.update(route, dt)) { sound.full(); camera.shake(0.12); }
-    hud.setLesson(visor.busy ? null : this.teacher.update(state, still ? 0 : dt, input.touch));
-    hud.setPrices(state, (slot) => this.project(slot));
+    visor.update(dt, camera.inside, Math.min(3, Math.floor(night.player.wear)));
+    sound.update(night, slow, view.fire.level);
+    const { passed } = hud.update(camera.yaw, camera.selfie, dt, (x, y, z) => this.project(x, y, z));
+    if (passed && night.time > 20) hud.note(passed.startsWith("-") ? say(TEXT.play.passed, { name: passed.slice(1) }) : night.ranking()[0]!.id === 0 ? TEXT.play.first : say(TEXT.play.overtook, { name: passed }));
+    hud.teach(visor.busy || still ? null : this.teacher.update(night, dt, input.touch));
   }
 
-  /** Where a window is on the screen, and how far the chair is from it. */
-  private project(slot: number): { x: number; y: number; seen: boolean; near: number } {
-    const { state } = this.route, place = state.layout.stations[state.done - 1]!.slots[slot]!, { spot } = this, { layer, stage } = this.app;
-    spot.set(place.wallX, place.y + 1.15, place.wallZ).project(stage.camera);
-    return { x: (spot.x * 0.5 + 0.5) * layer.clientWidth, y: (-spot.y * 0.5 + 0.5) * layer.clientHeight, seen: spot.z < 1, near: Math.hypot(place.x - state.chair.x, place.z - state.chair.z) };
-  }
-
-  /** Shows a number at a place in the street. */
-  private pop(text: string, x: number, z: number, caught: boolean): void {
+  private project(x: number, y: number, z: number): { x: number; y: number; seen: boolean } {
     const { spot } = this, { layer, stage } = this.app;
-    spot.set(x, caught ? 3.4 : 0.8, z).project(stage.camera);
-    if (spot.z < 1) this.hud.pop(text, (spot.x * 0.5 + 0.5) * layer.clientWidth, (-spot.y * 0.5 + 0.5) * layer.clientHeight, caught ? "caught" : "missed");
+    spot.set(x, y, z).project(stage.camera);
+    return { x: (spot.x * 0.5 + 0.5) * layer.clientWidth, y: (-spot.y * 0.5 + 0.5) * layer.clientHeight, seen: spot.z < 1 };
   }
 
-  private hear(event: RouteEvent): void {
-    const { app, view, hud } = this, { save, sound, camera } = app, { data } = save, { state } = this.route;
+  private hear(event: NightEvent): void {
+    const { app, view, hud, night } = this, { save, sound, camera } = app, { data } = save;
     view.handle(event);
-    sound.handle(event, state);
-    this.teacher.hear(event);
+    sound.handle(event, night);
+    this.teacher.hear(event, night);
     switch (event.type) {
-      case "hit":
-        camera.shake(0.03);
-        data.hits += 1;
+      case "hit": {
+        if (event.runner.id !== 0) break;
+        camera.shake(event.kind === BOLT.roamer ? 0.4 : 0.09);
+        const at = this.project(event.x, event.y + 0.6, event.z);
+        if (at.seen) hud.pop(`+${event.worth}`, at.x + (Math.random() - 0.5) * 60, at.y - 20, event.worth > 1 ? "large" : "", event.color);
         break;
-      case "landed":
-        if (event.caught) camera.shake(0.34);
-        this.pop(event.caught ? say(TEXT.play.caught, { luck: Math.round(event.luck) }) : TEXT.play.missed, event.x, event.z, event.caught);
-        if (event.caught && state.caught === 1 && state.stage.id === "temple") { this.frozen = FIRST_HIT_PAUSE; view.showTown(); hud.note(TEXT.mei.first); }
-        break;
-      case "boardHit": if (event.struck) camera.shake(0.7); break;
-      case "pop": camera.shake(0.2); break;
-      case "fall": camera.shake(0.8); hud.note(TEXT.play.fall, TEXT.play.keep); break;
-      case "gift": if (!event.useful) hud.note(TEXT.play.empty); else if (event.gift === "belt") camera.shake(0.6); break;
-      case "volunteer": hud.note(TEXT.play.join); break;
-      case "help": hud.note(say(TEXT.play.help, { help: TEXT.help[event.help as keyof typeof TEXT.help] })); break;
-      case "cat": save.add("cats", state.stage.id); save.write(); hud.note(say(TEXT.play.cat, { found: data.cats.length })); break;
-      case "pair": if (save.add("pairs", event.pair)) { save.write(); hud.note(TEXT.pairs[event.pair], TEXT.pairs.found, true); } break;
-      case "envelope":
-        if (event.envelope === "cat" && !state.cat.found) data.catHint = state.stage.id;
-        if (event.envelope === "keepsake") data.keepsake = true;
-        save.write();
-        hud.note(TEXT.envelope.open, envelopeText(event.envelope), true);
-        break;
-      case "window": this.woke(event.family); break;
-      case "mei": void this.meiOffers(); break;
+      }
+      case "flash": if (event.runner.id === 0) camera.shake(0.1); break;
+      case "strike": { camera.shake(0.8); this.freeze = 0.13; const at = this.project(event.x, 3, event.z); if (at.seen) hud.pop(String(event.blow), at.x, at.y, "blow", night.def.color); break; }
+      case "fallen": camera.shake(0.8); this.freeze = 0.3; break;
+      case "power": if (event.runner.id === 0) { camera.shake(0.3); hud.note(TEXT.powers[event.power].name, "", ""); } break;
+      case "gift": hud.note(`${TEXT.powers[event.power].name} ${TEXT.grades[event.grade]}`, `${TEXT.powers[event.power].line} ${app.input.touch ? TEXT.gift.tap : TEXT.gift.use}`, night.def.color); break;
       case "phase":
-        if (event.phase === "cheer" && state.stage.id === "temple") hud.note(TEXT.mei.carrying);
-        if (event.phase === "over") setTimeout(() => this.end("over"), 1800);
-        if (event.phase === "done") setTimeout(() => this.end("done"), 900);
+        if (event.phase === "wake") hud.note(say(TEXT.goal.wake, { devil: night.def.devil.name }), "", night.def.color);
+        if (event.phase === "race" && event.tower > 0) hud.note(say(TEXT.play.tower, { number: event.tower + 1 }), say(TEXT.goal.race, { tower: TEXT.places[night.def.block] }), night.def.color);
+        if (event.phase === "build") void this.build();
+        if (event.phase === "crowned") this.end("done");
+        data.reached = Math.max(data.reached, night.tower);
         break;
       default: break;
     }
   }
 
-  private woke(id: string): void {
-    const { save } = this.app, family = FAMILIES.find((entry) => entry.id === id)!, text = FAMILY_TEXT[id]!;
-    save.add("windows", id);
-    if (family.gift) save.add("gifts", family.gift);
-    save.write();
-    this.hud.note(id === "home" ? text.line : say(TEXT.play.woke, { name: text.name }), family.gift ? say(TEXT.play.gift, { gift: TEXT.gifts[family.gift].name }) : "", true);
-  }
-
-  private async hold<T>(ask: () => Promise<T>): Promise<T> {
-    const { input, stage } = this.app;
+  private async build(): Promise<void> {
+    const { app, night } = this;
     this.waiting = true;
-    input.active = false;
-    const answer = await ask();
+    app.input.active = false; app.input.release();
+    await buildScreen(app.screens, night, () => { for (const event of night.drain()) this.hear(event); });
+    if (this.ended) return;
+    night.build(null);
+    for (const event of night.drain()) this.hear(event);
+    app.save.data.night = night.phase === "crowned" ? null : night.progress();
+    app.save.write();
     this.waiting = false;
-    input.active = true;
-    input.read();
-    stage.canvas.focus({ preventScroll: true });
-    return answer;
+    app.input.active = true; app.input.clear();
+    app.stage.canvas.focus({ preventScroll: true });
   }
 
-  private async pickEnvelope(): Promise<void> {
-    if (this.waiting) return;
-    const which = await this.hold(() => envelopeScreen(this.app.screens));
-    this.route.pickEnvelope(which);
-  }
-
-  private async meiOffers(): Promise<void> {
-    const gift = meiGift(this.route.state);
-    if (gift && await this.hold(() => meiScreen(this.app.screens, gift))) this.route.lend(gift);
-  }
-
-  /** Opens the pause sheet: on Escape, on the button, and when the player looks at another tab. */
   async pause(): Promise<void> {
-    // Once a run is decided its timer is already ticking, and a sheet on top of the result would only confuse.
-    if (this.waiting || this.ended || !this.app.input.active || ["over", "done"].includes(this.route.state.phase)) return;
-    const { stage, sound, settings, screens } = this.app;
+    const { stage, input, screens, sound } = this.app;
+    if (this.waiting || this.ended || stage.paused) return;
     stage.paused = true;
+    input.active = false; input.release();
     sound.pause(true);
-    const answer = await this.hold(() => pauseScreen(screens, settings));
-    stage.paused = false;
+    const answer = await pauseScreen(screens, this.app.settings);
     sound.pause(false);
-    if (answer !== "resume") this.end(answer);
+    stage.paused = false;
+    if (answer === "leave") { this.end("leave"); return; }
+    input.active = true; input.clear();
+    stage.canvas.focus({ preventScroll: true });
   }
 
-  private end(way: RunReport["way"]): void {
+  private end(way: "done" | "leave"): void {
     if (this.ended) return;
     this.ended = true;
-    const { app, route, view, hud } = this, { state } = route, { save, input, visor, stage } = app, { data } = save;
-    stage.onStep = stage.onFrame = stage.onLevel = null;
-    input.active = false;
-    app.sound.start();
-    visor.reset();
-    hud.remove();
-    if (way === "done" && !state.endless) {
-      const before = data.marks[state.stage.id];
-      save.add("finished", state.stage.id);
-      data.marks[state.stage.id] = { windows: familiesOf(state.stage.id).filter((family) => data.windows.includes(family.id)).length, hits: Math.max(before?.hits ?? 0, state.hits), chain: Math.max(before?.chain ?? 0, state.bestChain) };
-    }
-    save.write();
-    view.dispose();
-    this.finish({ stage: state.stage.id, way, hits: state.hits, chain: state.bestChain, woke: [...state.woke], waves: state.waves, visor: state.body.visorStep, wear: Math.max(...state.body.coats.map((coat) => (coat.up ? coat.step : 3))), checkpoint: route.checkpoint });
+    const { app } = this, { data } = app.save;
+    app.input.active = false; app.input.release(); app.input.onTouch = null;
+    app.visor.reset();
+    if (way === "done") { data.best = Math.max(data.best, this.night.player.hits); if (this.night.ranking(true)[0]!.id === 0) data.mayor += 1; }
+    app.save.write();
+    setTimeout(() => { app.stage.onStep = null; app.stage.onLevel = null; this.hud.root.remove(); app.sound.start(); this.finish(way); }, way === "done" ? 1200 : 0);
   }
+
+  dispose(): void { this.view.dispose(); }
 }

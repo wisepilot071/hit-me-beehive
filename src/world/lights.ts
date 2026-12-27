@@ -1,13 +1,12 @@
 import * as THREE from "three";
 import { COLOR } from "../data/palettes";
 import { TEXT } from "../data/text";
-import type { Mirrored } from "./ash";
 import { FOG, paint, SHARED } from "./materials";
 
 export type LampKind = "lantern" | "bulb" | "tube" | "street";
 export interface Lamp { x: number; y: number; z: number; color: string; kind: LampKind; power?: number; size?: number }
 
-const WORDS = [TEXT.signs.peace, TEXT.signs.luck, TEXT.signs.joy, TEXT.signs.rest];
+const { peace, good, joy, brave } = TEXT.landmarks, WORDS = [peace, good, joy, brave];
 
 /** Yellow paper with ribs and one red English word, four different ones on a sheet. */
 function lanternPaper(): THREE.CanvasTexture {
@@ -21,7 +20,7 @@ function lanternPaper(): THREE.CanvasTexture {
     pen.fillStyle = "#B01E14";
     pen.fillRect(x, y, 512, 22); pen.fillRect(x, y + 234, 512, 22);
     pen.font = '78px "Dela Gothic One", sans-serif'; pen.textAlign = "center"; pen.textBaseline = "middle";
-    pen.fillText(word, x + 128, y + 130); pen.fillText(word, x + 384, y + 130);
+    pen.save(); for (const at of [128, 384]) { let size = 66; do { size -= 3; pen.font = `${size}px "Dela Gothic One", sans-serif`; } while (pen.measureText(word).width > 215); pen.fillText(word, x + at, y + 130); } pen.restore();
   });
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
@@ -31,14 +30,12 @@ function lanternPaper(): THREE.CanvasTexture {
 /** All small lights of a stage. They are glowing shapes with a halo, never real lights, so there can be hundreds. */
 export class Lamps {
   readonly group = new THREE.Group();
-  readonly mirrored: Mirrored[];
 
   constructor(readonly lamps: readonly Lamp[]) {
     const lanterns = lamps.filter((lamp) => lamp.kind === "lantern"), others = lamps.filter((lamp) => lamp.kind !== "lantern");
     if (lanterns.length > 0) this.group.add(this.paper(lanterns));
     if (others.length > 0) this.group.add(this.glass(others));
     this.group.add(this.halos());
-    this.mirrored = lamps.map((lamp) => ({ x: lamp.x, y: lamp.y, z: lamp.z, color: new THREE.Color(lamp.color).multiplyScalar(lamp.power ?? 1) }));
   }
 
   private paper(lamps: readonly Lamp[]): THREE.InstancedMesh {
@@ -93,10 +90,5 @@ export class Lamps {
     }));
     points.renderOrder = 3;
     return points;
-  }
-
-  /** The strongest lights near a point, for the wet floor. */
-  near(at: THREE.Vector3, count: number): Mirrored[] {
-    return [...this.mirrored].sort((a, b) => Math.abs(a.z - at.z + 5) + Math.abs(a.x - at.x) * 0.5 - Math.abs(b.z - at.z + 5) - Math.abs(b.x - at.x) * 0.5).slice(0, count);
   }
 }

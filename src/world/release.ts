@@ -3,7 +3,7 @@ import { SHARED } from "./materials";
 
 /** Gives a whole scene back to the graphics card. Pictures can hide in uniforms and in the shadows of lights. */
 export function release(scene: THREE.Scene): void {
-  const free = (value: unknown) => { if (value instanceof THREE.Texture && value !== SHARED.uGrain.value) value.dispose(); };
+  const free = (value: unknown) => { if (value instanceof THREE.Texture && value !== SHARED.uGrain.value && !value.userData["shared"]) value.dispose(); };
   scene.traverse((part) => {
     const mesh = part as THREE.Mesh;
     mesh.geometry?.dispose();

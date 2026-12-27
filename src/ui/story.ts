@@ -1,76 +1,67 @@
 import { TEXT } from "../data/text";
+import { TOWERS } from "../data/town";
 import { button, el, torn, type Screens } from "./dom";
 
 type Draw = (pen: CanvasRenderingContext2D, t: number) => void;
 const W = 420, H = 300;
 
+function night(pen: CanvasRenderingContext2D, top: string, low: string): void { const fill = pen.createLinearGradient(0, 0, 0, H); fill.addColorStop(0, top); fill.addColorStop(1, low); pen.fillStyle = fill; pen.fillRect(0, 0, W, H); }
+
 function houses(pen: CanvasRenderingContext2D, lit: (index: number) => number): void {
-  for (let index = 0; index < 5; index += 1) {
-    const x = 12 + index * 80, high = 130 + ((index * 53) % 60);
-    pen.fillStyle = index % 2 ? "#4A2A36" : "#5A3440"; pen.fillRect(x, H - 34 - high, 74, high);
-    pen.fillStyle = "#2E161E"; pen.beginPath(); pen.moveTo(x - 6, H - 34 - high); pen.lineTo(x + 37, H - 66 - high); pen.lineTo(x + 80, H - 34 - high); pen.fill();
-    const light = lit(index), wx = x + 20, wy = H - 14 - high;
-    pen.fillStyle = "#16201F"; pen.fillRect(wx, wy, 34, 40);
-    pen.globalAlpha = light; pen.fillStyle = "#FFC21A"; pen.fillRect(wx, wy, 34, 40); pen.globalAlpha = 1;
-    pen.strokeStyle = "#1D0E12"; pen.lineWidth = 4; pen.strokeRect(wx, wy, 34, 40); pen.beginPath(); pen.moveTo(wx + 17, wy); pen.lineTo(wx + 17, wy + 40); pen.stroke();
+  const walls = ["#8FBCEB", "#F2A488", "#9ED8C4", "#BBA8EC", "#F4D47C", "#8FBCEB"];
+  for (let index = 0; index < 6; index += 1) {
+    const x = index * 72 - 6, high = 92 + ((index * 53) % 60);
+    pen.fillStyle = walls[index]!; pen.fillRect(x, H - 30 - high, 66, high); pen.fillStyle = "#24406B"; pen.fillRect(x - 3, H - 36 - high, 72, 9);
+    for (let floor = 0; floor < 2; floor += 1) for (let side = 0; side < 2; side += 1) { pen.fillStyle = "#16244E"; pen.fillRect(x + 9 + side * 28, H - 20 - high + floor * 40, 20, 26); pen.globalAlpha = lit(index * 4 + floor * 2 + side); pen.fillStyle = "#FFE08A"; pen.fillRect(x + 9 + side * 28, H - 20 - high + floor * 40, 20, 26); pen.globalAlpha = 1; }
   }
-  pen.fillStyle = "#1D0E12"; pen.fillRect(0, H - 34, W, 34);
+  pen.fillStyle = "#33457F"; pen.fillRect(0, H - 30, W, 30);
 }
 
-function runner(pen: CanvasRenderingContext2D, x: number, y: number, way: number, t: number, coat: string, helmet: string, panic: boolean): void {
-  const step = Math.sin(t * 15 + x * 0.05);
-  pen.save(); pen.translate(x, y - Math.abs(step) * 4); pen.scale(way, 1); pen.rotate(0.14);
-  pen.strokeStyle = "#1A1416"; pen.lineWidth = 8; pen.lineCap = "round";
-  for (const side of [1, -1]) { pen.beginPath(); pen.moveTo(0, -20); pen.lineTo(step * side * 15, 2); pen.stroke(); }
-  pen.fillStyle = coat; pen.beginPath(); pen.moveTo(-15, -16); pen.lineTo(15, -16); pen.lineTo(9, -56); pen.lineTo(-9, -56); pen.fill();
-  pen.strokeStyle = coat; pen.lineWidth = 8;
-  for (const side of [-1, 1]) { pen.beginPath(); pen.moveTo(side * 8, -50); if (panic) pen.lineTo(side * 17, -80 + step * 5 * side); else pen.lineTo(20, -52); pen.stroke(); }
-  pen.fillStyle = helmet; pen.beginPath(); pen.arc(2, -68, 13, 0, 7); pen.fill(); pen.fillStyle = "#1A1416"; pen.fillRect(4, -73, 11, 8);
+function runner(pen: CanvasRenderingContext2D, x: number, y: number, size: number, t: number, coat: string, helmet: string, scarf: string): void {
+  const step = Math.sin(t * 14 + x * 0.05);
+  pen.save(); pen.translate(x, y - Math.abs(step) * 4); pen.scale(size, size); pen.rotate(0.16); pen.lineCap = "round"; pen.lineJoin = "round";
+  pen.strokeStyle = scarf; pen.lineWidth = 7; pen.beginPath(); pen.moveTo(-2, -56); pen.quadraticCurveTo(-26, -62 + step * 6, -50, -50 - step * 9); pen.stroke();
+  pen.strokeStyle = "#141C3A"; pen.lineWidth = 9; for (const side of [1, -1]) { pen.beginPath(); pen.moveTo(0, -22); pen.lineTo(step * side * 9 + 5, -10); pen.lineTo(step * side * 17, 2); pen.stroke(); }
+  pen.fillStyle = coat; pen.beginPath(); pen.moveTo(-13, -18); pen.lineTo(13, -18); pen.lineTo(11, -56); pen.lineTo(-9, -56); pen.fill(); pen.strokeStyle = coat; pen.lineWidth = 8; for (const side of [1, -1]) { pen.beginPath(); pen.moveTo(2, -50); pen.lineTo(2 - step * side * 14, -36); pen.stroke(); }
+  pen.fillStyle = helmet; pen.beginPath(); pen.arc(3, -69, 14, 0, 7); pen.fill(); pen.fillStyle = "#0E1640"; pen.fillRect(4, -75, 13, 9);
   pen.restore();
 }
 
-function ball(pen: CanvasRenderingContext2D, x: number, y: number, size: number, angle: number): void {
+function rocket(pen: CanvasRenderingContext2D, x: number, y: number, long: number, angle: number, color: string): void {
   pen.save(); pen.translate(x, y); pen.rotate(angle);
-  pen.fillStyle = "#C4401A"; pen.beginPath(); pen.moveTo(size, 0); pen.quadraticCurveTo(0, -size * 1.1, -size * 4.4, 0); pen.quadraticCurveTo(0, size * 1.1, size, 0); pen.fill();
-  pen.fillStyle = "#FF8A2A"; pen.beginPath(); pen.moveTo(size, 0); pen.quadraticCurveTo(0, -size * 0.7, -size * 2.6, 0); pen.quadraticCurveTo(0, size * 0.7, size, 0); pen.fill();
-  pen.fillStyle = "#FFF3D6"; pen.beginPath(); pen.arc(size * 0.25, 0, size * 0.48, 0, 7); pen.fill(); pen.restore();
+  const fill = pen.createLinearGradient(-long, 0, 0, 0); fill.addColorStop(0, "rgba(255,255,255,0)"); fill.addColorStop(0.6, color); fill.addColorStop(1, "#FFFFFF");
+  pen.fillStyle = fill; pen.beginPath(); pen.moveTo(-long, 0); pen.lineTo(0, -6); pen.arc(0, 0, 6, -1.57, 1.57); pen.lineTo(-long, 0); pen.fill(); pen.restore();
 }
 
-function chair(pen: CanvasRenderingContext2D, x: number, y: number, t: number, glow: number): void {
-  for (const side of [-34, 34]) runner(pen, x + side, y, 1, t + side, "#E6D9BC", side < 0 ? "#D0A62C" : "#F4F0E6", false);
-  const hop = Math.abs(Math.sin(t * 15)) * 3;
-  pen.fillStyle = "#C4281C"; pen.fillRect(x - 62, y - 58 - hop, 124, 7);
-  pen.fillStyle = `rgba(255,194,26,${0.25 + glow * 0.75})`; pen.fillRect(x - 19, y - 104 - hop, 38, 46);
-  pen.strokeStyle = "#8E8478"; pen.lineWidth = 3; pen.strokeRect(x - 19, y - 104 - hop, 38, 46);
-  pen.fillStyle = "#2E4A2A"; pen.beginPath(); pen.arc(x, y - 84 - hop, 7, 0, 7); pen.fill(); pen.fillRect(x - 10, y - 78 - hop, 20, 18);
-  pen.fillStyle = "#C4281C"; pen.beginPath(); pen.moveTo(x - 30, y - 102 - hop); pen.lineTo(x, y - 126 - hop); pen.lineTo(x + 30, y - 102 - hop); pen.fill();
+function devil(pen: CanvasRenderingContext2D, x: number, y: number, size: number, t: number, glow: string, power: number): void {
+  pen.save(); pen.translate(x, y + Math.sin(t * 2) * 5); pen.scale(size, size); pen.shadowColor = glow; pen.shadowBlur = 26 * power;
+  pen.fillStyle = "#17132E"; pen.beginPath(); pen.moveTo(-46, 74); for (let wisp = 0; wisp <= 8; wisp += 1) pen.lineTo(-46 + wisp * 11.5, 74 + (wisp % 2 ? 16 : 0) + Math.sin(t * 5 + wisp) * 5); pen.lineTo(30, -4); pen.quadraticCurveTo(26, -34, 0, -36); pen.quadraticCurveTo(-26, -34, -30, -4); pen.fill();
+  for (const side of [-1, 1]) { pen.beginPath(); pen.moveTo(side * 12, -30); pen.quadraticCurveTo(side * 44, -36, side * 36, -72); pen.quadraticCurveTo(side * 28, -48, side * 4, -36); pen.fill(); }
+  pen.fillStyle = glow; for (const side of [-1, 1]) { pen.beginPath(); pen.moveTo(side * 4, -12); pen.lineTo(side * 18, -20); pen.lineTo(side * 15, -9); pen.fill(); } pen.strokeStyle = glow; pen.lineWidth = 3; pen.beginPath(); pen.moveTo(-6, 6); pen.lineTo(4, 20); pen.lineTo(-5, 34); pen.lineTo(8, 52); pen.moveTo(16, 14); pen.lineTo(8, 28); pen.stroke();
+  pen.restore();
 }
-
-const night = (pen: CanvasRenderingContext2D, color: string) => { pen.fillStyle = color; pen.fillRect(0, 0, W, H); };
 
 const PICTURES: Draw[] = [
-  // The lights of the town go out one after the other, and green mist creeps in.
+  // Eight towers, and something looks out of the first one.
   (pen, t) => {
-    night(pen, "#22101E");
-    houses(pen, (index) => Math.max(0, Math.min(1, 1.2 + index * 0.75 - (t % 6))));
-    for (let cloud = 0; cloud < 7; cloud += 1) { const x = ((cloud * 83 + t * 24) % 520) - 50; pen.fillStyle = "rgba(10,20,20,.72)"; pen.beginPath(); pen.ellipse(x, H - 34 - (cloud % 3) * 12, 52, 23, 0, 0, 7); pen.fill(); pen.strokeStyle = "#5FA38A"; pen.lineWidth = 3; pen.stroke(); }
+    night(pen, "#101A5E", "#7A56C8"); houses(pen, (index) => ((index * 7) % 5 === 0 ? 0.9 : 0.05));
+    TOWERS.forEach(({ color }, index) => { const x = 28 + index * 52, high = 128 + (index % 3) * 24; pen.fillStyle = color; pen.fillRect(x - 13, H - 30 - high, 26, high); pen.fillStyle = "rgba(12,16,60,.55)"; for (let row = 0; row < high / 13; row += 1) pen.fillRect(x - 11, H - 28 - high + row * 13, 22, 7); pen.globalAlpha = 0.32; pen.fillStyle = color; pen.fillRect(x - 5, 0, 10, H - 30 - high); pen.globalAlpha = 1; });
+    devil(pen, 210, 148, 0.9 + Math.sin(t) * 0.04, t, TOWERS[Math.floor(t) % 8]!.color, 1);
   },
-  // Everybody runs from the fire. One chair runs the other way.
+  // Everybody runs after the same rockets.
   (pen, t) => {
-    night(pen, "#4A1812");
-    for (let index = 0; index < 3; index += 1) { const part = (t * 0.55 + index / 3) % 1; ball(pen, 440 - part * 330, 28 + index * 24 + part * 115, 13, Math.PI - 0.34); }
-    pen.fillStyle = "#1D0E12"; pen.fillRect(0, H - 34, W, 34);
-    for (let index = 0; index < 5; index += 1) runner(pen, 470 - ((t * 135 + index * 104) % 540), H - 32 + (index % 2) * 8, -1, t + index, ["#D8C9A6", "#C9B892", "#EFE6D0"][index % 3]!, ["#B02A2A", "#2F5DA8", "#8C8F96"][index % 3]!, true);
-    chair(pen, 118, H - 26, t, 0.2);
+    night(pen, "#0E5A8C", "#38C8C0"); houses(pen, (index) => (index % 3 ? 0.9 : 0.2));
+    for (let index = 0; index < 5; index += 1) { const part = (t * 0.6 + index / 5) % 1; rocket(pen, 440 - part * 320, 26 + index * 26 + part * 70, 90, Math.PI - 0.24, TOWERS[index]!.color); }
+    runner(pen, 70 + Math.sin(t) * 14, H - 26, 1, t, "#F2B632", "#5A3E12", "#FFE28A"); runner(pen, 330 + Math.sin(t * 1.3) * 18, H - 28, 0.95, t + 1, "#A03C8E", "#2A1230", "#F08AE0"); runner(pen, 200 + Math.sin(t * 0.8) * 20, H - 16, 1.35, t + 2, "#F4F7FF", "#2E5BE8", "#FFC93C");
+    const hit = t % 0.7; pen.globalAlpha = Math.max(0, 1 - hit * 1.6); for (let ray = 0; ray < 12; ray += 1) { const angle = ray * 0.5236; pen.fillStyle = "#FFFFFF"; pen.fillRect(206 + Math.cos(angle) * (24 + hit * 90) - 3, 206 + Math.sin(angle) * (24 + hit * 90) - 3, 7, 7); } pen.globalAlpha = 1;
   },
-  // Fire hits the chair, light flies out of it, and the windows wake up.
+  // A flash through the devil, and the windows go on.
   (pen, t) => {
-    const part = (t % 3) / 3, hit = part > 0.34, after = Math.min(1, Math.max(0, (part - 0.42) * 2.4));
-    night(pen, hit ? "#4A2212" : "#2E141A");
-    houses(pen, (index) => Math.min(1, Math.max(0, after * 5 - index)));
-    if (!hit) ball(pen, 440 - (part / 0.34) * 226, 24 + (part / 0.34) * 162, 17, Math.PI - 0.62);
-    chair(pen, 206, H - 20, hit ? 0 : t, hit ? 1 : 0.2);
-    if (hit) for (let ray = 0; ray < 16; ray += 1) { const angle = (ray / 16) * 6.283, far = 22 + (part - 0.34) * 300; pen.fillStyle = ray % 2 ? "#FFC21A" : "#FF8A2A"; pen.globalAlpha = Math.max(0, 1 - (part - 0.34) * 2.2); pen.fillRect(206 + Math.cos(angle) * far - 4, 192 + Math.sin(angle) * far * 0.8 - 4, 9, 9); pen.globalAlpha = 1; }
+    const part = (t % 3) / 3, after = Math.min(1, Math.max(0, (part - 0.45) * 3)), x = part < 0.4 ? 60 + part * 120 : part < 0.48 ? 108 + (part - 0.4) * 2900 : 340;
+    night(pen, "#3A1E8C", "#F28AC0"); houses(pen, (index) => Math.min(1, Math.max(0, after * 24 - index)));
+    if (after < 1) { pen.globalAlpha = 1 - after; devil(pen, 226, 160, 1.15 + after * 0.5, t, "#FF3D9E", 1); pen.globalAlpha = 1; }
+    if (part > 0.4 && part < 0.62) { pen.strokeStyle = "#BFF0FF"; pen.lineWidth = 9 * (1 - (part - 0.4) * 4); pen.beginPath(); pen.moveTo(90, 232); for (let bend = 1; bend < 7; bend += 1) pen.lineTo(90 + bend * 40, 226 + (bend % 2 ? -22 : 18)); pen.stroke(); }
+    runner(pen, x, H - 18, 1.35, part > 0.5 ? 0 : t, "#F4F7FF", "#2E5BE8", "#FFC93C");
   },
 ];
 

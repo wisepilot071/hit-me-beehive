@@ -74,6 +74,8 @@ export interface PaintOptions {
   rim?: number;
   /** Shows burnt places. */
   scorch?: boolean;
+  /** Drawn look: no grain, no dark feet, clear colours. */
+  clean?: boolean;
   key: string;
 }
 
@@ -93,7 +95,7 @@ const SCORCH = `
 export function paint<T extends THREE.Material>(material: T, options: PaintOptions): T {
   paperGrain();
   material.userData["uniforms"] = options.uniforms;
-  const { uniforms = {}, vertexHead = "", vertexNormal = "", vertexBody = "", fragmentHead = "", fragmentBody = "", surface: finish = "", normals = "", rim = 1, scorch = false } = options;
+  const { uniforms = {}, vertexHead = "", vertexNormal = "", vertexBody = "", fragmentHead = "", fragmentBody = "", surface: finish = "", normals = "", rim = 1, scorch = false, clean = false } = options;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, SHARED, uniforms);
     shader.vertexShader = shader.vertexShader
@@ -129,8 +131,8 @@ export function paint<T extends THREE.Material>(material: T, options: PaintOptio
         vec2 paintUv = paintSide.y > 0.6 ? vWorld.xz : (paintSide.x > paintSide.z ? vWorld.zy : vWorld.xy);
         vec3 paintGrain = texture2D(uGrain, paintUv * 0.43).rgb;
         float paintBlot = texture2D(uGrain, paintUv * 0.09).b;
-        diffuseColor.rgb *= 0.72 + paintGrain.r * 0.26 + paintGrain.g * 0.22 + paintBlot * 0.16;
-        diffuseColor.rgb *= mix(0.62, 1.0, smoothstep(-0.1, 1.5, vWorld.y));
+        ${clean ? "diffuseColor.rgb *= 0.94 + paintBlot * 0.12;" : `diffuseColor.rgb *= 0.72 + paintGrain.r * 0.26 + paintGrain.g * 0.22 + paintBlot * 0.16;
+        diffuseColor.rgb *= mix(0.62, 1.0, smoothstep(-0.1, 1.5, vWorld.y));`}
         ${fragmentBody}
         ${scorch ? SCORCH : ""}`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>\n${finish}`)

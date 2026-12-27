@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import type { TowerSpot } from "../rules/layout";
-import type { Focus } from "../rules/patterns";
-import { right } from "../rules/geometry";
+import type { TowerShapeId } from "../data/town";
 import { towerUniforms } from "./honeycomb";
 import { towerShape } from "./towerShapes";
 import { wordTexture } from "./signs";
+
+export interface TowerSpot { x: number; z: number; yaw: number; width: number; height: number; kind: TowerShapeId }
 
 /** One rocket tower: wrapped in red paper, torn open, glowing where it fires next, and burnt for the rest of the night. */
 export class TowerView {
@@ -18,8 +18,9 @@ export class TowerView {
   /** 0 stands, 1 falls apart. */
   collapse = 0;
 
-  constructor(readonly spot: TowerSpot, word: string, readonly drowned = false) {
+  constructor(readonly spot: TowerSpot, word: string, color: string) {
     const shape = towerShape(spot.kind, spot.width, spot.height), { group, uniforms } = this;
+    uniforms.uTint.value.set(color);
     group.add(shape.body.build(uniforms));
     if (shape.middle) { this.middle = shape.middle.build(uniforms); group.add(this.middle); }
     for (const ring of shape.rings ?? []) { const made = ring.build(uniforms); this.rings.push(made); group.add(made); }
@@ -48,22 +49,15 @@ export class TowerView {
     if (this.spot.kind === "queen") this.group.visible = this.fallen < 1;
   }
 
-  /** Points on the front that will fire soon light up. */
-  glow(foci: readonly Focus[], index: number, power: number, dt: number): void {
-    const { spot, uniforms } = this, side = right(spot.yaw), mine = foci.filter((focus) => focus.tower === index && focus.pattern !== "rain");
+  /** A few places on the front light up just before their rockets fly. */
+  glow(power: number, time: number, dt: number): void {
+    const { spot, uniforms } = this;
     uniforms.uFoci.value.forEach((place, at) => {
-      const focus = mine[at % Math.max(1, mine.length)];
-      const wanted = focus && at < Math.max(mine.length, 1) ? power : 0;
-      if (focus && at < mine.length) {
-        if (spot.kind === "queen") {
-          const dx = focus.x - spot.x, dz = focus.z - spot.z, far = Math.hypot(dx, dz) || 1;
-          place.x = spot.x + (dx / far) * 1.9; place.y = spot.z + (dz / far) * 1.9; place.z = 0.9;
-        } else {
-          const across = (focus.across * 0.85 * spot.width) / 2, reach = focus.pattern === "storm" ? 0.9 : 0.24;
-          place.x = spot.x + side.x * across; place.y = spot.z + side.z * across; place.z = Math.max(0.55, spot.width * reach);
-        }
-      }
-      place.w += (wanted - place.w) * Math.min(1, dt * 9);
+      const round = spot.kind === "queen" || spot.kind === "mirror", turn = time * 0.9 + at * 1.05;
+      place.x = spot.x + (round ? Math.sin(turn) * 1.9 : Math.sin(time * 0.8 + at * 2.1) * spot.width * 0.4);
+      place.y = spot.z + (round ? Math.cos(turn) * 1.9 : 0);
+      place.z = Math.max(0.6, spot.width * 0.14);
+      place.w += (power - place.w) * Math.min(1, dt * 9);
     });
   }
 

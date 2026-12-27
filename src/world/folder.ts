@@ -6,8 +6,8 @@ export interface Fold {
   roll?: number;
   /** Light of its own, 0 to about 3. */
   glow?: number;
-  /** 1 is a tiled house wall, 2 is sheet metal, 3 is glass. */
-  stuff?: 1 | 2 | 3;
+  /** 1 is a tiled house wall, 2 is sheet metal, 3 is glass, 4 and above is a window with a lamp of its own. */
+  stuff?: number;
   /** How crooked the corners are, in metres. */
   crook?: number;
   /** Size of the top compared with the foot, for tapered shapes. */
@@ -17,7 +17,7 @@ export interface Fold {
 }
 
 /** Old houses are only a little out of true. */
-const CROOKED = 0.22;
+const CROOKED = 0.12;
 
 const cache = new Map<string, THREE.BufferGeometry>();
 const unit = (key: string, make: () => THREE.BufferGeometry): THREE.BufferGeometry => {
@@ -63,7 +63,7 @@ export class Folder {
   }
 
   ball(x: number, y: number, z: number, radius: number, color: THREE.ColorRepresentation, fold: Fold & { tall?: number } = {}): void {
-    this.stamp(unit("ball", () => new THREE.IcosahedronGeometry(1, 2)), x, y, z, radius, radius * (fold.tall ?? 1), radius, color, fold);
+    this.stamp(unit(`ball${radius < 0.2 ? 0 : radius < 0.5 ? 1 : 2}`, () => new THREE.IcosahedronGeometry(1, radius < 0.2 ? 0 : radius < 0.5 ? 1 : 2)), x, y, z, radius, radius * (fold.tall ?? 1), radius, color, fold);
   }
 
   /** A roof with a ridge along x. */
@@ -132,6 +132,19 @@ export class Folder {
     geometry.setAttribute("glow", new THREE.Float32BufferAttribute(this.glows, 1));
     geometry.setAttribute("stuff", new THREE.Float32BufferAttribute(this.stuffs, 1));
     return geometry;
+  }
+
+  /** The same shapes as several meshes, one for each square of the town, so that streets behind the camera cost nothing. */
+  meshes(material: THREE.Material, cell: number): THREE.Mesh[] {
+    const parts = new Map<string, number[]>(), { positions } = this;
+    for (let at = 0; at < positions.length; at += 9) { const key = `${Math.floor(positions[at]! / cell)}:${Math.floor(positions[at + 2]! / cell)}`, list = parts.get(key); if (list) list.push(at / 3); else parts.set(key, [at / 3]); }
+    return [...parts.values()].map((corners) => {
+      const geometry = new THREE.BufferGeometry(), take = (name: string, source: number[], size: number) => { const data = new Float32Array(corners.length * 3 * size); let to = 0; for (const first of corners) for (let at = first * size; at < (first + 3) * size; at += 1) { data[to] = source[at]!; to += 1; } geometry.setAttribute(name, new THREE.BufferAttribute(data, size)); };
+      take("position", positions, 3); take("normal", this.normals, 3); take("color", this.colors, 3); take("glow", this.glows, 1); take("stuff", this.stuffs, 1);
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.castShadow = mesh.receiveShadow = true;
+      return mesh;
+    });
   }
 
   mesh(material: THREE.Material, shadows = true): THREE.Mesh {
