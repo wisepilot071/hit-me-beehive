@@ -4,7 +4,7 @@
 
 **Play:** https://wisepilot071.github.io/hit-me-beehive/
 
-![Running through town, standing in the rockets, and winning the Devil Blade](docs/screenshots/night.webp)
+![Running through town, standing in the rockets, and winning level 5 with the Devil Blade](docs/screenshots/night.webp)
 
 ## Overview
 
@@ -22,6 +22,8 @@ It opens from one link, with nothing to install, no login and no server. One nig
 ## Festival theme
 
 At the real festival, people in helmets and thick coats stand in front of walls of bottle rockets on purpose. It remembers an epidemic in 1885, when residents carried the god Guan Yu through the town with firecrackers to drive the sickness out. So the enemies here are sicknesses, fire is the cure, and your coat, your helmet and the towers of rocket shelves come from photos, films and written accounts. The game tells this story once, before the first night. See [the research and its sources](docs/FESTIVAL_RESEARCH.md).
+
+![The story of the festival, told once at the start](docs/screenshots/festival.jpg)
 
 **Safety:** real rockets injure people every year. This is only a game. It shows a warning about flashing lights before play, and it limits how fast the picture can flash. That limit cannot be switched off.
 
@@ -84,6 +86,10 @@ With five minutes, play level 1 from the start. With ten, add level 5 for the De
 ![The same runner with no power, and after each of the eight levels](docs/screenshots/growing.jpg)
 
 One runner, from a newcomer to the Fire King.
+
+![On a phone: the buttons explained, a level, the win and the map to the next one](docs/screenshots/phone.jpg)
+
+On a phone the game has its own buttons and explains them before the first run.
 
 [A short recording](docs/night.mp4).
 
