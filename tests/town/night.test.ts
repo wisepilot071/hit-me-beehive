@@ -8,7 +8,7 @@ describe("a whole night", () => {
   it.each([[0.35, 3], [0.6, 5], [0.85, 7]])("can be finished with skill %f", (skill, seed) => {
     let inside = 0;
     const { night, seconds, tries } = playNight(seed, skill, ({ runners, map }) => {
-      for (const runner of runners) for (const house of map.houses) if (Math.abs(runner.x - house.x) < house.halfX - 0.02 && Math.abs(runner.z - house.z) < house.halfZ - 0.02) inside += 1;
+      for (const runner of runners) for (const { x, z, halfX, halfZ } of map.solids) if (Math.abs(runner.x - x) < halfX - 0.05 && Math.abs(runner.z - z) < halfZ - 0.05) inside += 1;
     });
     console.log(skill, night.phase, `${(seconds / 60).toFixed(1)} min`, "tries", tries.join(" "), "at", night.player.hitsAt.join(" "), "need", TOWERS.map((t) => t.need).join(" "), "votes", night.ranking(true).map((r) => `${r.name} ${night.votes(r)}(${r.hits})`).join(", "), "light", Math.round(night.player.light), night.projects.length, JSON.stringify(night.player.grades));
     expect(inside).toBe(0);

@@ -1,5 +1,7 @@
+import { say, TEXT } from "../data/text";
 import { POWER_ORDER, TOWERS } from "../data/town";
 import type { Progress } from "../rules/night";
+import { el } from "../ui/dom";
 import { endScreen } from "../ui/end";
 import { menuScreen, noticeScreen, titleScreen } from "../ui/start";
 import { storyScreen } from "../ui/story";
@@ -66,9 +68,14 @@ export class Flow {
   async play(from: Progress | null, seed = Date.now() & 0xfffffff): Promise<void> {
     const { screens, save } = this.app;
     for (;;) {
+      // Building the town takes a moment. The name of the first tower is on the screen meanwhile.
+      const tower = TOWERS[from?.tower ?? 0]!, card = el("div", { class: "arrive", role: "status" }, el("strong", null, TEXT.menu.heading), el("span", null, say(TEXT.goal.race, { tower: TEXT.places[tower.block] })), el("i"));
+      screens.clear();
+      this.app.layer.append(card);
+      await new Promise<void>((resolve) => { requestAnimationFrame(() => requestAnimationFrame(() => resolve())); });
       const session = new Session(this.app, seed, from);
       this.session = session;
-      const way = await session.run();
+      const way = await session.run(() => card.remove());
       if (way === "done") save.data.night = null;
       this.stand(0);
       this.session = null;

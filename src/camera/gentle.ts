@@ -14,7 +14,7 @@ const target = (width: number, height: number, filter: THREE.MagnificationTextur
 
 /**
  * The last guard against flashing: it works on the finished picture and cannot be switched off. Each field of the picture may
- * brighten strongly at most once in 0.36 seconds. If more light comes sooner, that field is dimmed until its time is over.
+ * brighten strongly at most once in 0.36 seconds, together with its neighbours. If more light comes sooner, that field is dimmed until its time is over.
  * Getting darker is always allowed, so there can never be more than three flashes in a second.
  */
 export class GentleLight extends Effect {
@@ -43,8 +43,11 @@ export class GentleLight extends Effect {
         vec4 before = texture2D(uMemory, vUv);
         float shown = before.r, lowest = before.g, since = min(abs(before.b) + uStep, 10.0); bool open = before.b < 0.0;
         if (uFresh > 0.5) { shown = lowest = light; since = 10.0; open = false; }
+        // Neighbours share one clock: nobody begins while a field next to it has just been bright, or a patch of fields would flash in turns.
+        bool ready = since >= ${HOLD.toFixed(2)};
+        for (int i = 0; i < 9; i++) { float near = abs(texture2D(uMemory, vUv + (vec2(mod(float(i), 3.0), floor(float(i) / 3.0)) - 1.0) / fields).b) + uStep; if (near >= ${BURST.toFixed(2)} && near < ${HOLD.toFixed(2)}) ready = false; }
         if (light <= shown) { if (light < shown - 0.02) open = false; shown = light; lowest = min(lowest, shown); }
-        else if (since >= ${HOLD.toFixed(2)}) { if (light > lowest + ${STEP.toFixed(2)}) { since = 0.001; open = true; } shown = light; }
+        else if (ready) { if (light > lowest + ${STEP.toFixed(2)}) { since = 0.001; open = true; } shown = light; }
         else if (open && since < ${BURST.toFixed(2)}) shown = light;
         else { if (open) lowest = shown; open = false; shown = min(light, max(shown, lowest + ${STEP.toFixed(2)})); }
         gl_FragColor = vec4(shown, lowest, open ? -since : since, light > 0.001 ? clamp(shown / light, 0.0, 1.0) : 1.0);

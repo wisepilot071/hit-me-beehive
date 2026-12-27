@@ -87,10 +87,11 @@ export class SignPainter {
     const [u, v, du, dv] = this.cell(word, style), look = LOOK[style], height = width * (look.tall ? 4 : 0.25), glow = look.glow;
     const matrix = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, roll, "YXZ")), new THREE.Vector3(1, 1, 1));
     const normal = new THREE.Vector3(0, 0, 1).transformDirection(matrix), pad = 1 / SHEET;
-    for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]] as const) {
-      const point = new THREE.Vector3((a - 0.5) * width, (b - 0.5) * height, 0).applyMatrix4(matrix);
+    // Signs that stand free are painted on both sides, so that nobody reads them backwards.
+    for (const face of look.tall ? [1, -1] : [1]) for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]] as const) {
+      const point = new THREE.Vector3((a - 0.5) * width * face, (b - 0.5) * height, face * 0.012).applyMatrix4(matrix);
       this.positions.push(point.x, point.y, point.z);
-      this.normals.push(normal.x, normal.y, normal.z);
+      this.normals.push(normal.x * face, normal.y, normal.z * face);
       this.uvs.push(u + pad + a * (du - 2 * pad), v + pad + b * (dv - 2 * pad));
       this.glows.push(glow);
     }
@@ -104,7 +105,7 @@ export class SignPainter {
     geometry.setAttribute("normal", new THREE.Float32BufferAttribute(this.normals, 3));
     geometry.setAttribute("uv", new THREE.Float32BufferAttribute(this.uvs, 2));
     geometry.setAttribute("glow", new THREE.Float32BufferAttribute(this.glows, 1));
-    return new THREE.Mesh(geometry, paint(new THREE.MeshLambertMaterial({ map, side: THREE.DoubleSide }), { key: "sign", rim: 0.3, scorch: true, clean: true }));
+    return new THREE.Mesh(geometry, paint(new THREE.MeshLambertMaterial({ map }), { key: "sign", rim: 0.3, scorch: true, clean: true }));
   }
 }
 

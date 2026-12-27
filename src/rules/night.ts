@@ -131,12 +131,20 @@ export class Night {
     this.phaseTime += dt;
     this.slow = Math.max(0, this.slow - dt);
     const { player, bolts } = this, world = dt * (this.slow > 0 ? RUN.slow : 1), fire = this.phase === "fire" || this.phase === "devil";
-    this.act(player, wish, dt);
+    this.act(player, this.aim(wish), dt);
     for (const rival of this.rivals) this.act(rival.runner, rival.wish(world, bolts.list, fire), world);
     this.separate();
     const still = this.runners.some((runner) => runner.using === "still");
     bolts.step(world, still, this.runners, { hit: (bolt, runner) => this.hit(bolt, runner), boom: ({ kind, color, x, y, z }) => this.events.push({ type: "boom", kind, color, x, y: Math.max(0.1, y), z }) });
     this.phases(world);
+  }
+
+  /** A charged flash finds the devil by itself when it is close enough. */
+  private aim(wish: Wish): Wish {
+    const { devil, player } = this;
+    if (!wish.flash || !devil || this.charge <= 0) return wish;
+    const far = distance(player, devil);
+    return far > DEVIL.aim || far < 0.1 ? wish : { ...wish, x: (devil.x - player.x) / far, z: (devil.z - player.z) / far };
   }
 
   private act(runner: Runner, wish: Wish, dt: number): void {

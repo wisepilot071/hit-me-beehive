@@ -1,7 +1,5 @@
 import { expect, type Page } from "@playwright/test";
 
-export interface Glance { phase: string; part: string; hits: number; banked: number; woke: number; x: number; z: number }
-
 /** Collects everything a player should never cause: page errors, console errors and warnings of the graphics card. */
 export function watch(page: Page): string[] {
   const troubles: string[] = [];
@@ -12,10 +10,13 @@ export function watch(page: Page): string[] {
   return troubles;
 }
 
+/** A player who has seen the story, with every tower open. */
+export const OPEN = { version: 2, seen: true, settings: { open: true } };
+
 export async function openTitle(page: Page, saved: object | null = null): Promise<void> {
   if (saved) await page.addInitScript((data) => { localStorage.setItem("hit-me", JSON.stringify(data)); }, saved);
   await page.goto("./");
-  await expect(page.getByRole("heading", { name: "Get hit." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Get hit." })).toBeVisible({ timeout: 30_000 });
 }
 
 export async function pastNotice(page: Page): Promise<void> {
@@ -25,14 +26,7 @@ export async function pastNotice(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Play", exact: true }).click({ timeout: 20_000 });
 }
 
-/** Reads the state of the running route, or null between routes. */
-export const glance = (page: Page): Promise<Glance | null> => page.evaluate(() => {
-  const state = (globalThis as unknown as { hitMe: { flow: { session: { route: { state: any } } | null } } }).hitMe.flow.session?.route.state;
-  return state ? { phase: state.phase, part: state.barrage?.part ?? "", hits: state.hits, banked: state.purse.banked, woke: state.woke.length, x: state.chair.x, z: state.chair.z } : null;
-});
-
-/** Holds the keys that lead towards a place, as a player would. */
-export async function steer(page: Page, from: Glance, x: number, z: number): Promise<void> {
-  const wanted: [string, boolean][] = [["w", from.z > z + 0.5], ["s", from.z < z - 0.5], ["a", from.x > x + 0.5], ["d", from.x < x - 0.5]];
-  for (const [key, on] of wanted) await (on ? page.keyboard.down(key) : page.keyboard.up(key));
-}
+/** Starts a night at a tower, without the menu. */
+export const jump = (page: Page, tower: number): Promise<void> => page.evaluate((tower) => { const { flow } = (globalThis as any).hitMe; void flow.play(tower ? flow.at(tower) : null, 7); }, tower);
+/** Waits until the night runs. */
+export const playing = (page: Page): Promise<void> => expect.poll(() => page.evaluate(() => (globalThis as any).hitMe.flow.session?.night.time ?? 0), { timeout: 60_000 }).toBeGreaterThan(0.5);

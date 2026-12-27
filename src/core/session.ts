@@ -9,7 +9,7 @@ import { BOLT } from "../rules/bolts";
 import { Night, type NightEvent, type Progress } from "../rules/night";
 import { REST, type Wish } from "../rules/runner";
 import { buildScreen } from "../ui/build";
-import { el, type Screens } from "../ui/dom";
+import type { Screens } from "../ui/dom";
 import { Hud } from "../ui/hud";
 import { pauseScreen } from "../ui/settings";
 import { Teacher } from "../ui/teacher";
@@ -25,6 +25,8 @@ export class Session {
   private readonly hud: Hud;
   private readonly teacher: Teacher;
   private readonly spot = new THREE.Vector3();
+  /** Size of the screen. It is measured once for each picture, because measuring is slow. */
+  private readonly size = { wide: 1, high: 1 };
   private waiting = false;
   private ended = false;
   private opening: boolean;
@@ -42,16 +44,13 @@ export class Session {
     this.opening = !from;
   }
 
-  async run(): Promise<"done" | "leave"> {
-    const { app, view, night } = this, { stage, input, camera, sound, visor, layer } = app;
-    app.screens.clear();
+  /** `arrived` is called when the town is ready to be seen. */
+  async run(arrived: () => void): Promise<"done" | "leave"> {
+    const { app, view, night } = this, { stage, input, camera, sound, visor } = app;
     this.hud.root.hidden = true;
-    // The first visit to the town takes the graphics card a moment. Its name is on the screen meanwhile.
-    const card = el("div", { class: "arrive", role: "status" }, el("strong", null, TEXT.menu.heading), el("span", null, say(TEXT.goal.race, { tower: TEXT.places[night.def.block] })), el("i"));
-    layer.append(card);
     camera.update(0, night, true);
     await stage.warm(view.scene);
-    card.remove();
+    arrived();
     this.hud.root.hidden = false;
     stage.useScene(view.scene);
     stage.paused = false;
@@ -88,6 +87,7 @@ export class Session {
 
   private frame(dt: number): void {
     const { app, view, night, hud } = this, { stage, camera, save, sound, visor, input } = app, { calm } = save.data.settings, look = input.look();
+    this.size.wide = app.layer.clientWidth; this.size.high = app.layer.clientHeight;
     // While the game waits, the picture stands still as well.
     const still = stage.paused || this.waiting, slow = still && night.phase !== "build" ? 0 : dt;
     if (this.opening && camera.inside && !visor.busy) { this.opening = false; camera.inside = false; hud.note(TEXT.goal.race.replace("{tower}", TEXT.places[night.def.block]), night.def.devil.name, night.def.color); }
@@ -96,18 +96,18 @@ export class Session {
     camera.update(slow, night, calm);
     view.hero.hide(camera.inside);
     view.update(slow, stage.camera.position);
-    view.resize(app.layer.clientHeight * stage.renderer.getPixelRatio(), stage.camera.fov);
+    view.resize(this.size.high * stage.renderer.getPixelRatio(), stage.camera.fov);
     visor.update(dt, camera.inside, Math.min(3, Math.floor(night.player.wear)));
     sound.update(night, slow, view.fire.level);
-    const { passed } = hud.update(camera.yaw, camera.selfie, dt, (x, y, z) => this.project(x, y, z));
+    const { passed } = hud.update(camera.yaw, camera.selfie, dt, this.size, (x, y, z) => this.project(x, y, z));
     if (passed && night.time > 20) hud.note(passed.startsWith("-") ? say(TEXT.play.passed, { name: passed.slice(1) }) : night.ranking()[0]!.id === 0 ? TEXT.play.first : say(TEXT.play.overtook, { name: passed }));
     hud.teach(visor.busy || still ? null : this.teacher.update(night, dt, input.touch));
   }
 
   private project(x: number, y: number, z: number): { x: number; y: number; seen: boolean } {
-    const { spot } = this, { layer, stage } = this.app;
-    spot.set(x, y, z).project(stage.camera);
-    return { x: (spot.x * 0.5 + 0.5) * layer.clientWidth, y: (-spot.y * 0.5 + 0.5) * layer.clientHeight, seen: spot.z < 1 };
+    const { spot, size } = this;
+    spot.set(x, y, z).project(this.app.stage.camera);
+    return { x: (spot.x * 0.5 + 0.5) * size.wide, y: (-spot.y * 0.5 + 0.5) * size.high, seen: spot.z < 1 };
   }
 
   private hear(event: NightEvent): void {

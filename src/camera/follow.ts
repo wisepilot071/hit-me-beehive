@@ -53,7 +53,7 @@ export function createFollowCamera(camera: THREE.PerspectiveCamera): FollowCamer
         return;
       }
       // In front of the player for a picture, behind them for running.
-      const angle = front > 0.5 ? player.yaw + Math.PI + 0.45 : yaw, far = front > 0.5 ? (phase === "gift" ? 5 - Math.min(1, night.phaseTime / 5) * 1.2 : 3.5) : back, up = front > 0.5 ? (phase === "gift" ? 1.5 : 1.35) : look.up;
+      const angle = front > 0.5 ? player.yaw + Math.PI + 0.45 : yaw, far = front > 0.5 ? (phase === "gift" ? 5 - Math.min(1, night.phaseTime / 5) * 1.2 : 4.1) : back, up = front > 0.5 ? (phase === "gift" ? 1.5 : 1.35) : look.up;
       const flat = Math.cos(pitch) * far;
       goal.set(at.x + Math.sin(angle) * flat, at.y + (front > 0.5 ? up : Math.max(0.5, up + Math.sin(pitch) * far)), at.z + Math.cos(angle) * flat);
       // Walls push the camera closer to the player instead of standing in front of it.
@@ -63,7 +63,7 @@ export function createFollowCamera(camera: THREE.PerspectiveCamera): FollowCamer
       spot.set(at.x + (goal.x - at.x) * near, goal.y - (1 - near) * 0.4, at.z + (goal.z - at.z) * near);
       camera.position.copy(spot);
       const ahead = front > 0.5 ? 0 : 3.4;
-      aim.set(at.x - Math.sin(yaw) * ahead, at.y + (front > 0.5 ? (phase === "gift" ? 1.95 : 1.15) : 1.75 - pitch * 1.6), at.z - Math.cos(yaw) * ahead);
+      aim.set(at.x - Math.sin(yaw) * ahead, at.y + (front > 0.5 ? (phase === "gift" ? 1.95 : 1.5) : 1.75 - pitch * 1.6), at.z - Math.cos(yaw) * ahead);
       if (fight && front < 0.5) aim.lerp(goal.set(devil.x, 2.1, devil.z), 0.3);
       camera.lookAt(aim);
       if (!calm && front < 0.5) { camera.rotateZ(Math.sin(stride) * 0.007 * Math.min(1, pace / 6)); camera.position.y += Math.abs(Math.sin(stride)) * 0.035 * Math.min(1, pace / 6) + Math.sin(time) * 0.012; }

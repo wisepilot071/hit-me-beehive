@@ -110,7 +110,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .skill.ready b { color: #0b1030; text-shadow: none; } .skill.on i { box-shadow: 0 0 0 5px var(--tone); }
 .by-touch .skills .skill-row, .by-touch .ride { display: none; }
 .ride { left: 50%; bottom: 168px; transform: translateX(-50%); background: #fff; color: #0b1030; font-weight: 700; padding: 6px 16px; text-shadow: none; }
-.mirror { left: 50%; top: 27vh; transform: translateX(-50%); display: flex; gap: 22px; align-items: baseline; background: rgb(14 22 70 / 82%); color: #fff; padding: 10px 22px; font-weight: 700; } .mirror b { font: 400 22px/1 var(--display); color: var(--gold); }
+.mirror { left: 50%; top: 20vh; transform: translateX(-50%); display: flex; gap: 22px; align-items: baseline; background: rgb(14 22 70 / 82%); color: #fff; padding: 10px 22px; font-weight: 700; } .mirror b { font: 400 22px/1 var(--display); color: var(--gold); }
 .tag { left: 0; top: 0; font-weight: 700; font-size: 17px; line-height: 1; color: #fff; padding: 3px 8px 4px; background: rgb(14 22 70 / 62%); border-bottom: 3px solid var(--tone); will-change: transform; }
 .incoming { left: 0; top: 0; display: grid; justify-items: center; color: #fff; font-weight: 700; font-size: 16px; line-height: 1; } .incoming i { width: 30px; height: 27px; background: var(--tone); clip-path: polygon(50% 0, 100% 100%, 50% 74%, 0 100%); }
 .pop { transform: translate(-50%, -50%); font: 400 clamp(22px, 2.6vw, 34px)/1 var(--display); color: #fff; -webkit-text-stroke: 5px var(--tone); paint-order: stroke fill; animation: pop 0.8s both; white-space: nowrap; }

@@ -108,6 +108,13 @@ export function createStage(parent: HTMLElement, firstLevel: number): Stage {
       const ready = renderer.compileAsync(scene, camera);
       renderer.setRenderTarget(null);
       await Promise.race([ready.then(() => undefined, () => undefined), new Promise<void>((resolve) => { setTimeout(resolve, WARM_LIMIT); })]);
+      // One picture of everything at once sends all shapes to the graphics card, so that no street stutters when it is first seen.
+      const culled: THREE.Object3D[] = [];
+      scene.traverse((part) => { if (part.frustumCulled) { part.frustumCulled = false; culled.push(part); } });
+      renderer.setRenderTarget(composer.inputBuffer);
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+      for (const part of culled) part.frustumCulled = true;
     },
     start() { last = performance.now(); renderer.setAnimationLoop(tick); },
   };

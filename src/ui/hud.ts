@@ -68,12 +68,12 @@ export class Hud {
   teach(text: string | null): void { this.tip.hidden = !text; if (text && this.tip.textContent !== text) this.tip.textContent = text; }
 
   /** `project` turns a place in the town into a place on the screen. */
-  update(yaw: number, selfie: boolean, dt: number, project: (x: number, y: number, z: number) => { x: number; y: number; seen: boolean }): { place: number; passed: string | null } {
+  update(yaw: number, selfie: boolean, dt: number, size: { wide: number; high: number }, project: (x: number, y: number, z: number) => { x: number; y: number; seen: boolean }): { place: number; passed: string | null } {
     const { night } = this, { player, phase, def, left, here } = night, { goal: G } = TEXT, tower = TEXT.places[def.block], there = distance(player, night.plaza) < night.plaza.reach;
     const line = phase === "race" ? (there ? say(G.there, { left: Math.ceil(left) }) : say(G.race, { tower })) : phase === "fire" ? say(G.fire, { left: Math.ceil(left) }) : phase === "tally" ? (here >= def.need ? say(G.tally, { hits: here, tower }) : say(G.short, { need: def.need - here })) : phase === "reload" ? (here >= def.need ? TEXT.play.locked : say(G.short, { need: Math.max(1, def.need - here) })) : phase === "wake" ? say(G.wake, { devil: def.devil.name }) : phase === "devil" ? say(G.devil, { devil: def.devil.name }) : phase === "gift" ? say(G.gift, { power: TEXT.powers[def.power].name }) : phase === "build" ? G.build : G.crowned;
     if (line !== this.last.goal) { this.last.goal = line; this.goal.textContent = line; this.goal.classList.remove("fresh"); void this.goal.offsetWidth; if (phase !== "fire" && !there) this.goal.classList.add("fresh"); }
     this.root.style.setProperty("--tower", def.color);
-    this.goal.toggleAttribute("data-low", phase === "gift" || selfie);
+    this.goal.toggleAttribute("data-low", phase === "gift" || phase === "wake" || phase === "devil" || selfie);
     this.towers.forEach((chip, index) => { chip.lastElementChild!.textContent = String(player.hitsAt[index]); chip.classList.toggle("now", index === night.tower); chip.classList.toggle("done", index < night.tower || (index === night.tower && player.powers.includes(def.power))); });
     if (player.hits !== this.last.hits) { this.last.hits = player.hits; this.hits.textContent = player.hits.toLocaleString("en"); this.hits.classList.remove("bump"); void this.hits.offsetWidth; this.hits.classList.add("bump"); }
     this.here.textContent = say(TEXT.play.here, { hits: here, need: def.need });
@@ -90,21 +90,21 @@ export class Hud {
     this.mirror.hidden = !selfie;
     if (selfie) this.mirror.replaceChildren(el("b", null, TEXT.play.selfie), el("span", null, `${player.hits} ${TEXT.play.hits}`), el("span", null, say(TEXT.play.burnt, { share: Math.round((player.wear / 3) * 100) })));
     this.map.update(night, yaw, dt);
-    this.label(project);
+    this.label(size, project);
     return this.rank();
   }
 
   private dial(node: HTMLElement, share: number, on: boolean): void { const full = Math.max(0, Math.min(1, share)); node.style.setProperty("--full", `${full * 360}deg`); node.classList.toggle("ready", full >= 1); node.classList.toggle("on", on); }
 
   /** Names over the rivals, and arrows towards rockets that run through the streets nearby. */
-  private label(project: (x: number, y: number, z: number) => { x: number; y: number; seen: boolean }): void {
+  private label({ wide, high }: { wide: number; high: number }, project: (x: number, y: number, z: number) => { x: number; y: number; seen: boolean }): void {
     const { night } = this, { player } = night;
     this.tags.forEach((tag, index) => { const runner = night.runners[index + 1]!, far = distance(runner, player), at = project(runner.x, runner.y + 2.25, runner.z), on = at.seen && far < 42; tag.hidden = !on; if (on) { tag.style.transform = `translate(-50%, -100%) translate(${at.x}px, ${at.y}px) scale(${Math.max(0.62, 1.1 - far / 60)})`; tag.style.opacity = String(Math.min(1, 1.5 - far / 42)); } });
     const roamers = night.bolts.list.filter(({ kind, x, z }) => kind === 4 && Math.hypot(x - player.x, z - player.z) < 60);
     this.incoming.forEach((arrow, index) => {
       const bolt = roamers[index]; arrow.hidden = !bolt;
       if (!bolt) return;
-      const at = project(bolt.x, bolt.y, bolt.z), wide = this.root.clientWidth, high = this.root.clientHeight, inside = at.seen && at.x > 40 && at.x < wide - 40 && at.y > 90 && at.y < high - 60;
+      const at = project(bolt.x, bolt.y, bolt.z), inside = at.seen && at.x > 40 && at.x < wide - 40 && at.y > 90 && at.y < high - 60;
       let x = at.x, y = at.y - 34, turn = 180;
       if (!inside) { let dx = at.x - wide / 2, dy = at.y - high / 2; if (!at.seen) { dx = -dx; dy = Math.abs(dy) + high * 0.3; } const fit = Math.min((wide / 2 - 54) / Math.max(1, Math.abs(dx)), (high / 2 - 110) / Math.max(1, Math.abs(dy))); x = wide / 2 + dx * fit; y = high / 2 + dy * fit; turn = (Math.atan2(dy, dx) * 180) / Math.PI + 90; }
       arrow.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`; (arrow.firstElementChild as HTMLElement).style.rotate = `${turn}deg`; arrow.style.setProperty("--tone", bolt.color); arrow.lastElementChild!.textContent = `${Math.round(Math.hypot(bolt.x - player.x, bolt.z - player.z))} m`;

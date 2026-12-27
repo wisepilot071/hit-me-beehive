@@ -70,6 +70,10 @@ export function buildTown(seed = 1885): TownMap {
   // The landmark of each open block stands behind its tower.
   const landmark = (kind: BlockKind, halfX: number, halfZ: number, high: number) => { const block = blocks.find((entry) => entry.kind === kind)!; solids.push({ x: block.x, z: block.z0 + halfZ + 0.4, halfX, halfZ, high }); };
   landmark("temple", 9, 2, 8); landmark("market", 12, 1.6, 6); landmark("station", 14, 1.8, 9); landmark("school", 13, 1.8, 10); landmark("cinema", 12, 1.8, 11); landmark("harbour", 11, 1.6, 7);
+  // Containers, pavilion, fountain, statue and the resting chair can be seen, so nobody may walk through them.
+  const put = (kind: BlockKind, x: number, z: number, halfX: number, halfZ: number, high: number) => { const block = blocks.find((entry) => entry.kind === kind)!; solids.push({ x: block.x + x, z: block.z + z, halfX, halfZ, high }); };
+  for (const [x, z] of [[-14.6, 3], [-14.6, 9.5], [14.6, 4], [14.6, 10.5]] as const) put("harbour", x, z, 1.2, 2.75, 2.4);
+  put("park", 11, blocks.find(({ kind }) => kind === "park")!.z0 + 9 - blocks.find(({ kind }) => kind === "park")!.z, 2.9, 2.9, 5); put("park", -10.5, 11, 2.5, 2.5, 3); put("hall", 13.4, 11.5, 1.2, 1.2, 5); put("temple", 12.4, blocks.find(({ kind }) => kind === "temple")!.z0 + 7 - blocks.find(({ kind }) => kind === "temple")!.z, 0.9, 2.6, 4);
   // The town hall fills the back corners of its square and leaves the middle free for the last tower.
   const hall = blocks.find(({ kind }) => kind === "hall")!;
   solids.push({ x: hall.x, z: hall.z0 + 3.2, halfX: 12, halfZ: 2.8, high: 16 });

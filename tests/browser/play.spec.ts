@@ -1,49 +1,64 @@
 import { expect, test } from "@playwright/test";
-import { glance, openTitle, pastNotice, steer, watch } from "./helpers";
+import { jump, OPEN, openTitle, pastNotice, playing, watch } from "./helpers";
 
-test("a new player gets hit, wakes a window and reaches the next route", async ({ page }) => {
+test("a new player gets hit, beats the first devil, takes its power and builds", async ({ page }) => {
   const troubles = watch(page);
   await openTitle(page);
   await pastNotice(page);
-  await page.getByRole("button", { name: "Run in" }).click();
-  await expect.poll(async () => (await glance(page))?.phase, { timeout: 30_000 }).toBe("walk");
+  await expect(page.getByText("Eight devils of sickness")).toBeVisible();
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await playing(page);
   const seen = new Set<string>();
-  let caught = 0;
-  for (;;) {
-    const now = await glance(page);
-    if (!now) break;
+  // Runs with the keys, seen from the camera, as a person would: to the square, into the rings, through the devil.
+  for (let turn = 0; turn < 1200; turn += 1) {
+    const now = await page.evaluate(() => {
+      const { session } = (globalThis as any).hitMe.flow, { night, app } = session, { player, plaza, devil, phase, charge } = night, ring = night.bolts.list.filter((bolt: any) => bolt.kind === 1).sort((a: any, b: any) => Math.hypot(a.toX - player.x, a.toZ - player.z) - Math.hypot(b.toX - player.x, b.toZ - player.z))[0];
+      const goal = phase === "devil" && charge >= 5 ? devil : ring ? { x: ring.toX, z: ring.toZ } : { x: plaza.x, z: plaza.z + 3 }, dx = goal.x - player.x, dz = goal.z - player.z, { yaw } = app.camera;
+      return { phase, side: Math.cos(yaw) * dx - Math.sin(yaw) * dz, ahead: -Math.sin(yaw) * dx - Math.cos(yaw) * dz, strike: phase === "devil" && charge >= 5 && Math.hypot(dx, dz) < 10, powers: player.powers.length };
+    });
     seen.add(now.phase);
-    if (now.phase === "walk") await steer(page, now, now.woke > 0 || now.hits === 0 ? 0 : now.banked > 0 ? -7.2 : 0, now.hits === 0 ? -4 : now.woke > 0 ? -25.5 : now.banked > 0 ? -18.5 : -13.5);
-    else {
-      // Under fire a player runs for the next burning ring.
-      const ring = await page.evaluate(() => { const [ball] = (globalThis as any).hitMe.flow.session?.route.state.fireballs ?? []; return ball ? { x: ball.x, z: ball.z } : null; });
-      if (ring) { await steer(page, now, ring.x, ring.z); caught = await page.evaluate(() => (globalThis as any).hitMe.flow.session?.route.state.caught ?? 0) || caught; } else for (const key of ["w", "a", "s", "d"]) await page.keyboard.up(key);
-    }
-    await page.waitForTimeout(120);
+    if (now.phase === "build") break;
+    for (const [key, on] of [["w", now.ahead > 0.6], ["s", now.ahead < -0.6], ["a", now.side < -0.6], ["d", now.side > 0.6]] as const) await (on ? page.keyboard.down(key) : page.keyboard.up(key));
+    if (now.strike) await page.keyboard.press("f");
+    await page.waitForTimeout(70);
   }
-  expect([...seen]).toEqual(expect.arrayContaining(["walk", "fuse", "silence", "barrage", "cheer"]));
-  expect(caught).toBeGreaterThan(2);
-  await expect(page.getByText("Temple Yard: stamped")).toBeVisible({ timeout: 15_000 });
-  await page.getByRole("button", { name: "Next: Red Snow Lane" }).click();
-  await page.getByRole("button", { name: "Carry on" }).click();
-  await page.getByRole("button", { name: "Use these" }).click();
-  await page.getByRole("button", { name: "Shake the cup" }).click();
-  await page.getByRole("button", { name: "So be it" }).click();
-  await expect(page.locator(".gift")).toHaveCount(3);
+  expect([...seen]).toEqual(expect.arrayContaining(["race", "fire", "wake", "devil", "gift", "build"]));
+  await expect(page.getByText("Light for the town")).toBeVisible();
+  await page.getByRole("button", { name: /New street lamps/ }).click();
+  await page.getByRole("button", { name: "Run on to the Night Market" }).click();
+  await expect(page.locator(".tower-chip.now i")).toHaveText("2");
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("hit-me")!).night)).toMatchObject({ tower: 1, powers: ["thunder"], projects: ["lamps"] });
   expect(troubles).toEqual([]);
 });
 
-test("progress survives a reload, and every route can be opened for judges", async ({ page }) => {
-  const troubles = watch(page);
-  await openTitle(page);
-  await page.evaluate(() => localStorage.setItem("hit-me", JSON.stringify({ version: 1, windows: ["mei", "lin"], finished: ["temple"], settings: { open: true } })));
-  await page.reload();
+test("a night goes on after a reload", async ({ page }) => {
+  const troubles = watch(page), night = { tower: 3, hits: [120, 90, 80, 70, 60, 50, 40, 30], hitsAt: [30, 40, 50, 0, 0, 0, 0, 0], light: 77, powers: ["thunder", "orb", "heal"], grades: { thunder: 2 }, projects: ["lamps", "blossom"] };
+  await openTitle(page, { ...OPEN, night, reached: 3 });
   await pastNotice(page);
-  await expect(page.getByText("2 of 35 windows lit")).toBeVisible();
-  for (const name of ["Night Market", "The Gorge", "Inside the Hive", "The Old Harbour", "The School Field"]) {
-    await page.getByRole("button", { name }).dispatchEvent("click");
-    await expect(page.getByRole("button", { name: /Carry the chair/ })).toBeEnabled();
-  }
+  await page.getByRole("button", { name: "Run to tower 4" }).click();
+  await playing(page);
+  await expect(page.locator(".score .big")).toHaveText("120");
+  await expect(page.locator(".tower-chip.now i")).toHaveText("4");
+  expect(troubles).toEqual([]);
+});
+
+test("every tower can be opened for judges", async ({ page }) => {
+  await openTitle(page, OPEN);
+  await pastNotice(page);
+  await expect(page.locator(".tower-card:enabled")).toHaveCount(8);
+});
+
+test("the vote at the end names a mayor", async ({ page }) => {
+  const troubles = watch(page);
+  await openTitle(page, OPEN);
+  await pastNotice(page);
+  await page.locator(".tower-card").nth(7).click();
+  await playing(page);
+  await page.evaluate(() => { const { night } = (globalThis as any).hitMe.flow.session; night.player.hits = 5000; night.enter("build"); });
+  await page.getByRole("button", { name: "Let the town vote" }).click();
+  await expect(page.getByRole("heading", { name: "Mayor of Yanshui" })).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("button", { name: "Back to the start" }).click();
+  await expect(page.getByText("Best night: 5,000 hits")).toBeVisible();
   expect(troubles).toEqual([]);
 });
 
@@ -52,20 +67,49 @@ test("the game still works when the browser blocks saving", async ({ page }) => 
   await page.addInitScript(() => { Object.defineProperty(globalThis, "localStorage", { get() { throw new Error("blocked"); } }); });
   await openTitle(page);
   await pastNotice(page);
-  await expect(page.getByText("Everyone runs from the fire.")).toBeVisible();
+  await expect(page.getByText("Eight devils of sickness")).toBeVisible();
   expect(troubles).toEqual([]);
 });
 
-test("a friend's link offers the same barrage", async ({ page }) => {
-  await page.goto("./#dare=A.bearer.a1.rs");
+test("pausing stops the night, and the keys work again afterwards", async ({ page }) => {
+  await openTitle(page, OPEN);
   await pastNotice(page);
-  await expect(page.getByText("1,000 rockets on Red Snow Lane")).toBeVisible();
+  await jump(page, 1);
+  await playing(page);
+  await page.keyboard.press("Escape");
+  await expect(page.getByText("A short breath")).toBeVisible();
+  const time = () => page.evaluate(() => (globalThis as any).hitMe.flow.session.night.time as number), before = await time();
+  await page.waitForTimeout(500);
+  expect(await time()).toBe(before);
+  await page.getByRole("button", { name: "Run on", exact: true }).click();
+  await page.keyboard.down("w");
+  await expect.poll(() => page.evaluate(() => { const { player } = (globalThis as any).hitMe.flow.session.night; return Math.hypot(player.vx, player.vz); }), { timeout: 10_000 }).toBeGreaterThan(3);
 });
 
-test("a wrong link is ignored", async ({ page }) => {
-  await page.goto("./#dare=nowhere.easy.zz.zz");
+test("graphics quality can go back to automatic", async ({ page }) => {
+  await openTitle(page, OPEN);
   await pastNotice(page);
-  await expect(page.getByText("Everyone runs from the fire.")).toBeVisible();
+  const level = () => page.evaluate(() => (globalThis as any).hitMe.stage.level as number), first = await level();
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.locator("select").selectOption("low");
+  expect(await level()).toBe(3);
+  await page.locator("select").selectOption("auto");
+  expect(await level()).toBeLessThanOrEqual(3);
+  expect(first).toBeLessThanOrEqual(3);
+});
+
+test("a gamepad can press a button in the menu", async ({ page }) => {
+  await page.addInitScript(() => {
+    const pad = { buttons: Array.from({ length: 17 }, () => ({ pressed: false })), axes: [0, 0, 0, 0] };
+    Object.assign(globalThis, { pad });
+    navigator.getGamepads = () => [pad as unknown as Gamepad, null, null, null];
+  });
+  await openTitle(page, OPEN);
+  await pastNotice(page);
+  await page.getByRole("button", { name: "Settings" }).focus();
+  // Held until the page has seen it: gamepads are asked once per picture, and a busy machine may skip some.
+  await page.evaluate(() => { (globalThis as any).pad.buttons[0].pressed = true; });
+  await expect(page.getByText("Open every tower")).toBeVisible();
 });
 
 test("a browser without 3D gets a clear message", async ({ page }) => {
