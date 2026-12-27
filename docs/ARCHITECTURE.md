@@ -43,7 +43,7 @@ flowchart LR
 
 - **Solids** are flat boxes in a grid. `map.free(spot, radius)` pushes a round body out of whatever it touches. Runners, rockets and landing marks all use it.
 - **Streets** are a graph of corners. `map.route(from, to, taste)` finds a way, and `taste` makes some streets feel longer. Every rival has a taste of its own, so they spread out over the town.
-- **The camera** checks the same boxes and stops in front of a wall.
+- **The camera** checks the same boxes and stops in front of a wall. Trunks, posts and leaves that stand in between open up around the player, in the shader of `world/look.ts`.
 
 ## Rivals
 

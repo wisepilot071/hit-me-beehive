@@ -18,11 +18,18 @@ function steps(): THREE.DataTexture {
 /** A surface with drawn light. Everything in the town uses it. */
 export const drawn = (options: PaintOptions, colors = true, side: THREE.Side = THREE.FrontSide): THREE.Material => paint(new THREE.MeshToonMaterial({ vertexColors: colors, gradientMap: steps(), side }), { clean: true, ...options });
 
+/** Trunks, posts and leaves between the camera and the player open up around the player, with a soft dotted rim. */
+export const WINDOW = {
+  head: "uniform vec3 uHero;",
+  body: `vec3 sight = uHero - cameraPosition; float along = dot(vWorld - cameraPosition, sight) / dot(sight, sight);
+    if (along > 0.0 && along < 0.86) { float off = length(vWorld - cameraPosition - sight * along), dots = fract(dot(floor(gl_FragCoord.xy * 0.5), vec2(0.5, 0.25))); if (off < 0.62 + dots * 0.4) discard; }`,
+};
+
 /** Clear colours: glass mirrors the sky, windows have their own lamps, the rest is smooth paint with a little dirt. */
 export const townMaterial = (): THREE.Material => drawn({
   key: "town", scorch: true, rim: 0.5, uniforms: { uBuilt: BUILT.uBuilt, uLampPower: BUILT.uLampPower }, vertexHead: "attribute float stuff; varying float vStuff;", vertexBody: "vStuff = stuff;",
-  fragmentHead: "varying float vStuff; uniform float uBuilt, uLampPower;",
-  fragmentBody: `
+  fragmentHead: `varying float vStuff; uniform float uBuilt, uLampPower; ${WINDOW.head}`,
+  fragmentBody: `${WINDOW.body}
     if (vStuff > 3.5) {
       // A window: the number after the point says how early its lamp goes on when the town gets better.
       float early = fract(vStuff), on = step(early, 0.34 + uBuilt * 0.66); vec3 warm = early * 7.0 - floor(early * 7.0) < 0.62 ? vec3(1.0, 0.74, 0.36) : vec3(0.5, 0.86, 1.0);
