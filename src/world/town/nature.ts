@@ -40,14 +40,14 @@ function crown(cards: number, random: Random): THREE.BufferGeometry {
 
 const GREENS = ["#58B368", "#3E9E72", "#8CC65A"] as const;
 
-/** All trees of the town: trunks go into the street mesh, crowns are one instanced mesh that sways in the wind. */
+/** All trees of the town: trunks go into the street mesh, crowns are one instanced mesh that sways in the wind. A crown between the camera and the player draws back. */
 export function plantTrees(spots: readonly TreeSpot[], folder: Folder, lamps: readonly Lamp[], random: Random, cards: number): THREE.InstancedMesh {
   const texture = leaves(), geometry = crown(cards, random), count = spots.length, colors = new Float32Array(count * 3), heads = new Float32Array(count * 3), color = new THREE.Color();
   const material = drawn({
     key: "leaves", rim: 0.7, uniforms: { uLeaf: { value: texture }, uBloom: BUILT.uBloom }, vertexHead: "uniform vec3 uHero; attribute vec3 aGreen; varying vec3 vGreen; varying vec2 vLeaf;",
-    vertexBody: "vLeaf = uv; vGreen = aGreen; vec3 crown = instanceMatrix[3].xyz, sight = uHero - cameraPosition; float along = clamp(dot(crown - cameraPosition, sight) / dot(sight, sight), 0.0, 1.0); transformed *= smoothstep(1.7, 3.4, length(crown - cameraPosition - sight * along)) * smoothstep(2.4, 5.0, distance(crown, cameraPosition)); float wind = uTime * 1.3 + instanceMatrix[3].x * 0.3; transformed.x += sin(wind + position.y * 1.7) * 0.05 * (1.0 + position.y); transformed.z += cos(wind * 0.8 + position.x * 2.0) * 0.045;",
+    vertexBody: "vLeaf = uv; vGreen = aGreen; vec3 crown = instanceMatrix[3].xyz, sight = uHero - cameraPosition; float along = clamp(dot(crown - cameraPosition, sight) / dot(sight, sight), 0.0, 1.0); transformed *= mix(0.5, 1.0, smoothstep(1.1, 2.8, length(crown - cameraPosition - sight * along))) * smoothstep(1.3, 2.9, distance(crown, cameraPosition)); float wind = uTime * 1.3 + instanceMatrix[3].x * 0.3; transformed.x += sin(wind + position.y * 1.7) * 0.05 * (1.0 + position.y); transformed.z += cos(wind * 0.8 + position.x * 2.0) * 0.045;",
     fragmentHead: "varying vec3 vGreen; varying vec2 vLeaf; uniform sampler2D uLeaf; uniform float uBloom;",
-    fragmentBody: "vec4 leaf = texture2D(uLeaf, vLeaf); if (leaf.a < 0.5) discard; vec3 blossom = mix(vec3(0.82, 0.2, 0.42), vec3(1.0, 0.56, 0.72), smoothstep(0.62, 1.0, leaf.r)); diffuseColor.rgb = mix(vGreen * (0.55 + leaf.r * 0.65), blossom, uBloom * step(0.25, fract(vGreen.g * 37.0 + uBloom * 0.0) + 0.3)); paintGlow += diffuseColor.rgb * 0.05;",
+    fragmentBody: "vec4 leaf = texture2D(uLeaf, vLeaf); if (leaf.a < 0.5) discard; vec3 blossom = mix(vec3(0.82, 0.2, 0.42), vec3(1.0, 0.56, 0.72), smoothstep(0.62, 1.0, leaf.r)); diffuseColor.rgb = mix(vGreen * (0.55 + leaf.r * 0.65), blossom, uBloom * step(0.25, fract(vGreen.g * 37.0) + 0.3)); paintGlow += diffuseColor.rgb * 0.05;",
   }, false, THREE.DoubleSide);
   const mesh = new THREE.InstancedMesh(geometry, material, count), matrix = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
   material.defines = { ...material.defines, USE_UV: "" };

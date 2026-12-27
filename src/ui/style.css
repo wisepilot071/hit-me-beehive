@@ -155,7 +155,6 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .field input[type="range"] { width: min(38vw, 220px); accent-color: var(--ash); }
 .field input[type="checkbox"] { width: 28px; height: 28px; accent-color: var(--ash); }
 .field select { font: inherit; padding: 8px 10px; background: #f3ead3; color: var(--soot); border: 2px solid var(--soot); }
-.book-list .missing { color: #6e604c; }
 .sheet h3 { font-size: 24px; color: var(--lacquer); }
 
 @media (max-width: 760px) {
