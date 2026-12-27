@@ -60,3 +60,9 @@ test("a wrong link is ignored", async ({ page }) => {
   await pastNotice(page);
   await expect(page.getByText("Which helmet is yours?")).toBeVisible();
 });
+
+test("a browser without 3D gets a clear message", async ({ page }) => {
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await page.goto("./");
+  await expect(page.getByText("This browser cannot draw 3D pictures.")).toBeVisible();
+});

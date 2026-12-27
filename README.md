@@ -2,7 +2,7 @@
 
 **Every other game teaches you to dodge. Here, getting hit is how you save the town.**
 
-PLAYLINK
+**Play:** https://wisepilot071.github.io/hit-me-beehive/
 
 ![The Night Market barrage: silence, rockets, and the Cat falling apart into lanterns](docs/screenshots/barrage.webp)
 
@@ -76,7 +76,7 @@ The game uses all eight Core Drives from *Actionable Gamification*, with tools a
 You need Node 22 or newer.
 
 ```bash
-git clone https://github.com/OWNER/hit-me-beehive.git
+git clone https://github.com/wisepilot071/hit-me-beehive.git
 cd hit-me-beehive
 npm ci
 npm run dev        # play while you edit

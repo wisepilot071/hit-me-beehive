@@ -1,5 +1,6 @@
 /** Every word the player can read. A test checks that nothing but plain English text appears here. */
 export const TEXT = {
+  noPicture: { heading: "No 3D here", body: "This browser cannot draw 3D pictures. Turn on hardware acceleration in its settings, or open this page in a recent Chrome, Edge, Firefox or Safari." },
   title: { hook: "Get hit.", press: "Press any key", tap: "Tap anywhere", name: "HIT ME", dare: "A friend dares you", dareLine: "{score} rockets on {stage}. Same fire, same night.", dareAccept: "Take the dare", dareSkip: "Play my own game", dareResult: "You took {mine} rockets. Your friend took {score}." },
   notice: { heading: "Before you walk in", body: "Flashing lights and loud sounds. Real rockets injure people every year. This is only a game.", play: "Play", settings: "Settings" },
   mode: {

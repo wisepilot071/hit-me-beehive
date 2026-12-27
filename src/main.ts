@@ -7,8 +7,9 @@ import { firstLevel } from "./core/quality";
 import { Save } from "./core/save";
 import type { App } from "./core/session";
 import { createInput } from "./kit/input";
-import { createStage } from "./kit/stage";
-import { el, Screens } from "./ui/dom";
+import { createStage, type Stage } from "./kit/stage";
+import { TEXT } from "./data/text";
+import { el, Screens, sheet } from "./ui/dom";
 import { connectMenus } from "./ui/padMenu";
 import { settingsScreen } from "./ui/settings";
 
@@ -17,8 +18,18 @@ const save = new Save();
 // Signs and lanterns are painted with these letters, so the fonts must be there first.
 await Promise.all(['20px "Dela Gothic One"', '20px "Atkinson Hyperlegible"', '700 20px "Atkinson Hyperlegible"'].map((font) => document.fonts.load(font))).catch(() => undefined);
 
-const stage = createStage(root, firstLevel(save.data.settings.quality)), layer = el("div", { class: "layer" });
+const layer = el("div", { class: "layer" });
 root.append(layer);
+
+/** Without WebGL there is no game, but there can be a clear sentence instead of a black page. */
+function openStage(): Stage {
+  try { return createStage(root, firstLevel(save.data.settings.quality)); } catch (error) {
+    layer.append(el("div", { class: "screen table" }, sheet("no-picture", el("h2", null, TEXT.noPicture.heading), el("p", null, TEXT.noPicture.body))));
+    throw error;
+  }
+}
+const stage = openStage();
+root.prepend(stage.canvas);
 const screens = new Screens(layer), sound = new Sound(), input = createInput(root), visor = new VisorOverlay(root);
 
 function apply(): void {
