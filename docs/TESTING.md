@@ -1,0 +1,52 @@
+# Testing
+
+## Commands
+
+| Command | What it checks |
+| --- | --- |
+| `npm run typecheck` | Types |
+| `npm test` | Rules and balance, without a screen, in about 10 seconds |
+| `npm run balance` | Only the balance tests, with details |
+| `npm run build && npm run test:browser` | The real build in a real browser. First run `npx playwright install chromium`, or set `PLAYWRIGHT_CHANNEL=chrome` to use an installed Chrome |
+
+## What the tests protect
+
+- **Rules:** the luck formula, the chain, coats and visor, the beat, falls and checkpoints, all seven fortunes.
+- **Fairness:** every arena, fire and window can be reached. The gift cloth always shows exactly three gifts and never two "press Q" gifts. Envelopes are never idle.
+- **Repeatable luck:** the same seed gives the same barrage.
+- **Language:** no character outside plain English text in the words or anywhere in the source.
+- **Flash safety:** the guard is tested against random strobes. The browser test then measures the finished picture of three of the loudest barrages, and allows at most three flashes in any second.
+- **Browser:** a new player gets hit, wakes a window and reaches the next route by keyboard. Progress survives a reload. The game works when saving is blocked. Challenge links work, and broken ones are ignored.
+
+## Balance
+
+Three bots play the real rules: careful, average and reckless (`tests/balance/bots.ts`). Measured on Bearer, four runs per stage:
+
+| Bot | Windows woken | Time in the streets | Rockets taken | Finishes every stage |
+| --- | --- | --- | --- | --- |
+| Careful | 55% | 23 min | 7,400 | Yes |
+| Average | 68% | 24 min | 8,300 | Yes |
+| Reckless | 69% | 26 min | 8,900 | Yes |
+
+The time does not include menus, gifts, reading and choosing. Bots do none of that.
+
+## Speed
+
+Measured in Chrome on an NVIDIA RTX 2050 laptop at 1920 x 1080, during the climax, with the frame limit switched off:
+
+| Scene | Quality | Average frame | Draw calls |
+| --- | --- | --- | --- |
+| The Long Shelf | High | 13.1 ms | 69 |
+| The Cat | High | 7.2 ms | 73 |
+| The Queen | High | 6.2 ms | 83 |
+| The Mirror | High | 5.9 ms | 78 |
+| Ten Thousand Suns | High | 5.9 ms | 81 |
+| Ten Thousand Suns | Low | 1.2 ms | 48 |
+
+The Long Shelf was measured while another test was running, so it is slower than it would be alone. The download is about 0.4 MB compressed.
+
+**Not measured yet:** real phones. Touch play and layout were checked in Chrome's phone emulation at 390 x 844 and 844 x 390.
+
+## Looking inside a running game
+
+The page has a `hitMe` object for tests. `hitMe.flow.session.route.state` is the state of the current route. Nothing in the game uses it.

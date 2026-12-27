@@ -1,6 +1,6 @@
 import type { Random } from "../core/random";
 import { FAMILIES, familiesOf } from "../data/families";
-import { ENVELOPES, GIFTS, LENDABLE, PAIRS, SUITS, type EnvelopeId, type GiftId, type PairId } from "../data/gifts";
+import { ENVELOPES, GIFTS, LENDABLE, SUITS, type EnvelopeId, type GiftId } from "../data/gifts";
 import { STAGES, type StageId } from "../data/stages";
 
 /** Price of each window: the stage's total cost, shared out by weight and scaled by the difficulty mode. */
@@ -40,10 +40,6 @@ export function offerGifts(stage: StageId, owned: readonly GiftId[], lastUsed: r
   // An owned gift that is left over still beats an empty place on the cloth.
   for (const id of owned) add(id, false);
   return offers;
-}
-
-export function pairOf(gifts: readonly GiftId[]): PairId | null {
-  return PAIRS.find((pair) => pair.gifts.every((id) => gifts.includes(id)))?.id ?? null;
 }
 
 export interface EnvelopeNeeds { last: EnvelopeId | null; burning: boolean; worn: boolean; visor: boolean; catFound: boolean; keepsakes: boolean }

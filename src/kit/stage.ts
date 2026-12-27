@@ -40,7 +40,7 @@ export function createStage(parent: HTMLElement, firstLevel: number): Stage {
   renderer.debug.checkShaderErrors = import.meta.env.DEV;
   const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 420);
   const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType });
-  const bloom = new BloomEffect({ mipmapBlur: true, intensity: 0.95, luminanceThreshold: 0.72, luminanceSmoothing: 0.25, radius: 0.72 });
+  const bloom = new BloomEffect({ mipmapBlur: true, intensity: 0.72, luminanceThreshold: 0.8, luminanceSmoothing: 0.25, radius: 0.72 });
   const tone = new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC });
   const vignette = new VignetteEffect({ darkness: 0.52, offset: 0.28 });
   const grain = new NoiseEffect({ blendFunction: BlendFunction.OVERLAY, premultiply: false });

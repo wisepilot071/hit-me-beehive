@@ -173,8 +173,9 @@ export class Session {
     if (await this.hold(() => meiScreen(this.app.screens, gift))) this.route.lend(gift);
   }
 
-  private async pause(): Promise<void> {
-    if (this.waiting) return;
+  /** Opens the pause sheet: on Escape, on the button, and when the player looks at another tab. */
+  async pause(): Promise<void> {
+    if (this.waiting || !this.app.input.active) return;
     const { stage, sound, settings, screens } = this.app;
     stage.paused = true;
     sound.pause(true);

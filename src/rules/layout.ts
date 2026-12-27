@@ -39,8 +39,8 @@ export interface Layout {
   end: Spot;
   stations: Station[];
   halfWidth: number;
-  /** Towers that stay standing. They push the chair aside instead of stopping it. */
-  posts: (Spot & { reach: number })[];
+  /** Towers in the way. They push the chair aside instead of stopping it. `until` is the last barrage they stand for. */
+  posts: (Spot & { reach: number; until: number })[];
   /** Can the middle of the chair stand here, once `done` stations are finished? */
   inside(x: number, z: number, done: number): boolean;
 }
@@ -54,7 +54,8 @@ const PLAN: Record<string, { arena: number; halfF: number; gap: number; fire: nu
   D: { arena: 14.5, halfF: 9, gap: 1, fire: 2.5, first: 4, step: 3.2 },
   E: { arena: 13.5, halfF: 4.6, gap: 6, fire: 3.6, first: 3.4, step: 3.4 },
 };
-export const HIVE_ROOM = { inner: 2.9, outer: 9.4 };
+/** The Queen's hall: where the chair may walk around her, and how far away the walls stand. */
+export const HIVE_ROOM = { inner: 2.9, outer: 9.4, wall: 14.6 };
 export const TRACK = { straight: 13, radius: 13, halfX: 27, halfZ: 19 };
 
 /** A point on the running track, by distance from the start line. */
@@ -139,7 +140,7 @@ export function createLayout(stage: StageDef): Layout {
     };
   }
   const stations = stage.barrages.map((_, index) => streetStation(stage, index));
-  const posts = stations.flatMap(({ towers }) => towers.filter((spot) => spot.kind === "twins" || spot.kind === "queen").map((spot) => ({ x: spot.x, z: spot.z, reach: spot.width / 2 + 0.85 })));
+  const posts = stations.flatMap(({ towers, index }) => towers.filter((spot) => spot.kind === "twins" || spot.kind === "queen").map((spot) => ({ x: spot.x, z: spot.z, reach: spot.width / 2 + 0.85, until: spot.kind === "queen" ? index : Infinity })));
   const half = stage.width / 2 - MARGIN, end = { x: 0, z: stations.at(-1)!.slots[2]!.z - 4.5 };
   return {
     spawn: { x: 0, z: 0, yaw: 0 }, end, stations, halfWidth: stage.width / 2, posts,

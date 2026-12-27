@@ -12,6 +12,8 @@ export const SHARED = {
   /** Power of lanterns and stall lights. Falls to 0 when every light fails. */
   uLamps: { value: 1 },
   uGrain: { value: null as THREE.Texture | null },
+  /** Middle of the chair. Streaks between it and the camera fade, so that the player always finds it. */
+  uChair: { value: new THREE.Vector3() },
 };
 
 /** Paper fibres (red), brush strokes (green) and soft blotches (blue) in one small repeating picture. */
@@ -64,6 +66,7 @@ export interface PaintOptions {
  */
 export function paint<T extends THREE.Material>(material: T, options: PaintOptions): T {
   paperGrain();
+  material.userData["uniforms"] = options.uniforms;
   const { uniforms = {}, vertexHead = "", vertexBody = "", fragmentHead = "", fragmentBody = "", rim = 1 } = options;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, SHARED, uniforms);

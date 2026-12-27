@@ -15,7 +15,7 @@ export const lane: StageBuilder = (scenery) => {
   windowFrames(scenery);
   wires(scenery, edge, 4, end, 9, "#FFC21A", true);
   for (let z = -6; z > end; z -= 18) if (clutterFree(scenery, z)) streetLamp(scenery, (Math.round(z / 18) % 2 ? 1 : -1) * (edge - 0.5), z, "#FFB057");
-  for (const z of [-12, -61, -84, -142]) washing(scenery, edge, 5.2, z);
+  for (const z of [-12, -61, -84, -142]) washing(scenery, edge, 7.9, z);
   // A noodle counter with steam pots, a barber pole and a row of stopped clocks.
   for (const [x, z] of [[-1, -20], [1, -92]] as const) folder.at(x * (edge - 0.55), 0, z, { yaw: x < 0 ? Math.PI / 2 : -Math.PI / 2 }, () => {
     folder.box(0, 0, 0, 3, 0.95, 0.7, "#6A3A24", { crook: 0.03 }); folder.box(0, 0.95, 0.05, 3.2, 0.08, 0.9, "#A87A4A", { crook: 0.02 });

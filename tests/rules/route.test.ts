@@ -125,3 +125,10 @@ describe("gifts and envelopes", () => {
     }
   });
 });
+
+test("a chair outside the street can always walk back in", () => {
+  const route = new Route({ stage: "D", mode: "bearer", seed: 1 }), { chair } = route.state;
+  chair.z = 6;
+  until(route, () => chair.z < 2, { ...REST, y: 1 }, 10);
+  expect(chair.z).toBeLessThan(2);
+});

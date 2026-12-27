@@ -183,6 +183,7 @@ export class StageView {
     SHARED.uTime.value += dt;
     const goalX = chair.x + chair.vx * share * (1 / 60), goalZ = chair.z + chair.vz * share * (1 / 60);
     at.set(goalX, 0, goalZ);
+    SHARED.uChair.value.set(goalX, 1.9, goalZ);
     const beat = clock.beat, loud = drumming(state);
     this.crowdMood(dt, phase);
     this.yard.update(dt, this.sparks);
@@ -255,15 +256,19 @@ export class StageView {
 
   resize(height: number, fov: number): void { this.sparks.resize(height, fov); }
 
+  /** Gives everything back to the graphics card. Pictures can hide in uniforms and in the shadows of lights. */
   dispose(): void {
+    const free = (value: unknown) => { if (value instanceof THREE.Texture && value !== SHARED.uGrain.value) value.dispose(); };
     this.scene.traverse((part) => {
       const mesh = part as THREE.Mesh;
       mesh.geometry?.dispose();
       for (const material of [mesh.material ?? []].flat()) {
-        for (const value of Object.values(material)) if (value instanceof THREE.Texture && value !== SHARED.uGrain.value) value.dispose();
+        const uniforms = { ...(material as THREE.ShaderMaterial).uniforms, ...(material.userData["uniforms"] as Record<string, THREE.IUniform> | undefined) };
+        Object.values(material).forEach(free);
+        for (const uniform of Object.values(uniforms)) free(uniform.value);
         material.dispose();
       }
-      if (part instanceof THREE.InstancedMesh) part.dispose();
+      if (part instanceof THREE.InstancedMesh || part instanceof THREE.Light) part.dispose();
     });
   }
 }

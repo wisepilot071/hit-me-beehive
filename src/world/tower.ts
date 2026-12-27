@@ -45,6 +45,7 @@ export class TowerView {
   private settle(): void {
     for (const wrap of this.wraps) wrap.visible = this.uniforms.uTorn.value < 1;
     if (this.middle) this.middle.visible = this.fallen < 1;
+    if (this.spot.kind === "queen") this.group.visible = this.fallen < 1;
   }
 
   /** Points on the front that will fire soon light up. */
@@ -76,6 +77,8 @@ export class TowerView {
         this.middle.rotation.x = drop * 0.32;
         this.middle.scale.y = 1 - drop * 0.4;
       }
+      // The Queen bows out: burnt to the frame, she sinks through the floor of her hall.
+      if (this.spot.kind === "queen") this.group.position.y = -this.fallen * this.fallen * (this.spot.height + 2);
     }
     this.settle();
   }

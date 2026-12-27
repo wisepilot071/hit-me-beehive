@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { clamp, turnTowards } from "../rules/geometry";
 import { lookYaw } from "../rules/hits";
+import { HIVE_ROOM } from "../rules/layout";
 import type { RouteState } from "../rules/state";
 import { createShake } from "./shake";
 
@@ -17,9 +18,13 @@ export interface FollowCamera {
 /** Keeps the camera out of walls and out of the crowd. */
 function keepInside(wanted: THREE.Vector3, { stage, layout, station, phase }: RouteState, at: THREE.Vector3, yaw: number): void {
   if (stage.kind === "field") { wanted.x = clamp(wanted.x, -25.5, 25.5); wanted.z = clamp(wanted.z, -17.8, 17.8); return; }
-  if (stage.kind !== "street" || Math.abs(Math.sin(yaw)) > 0.5) return;
-  const { arena } = layout.stations[station]!, hall = arena.kind === "ring" && phase !== "walk";
-  if (hall) return;
+  if (stage.kind !== "street") return;
+  const { arena } = layout.stations[station]!, dx = wanted.x - arena.x, dz = wanted.z - arena.z, far = Math.hypot(dx, dz), most = HIVE_ROOM.wall - 1.3;
+  if (arena.kind === "ring" && phase !== "walk") {
+    if (far > most) { wanted.x = arena.x + (dx / far) * most; wanted.z = arena.z + (dz / far) * most; }
+    return;
+  }
+  if (Math.abs(Math.sin(yaw)) > 0.5) return;
   // Along a street it stays nearer to the middle, away from signs.
   wanted.x = clamp(at.x * 0.7 + (wanted.x - at.x) * 0.8, 0.9 - stage.width / 2, stage.width / 2 - 0.9);
 }

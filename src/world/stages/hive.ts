@@ -9,10 +9,10 @@ import type { StageBuilder } from "./scenery";
 export const hive: StageBuilder = (scenery) => {
   const { folder, layout, random, lamps, signs, stage } = scenery, half = stage.width / 2, end = layout.end.z - 12, room = layout.stations.at(-1)!.arena;
   scenery.floor = "planks";
-  scenery.area = { x: 0, z: end / 2 + 8, width: 21, depth: -end + 26 };
+  scenery.area = { x: 0, z: end / 2 + 8, width: 31, depth: -end + 26 };
   const uniforms = towerUniforms();
   uniforms.uAxis.value.set(0, 1);
-  const stack = new ShelfStack(), inRoom = (z: number) => Math.abs(z - room.z) < HIVE_ROOM.outer + 0.6;
+  const stack = new ShelfStack(), inRoom = (z: number) => Math.abs(z - room.z) < HIVE_ROOM.wall - 0.6;
   const nearSlot = (side: number, z: number) => layout.stations.some(({ slots }) => slots.some((slot) => Math.sign(slot.wallX) === side && Math.abs(slot.wallZ - z) < 1.2));
   // Both walls: shelves up to nine metres here, then painted shelves up into the dark.
   for (let z = 12; z > end; z -= 2) for (const side of [-1, 1]) {
@@ -24,9 +24,9 @@ export const hive: StageBuilder = (scenery) => {
     for (let row = 0; row < 7; row += 1) folder.box(side * (half + 0.72), 10 + row * 2.4, z, 0.5, 0.12, 2, COLOR.ash, { crook: 0.03 });
   }
   // The Queen's chamber: a round hall of shelves.
-  const sides = 26;
+  const sides = 36;
   for (let part = 0; part < sides; part += 1) {
-    const angle = (part / sides) * Math.PI * 2, radius = HIVE_ROOM.outer + 1.5, x = Math.sin(angle) * radius, z = room.z + Math.cos(angle) * radius;
+    const angle = (part / sides) * Math.PI * 2, radius = HIVE_ROOM.wall, x = Math.sin(angle) * radius, z = room.z + Math.cos(angle) * radius;
     const door = Math.abs(x) < half + 0.6;
     folder.box(x * 1.07, door ? 5 : 0, room.z + Math.cos(angle) * radius * 1.07, 2.8, 24, 0.4, "#3A0D0A", { yaw: angle, crook: 0.12, parts: 2 });
     for (let row = door ? 10 : 0; row < 15; row += 1) stack.shelf(x, 0.3 + row * 0.62, z, 2.4, angle + Math.PI, row < 8);

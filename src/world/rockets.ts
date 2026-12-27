@@ -19,6 +19,13 @@ const MOVE = `
     float shake = (t + aLook.y) * 21.0 + aLook.z * 40.0;
     return place + vec3(sin(shake), cos(shake * 1.3), sin(shake * 0.8 + 2.0)) * 0.045;
   }
+  uniform vec3 uChair;
+  /** 0 right in front of the chair, 1 anywhere else. */
+  float clearView(vec3 p) {
+    vec3 line = uChair - cameraPosition;
+    float along = dot(p - cameraPosition, line) / dot(line, line), aside = length(p - cameraPosition - line * clamp(along, 0.0, 1.0));
+    return max(smoothstep(0.7, 2.5, aside), smoothstep(0.92, 1.12, along));
+  }
   vec3 mirrored(vec3 p) { return uMirror > 0.0 ? vec3(p.x, -p.y - 1.4, p.z) : p; }`;
 
 /** A stick with a paper tube, lying along +z, 0.6 m long. */
@@ -68,7 +75,7 @@ export class RocketField {
 
   private heads(mirror: number): THREE.Mesh {
     const material = new THREE.ShaderMaterial({
-      uniforms: { uTime: SHARED.uTime, uFire: SHARED.uFire, uMirror: { value: mirror }, ...FOG.uniforms() },
+      uniforms: { uTime: SHARED.uTime, uFire: SHARED.uFire, uChair: SHARED.uChair, uMirror: { value: mirror }, ...FOG.uniforms() },
       fog: true,
       vertexShader: `${MOVE}
         attribute float tube;
@@ -83,7 +90,7 @@ export class RocketField {
           gl_Position = projectionMatrix * view;
           vDepth = -view.z;
           // Rockets right in front of the eye would fill the picture.
-          if (vDepth < 2.6) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+          if (vDepth < 2.6 || (clearView(place) < 0.5 && vDepth < 6.5)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
           float pick = fract(aLook.z * 7.0);
           vec3 paper = pick < 0.45 ? vec3(0.62, 0.05, 0.03) : pick < 0.72 ? vec3(0.06, 0.12, 0.42) : vec3(0.8, 0.76, 0.66);
           vColor = mix(vec3(0.5, 0.12, 0.08), paper, tube) * (0.55 + 0.45 * abs(normal.y));
@@ -104,13 +111,13 @@ export class RocketField {
     geometry.setAttribute("position", new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3));
     geometry.setIndex([0, 1, 2, 0, 2, 3]);
     const material = new THREE.ShaderMaterial({
-      uniforms: { uTime: SHARED.uTime, uMirror: { value: mirror }, uTracer: { value: new THREE.Color(COLOR.tracer) }, uHead: { value: new THREE.Color(COLOR.flash) }, ...FOG.uniforms() },
+      uniforms: { uTime: SHARED.uTime, uFire: SHARED.uFire, uChair: SHARED.uChair, uMirror: { value: mirror }, uTracer: { value: new THREE.Color(COLOR.tracer) }, uHead: { value: new THREE.Color(COLOR.flash) }, ...FOG.uniforms() },
       fog: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
       vertexShader: `${MOVE}
         varying vec2 vUv2;
         varying float vSeed;
         varying float vKind;
-        varying float vLong;
+        varying float vLong, vClear;
         void main() {
           float t = rocketTime();
           if (!flying(t)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
@@ -130,12 +137,13 @@ export class RocketField {
           vSeed = aLook.z;
           vKind = aLook.x;
           vLong = longness;
+          vClear = clearView(along);
         }`,
       fragmentShader: `${FOG.fragment}
         uniform vec3 uTracer, uHead;
-        uniform float uMirror;
+        uniform float uMirror, uFire;
         varying vec2 vUv2;
-        varying float vSeed, vKind, vLong;
+        varying float vSeed, vKind, vLong, vClear;
         float grain(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1)) + vSeed * 57.0) * 43758.5453); }
         void main() {
           float along = vUv2.y, across = abs(vUv2.x);
@@ -146,7 +154,9 @@ export class RocketField {
           vec3 color = mix(uHead * 1.35, uTracer * 1.05, smoothstep(0.0, 0.2, along));
           if (vKind > 1.5 && vKind < 2.5) color = vec3(2.4, 1.6, 0.35);
           if (vKind > 2.5 && vKind < 3.5) color = mix(uHead * 2.0, vec3(1.3, 0.75, 0.55), along);
-          float close = smoothstep(1.2, 4.5, vDepth);
+          // The fuller the sky, the less each streak adds, and the more orange it is. Otherwise the climax would only be white.
+          float full = uFire * uFire, close = smoothstep(1.2, 4.5, vDepth) * mix(0.05, 1.0, vClear) * mix(1.0, 0.4, full);
+          color = mix(color, vec3(1.45, 0.62, 0.13), full * 0.55 * step(vKind, 1.5));
           gl_FragColor = vec4(color * light * close * (1.0 - fogShare() * 0.7) * (uMirror > 0.5 ? 0.42 : 1.0), 1.0);
         }`,
     });

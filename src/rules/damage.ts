@@ -1,9 +1,8 @@
 import { DAMAGE } from "../data/tuning";
 import { clamp } from "./geometry";
 
+/** Coats: clean, sooty, holed, smoking. Visors: clear, smoked, cracked, broken. */
 export type CoatStep = 0 | 1 | 2 | 3;
-export const COAT_NAMES = ["clean", "sooty", "holed", "smoking"] as const;
-export const VISOR_NAMES = ["clear", "smoked", "cracked", "broken"] as const;
 
 export interface Coat {
   /** False when the pole is empty. */

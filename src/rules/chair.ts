@@ -45,7 +45,7 @@ export function moveChair(state: RouteState, command: Command, dt: number): void
   slide(state, chair.vx * dt, chair.vz * dt);
   for (const post of state.layout.posts) {
     const dx = chair.x - post.x, dz = chair.z - post.z, far = Math.hypot(dx, dz) || 1;
-    if (far >= post.reach) continue;
+    if (far >= post.reach || state.done > post.until || (state.phase === "cheer" && state.phaseTime > 1.4 && state.station === post.until)) continue;
     chair.x = post.x + (dx / far) * post.reach;
     chair.z = post.z + (dz / far) * post.reach;
   }
@@ -57,7 +57,8 @@ export function moveChair(state: RouteState, command: Command, dt: number): void
 /** Moves along walls instead of stopping at them. */
 function slide(state: RouteState, dx: number, dz: number): void {
   const { chair, layout, done } = state;
-  if (layout.inside(chair.x + dx, chair.z + dz, done)) { chair.x += dx; chair.z += dz; return; }
+  // Whoever stands outside for any reason may always walk back in.
+  if (layout.inside(chair.x + dx, chair.z + dz, done) || !layout.inside(chair.x, chair.z, done)) { chair.x += dx; chair.z += dz; return; }
   if (layout.inside(chair.x + dx, chair.z, done)) { chair.x += dx; chair.vz *= 0.5; return; }
   if (layout.inside(chair.x, chair.z + dz, done)) { chair.z += dz; chair.vx *= 0.5; return; }
   chair.vx *= 0.3;

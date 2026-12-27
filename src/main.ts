@@ -33,7 +33,10 @@ apply();
 
 const app: App = { stage, save, sound, input, screens, layer, camera: createFollowCamera(stage.camera), visor, settings: () => settingsScreen(screens, save, apply) };
 const flow = new Flow(app);
-document.addEventListener("visibilitychange", () => sound.pause(document.hidden));
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) void flow.session?.pause();
+  sound.pause(document.hidden || stage.paused);
+});
 connectMenus(layer, input);
 stage.start();
 // The browser test reads the state of the game from here. Nothing in the game uses it.
