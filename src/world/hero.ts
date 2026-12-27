@@ -45,7 +45,7 @@ export class Hero {
   }
 
   /** A flash leaves pictures of the runner behind. */
-  flash(runner: Runner): void { for (let ghost = 0; ghost < 5; ghost += 1) this.trail.push({ x: runner.x + runner.flashX * ghost * 1.6, y: runner.y, z: runner.z + runner.flashZ * ghost * 1.6, yaw: Math.atan2(-runner.flashX, -runner.flashZ), walk: ghost * 1.2, age: -ghost * 0.035 }); }
+  flash(runner: Runner): void { for (let ghost = 0; ghost < 3; ghost += 1) this.trail.push({ x: runner.x + runner.flashX * ghost * 2.4, y: runner.y, z: runner.z + runner.flashZ * ghost * 2.4, yaw: Math.atan2(-runner.flashX, -runner.flashZ), walk: ghost * 1.2, age: -ghost * 0.035 }); }
 
   hide(on: boolean): void { this.group.visible = !on; }
 
@@ -121,7 +121,7 @@ export class Hero {
     const { trail } = this, last = trail.at(-1);
     if (rush && (!last || Math.hypot(last.x - player.x, last.z - player.z) > 1.5)) trail.push({ x: player.x, y: player.y, z: player.z, yaw: player.yaw, walk: this.walk, age: 0 });
     for (const ghost of trail) ghost.age += dt;
-    while (trail.length > 0 && (trail[0]!.age > 0.42 || trail.length > 5)) trail.shift();
+    while (trail.length > 0 && (trail[0]!.age > 0.26 || trail.length > 5)) trail.shift();
     for (let index = 0; index < 5; index += 1) { const ghost = trail[index]; if (!ghost || ghost.age < 0) { this.ghosts.hide(index); continue; } this.ghosts.pose(index, { x: ghost.x, y: ghost.y, z: ghost.z, yaw: ghost.yaw, walk: ghost.walk, stride: 1.1, lean: 0.5, crouch: ghost.age * 0.8, arms: "rest", wear: 0, burn: 0, time: 0 }); }
   }
 

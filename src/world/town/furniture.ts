@@ -1,4 +1,3 @@
-import type { Random } from "../../core/random";
 import type { TownMap } from "../../rules/townMap";
 import type { Yard } from "./houses";
 
@@ -44,19 +43,15 @@ function trafficLight({ folder }: Yard, x: number, z: number, yaw: number, way: 
 }
 
 /** Everything that stands in the streets. Its places come from the rules, so that nobody walks through it. */
-export function furnish(map: TownMap, yard: Yard, random: Random): void {
+export function furnish(map: TownMap, yard: Yard): void {
   const { folder } = yard;
   map.lamps.forEach(({ x, z, yaw }, index) => lamp(yard, x, z, yaw, index));
   for (const { x, z, yaw, kind } of map.cars) car(yard, x, z, yaw, PAINT[(kind * 3 + Math.floor(Math.abs(x))) % PAINT.length]!, kind === 4);
-  for (const block of map.blocks) {
-    [[block.x0 + 0.5, block.z0 + 0.5, Math.PI, 0], [block.x1 - 0.5, block.z1 - 0.5, 0, 0], [block.x0 + 0.5, block.z1 - 0.5, Math.PI / 2, 1], [block.x1 - 0.5, block.z0 + 0.5, -Math.PI / 2, 1]].forEach(([x, z, yaw, way]) => trafficLight(yard, x!, z!, yaw!, way!));
-    // Small things on the pavement: bins, post boxes, hydrants, benches.
-    for (const [z, face] of [[block.z0 + 1.7, 0], [block.z1 - 1.7, Math.PI]] as const) {
-      const x = random.range(block.x0 + 6, block.x1 - 6);
-      if (!map.houses.some((house) => Math.abs(house.x - x) < house.halfX + 0.8 && Math.abs(house.z - z) < house.halfZ + 0.5)) bench(yard, x, z, face);
-      const at = x + 2.4; folder.post(at, 0, z - (face ? -0.6 : 0.6), 0.2, 0.75, 12, "#3FB8A8", { taper: 1.12 }); folder.post(at, 0.75, z - (face ? -0.6 : 0.6), 0.25, 0.08, 12, "#24406B");
-      const post = x - 2.6; folder.box(post, 0, z - (face ? -0.6 : 0.6), 0.42, 1, 0.36, "#F2B632"); folder.box(post, 1, z - (face ? -0.6 : 0.6), 0.48, 0.12, 0.42, "#24406B");
-    }
+  for (const { x, z, yaw, way } of map.signals) trafficLight(yard, x, z, yaw, way);
+  for (const { x, z, yaw } of map.benches) {
+    bench(yard, x, z, yaw);
+    folder.post(x + 1.6, 0, z, 0.2, 0.75, 12, "#3FB8A8", { taper: 1.12 }); folder.post(x + 1.6, 0.75, z, 0.25, 0.08, 12, "#24406B");
+    folder.box(x + 2.7, 0, z, 0.42, 1, 0.36, "#F2B632"); folder.box(x + 2.7, 1, z, 0.48, 0.12, 0.42, "#24406B");
   }
   // Cables from roof to roof across the avenues, with small coloured lamps like a string of pearls.
   const pearls = ["#5CE0FF", "#FFD45A", "#FF8AC0", "#8AF0A8", "#B79CFF"];

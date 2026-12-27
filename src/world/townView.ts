@@ -67,7 +67,7 @@ export class TownView {
     const { scene } = this, { map } = night, random = createRandom(1885), yard: Yard = { folder: new Folder(), signs: new SignPainter(), lamps: [] as Lamp[], fuel: [] };
     FINISH.fine = quality.fine;
     scene.fog = new THREE.Fog("#4A5AB8", 70, 330);
-    furnish(map, yard, random);
+    furnish(map, yard);
     buildLandmarks(map, yard, random);
     for (const house of map.houses) { const block = map.blocks.find((entry) => house.x > entry.x0 && house.x < entry.x1 && house.z > entry.z0 && house.z < entry.z1)!, ends = [house.x - house.halfX < block.x0 + 3 ? -1 : 0, house.x + house.halfX > block.x1 - 3 ? 1 : 0].filter(Boolean); buildHouse(house, yard, ends); }
     this.skyline(yard.folder, random);

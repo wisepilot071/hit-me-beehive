@@ -20,6 +20,8 @@ export interface TownMap {
   lamps: (Spot & { yaw: number })[];
   cars: (Spot & { yaw: number; kind: number })[];
   bikes: (Spot & { yaw: number })[];
+  signals: (Spot & { yaw: number; way: number })[];
+  benches: (Spot & { yaw: number })[];
   spawn: Spot;
   /** Moves a round body out of every wall. */
   free(spot: Spot, radius: number): boolean;
@@ -94,18 +96,23 @@ export function buildTown(seed = 1885): TownMap {
     for (const [r, c] of [[row, column], [row, column + 1], [row + 1, column], [row + 1, column + 1]] as const) join(centre, cross[r]![c]!);
   }
 
-  const lamps: TownMap["lamps"] = [], trees: TownMap["trees"] = [], cars: TownMap["cars"] = [], bikes: TownMap["bikes"] = [];
+  const lamps: TownMap["lamps"] = [], trees: TownMap["trees"] = [], cars: TownMap["cars"] = [], bikes: TownMap["bikes"] = [], signals: TownMap["signals"] = [], benches: TownMap["benches"] = [];
   for (const block of blocks) {
     const open = OPEN.has(block.kind);
     for (const z of [block.z0 + 0.7, block.z1 - 0.7]) for (let x = block.x0 + 5; x < block.x1 - 3; x += 14) lamps.push({ x, z, yaw: z < block.z ? 0 : Math.PI });
     for (const x of [block.x0 + 0.7, block.x1 - 0.7]) for (let z = block.z0 + 9; z < block.z1 - 6; z += 16) lamps.push({ x, z, yaw: x < block.x ? Math.PI / 2 : -Math.PI / 2 });
     for (const z of [block.z0 + 0.9, block.z1 - 0.9]) for (let x = block.x0 + 9.5; x < block.x1 - 5; x += 14) trees.push({ x: x + random.range(-1, 1), z, size: random.range(0.8, 1.15), kind: random.int(3) });
     if (open) for (const x of [block.x0 + 2.6, block.x1 - 2.6]) for (let z = block.z0 + 8; z < block.z1 - 7; z += 6.4) trees.push({ x, z, size: random.range(0.9, block.kind === "park" ? 1.6 : 1.25), kind: random.int(3) });
+    signals.push({ x: block.x0 + 2.6, z: block.z0 + 0.5, yaw: Math.PI, way: 0 }, { x: block.x1 - 2.6, z: block.z1 - 0.5, yaw: 0, way: 0 }, { x: block.x0 + 0.5, z: block.z1 - 2.6, yaw: Math.PI / 2, way: 1 }, { x: block.x1 - 0.5, z: block.z0 + 2.6, yaw: -Math.PI / 2, way: 1 });
+    // A bench with a bin and a post box fits between a tree and the next lamp.
+    for (const [z, yaw] of [[block.z0 + 0.9, Math.PI], [block.z1 - 0.9, 0]] as const) if (block.x0 + 18 < block.x1 - 4) benches.push({ x: block.x0 + 13.4, z, yaw });
     // Cars are parked along the kerb, never on a corner and never in front of an alley.
     if (!open) for (const [z, side] of [[block.z0 - 1.3, 1], [block.z1 + 1.3, -1]] as const) for (let x = block.x0 + 6; x < block.x1 - 6; x += 7.5) if (random.chance(0.42)) cars.push({ x, z, yaw: Math.PI / 2 + (side > 0 ? 0 : Math.PI), kind: random.int(5) });
   }
   for (const tree of trees) solids.push({ x: tree.x, z: tree.z, halfX: 0.24, halfZ: 0.24, high: 3 });
   for (const lamp of lamps) solids.push({ x: lamp.x, z: lamp.z, halfX: 0.12, halfZ: 0.12, high: 5 });
+  for (const signal of signals) solids.push({ x: signal.x, z: signal.z, halfX: 0.12, halfZ: 0.12, high: 4 });
+  for (const bench of benches) solids.push({ x: bench.x + 1, z: bench.z, halfX: 2.1, halfZ: 0.32, high: 1.2 });
   for (const car of cars) solids.push({ x: car.x, z: car.z, halfX: 2.1, halfZ: 0.95, high: 1.5 });
   // A bike waits at every second corner.
   XS.forEach((x, column) => ZS.forEach((z, row) => { if ((row + column) % 2 === 0) bikes.push({ x: x + (column === XS.length - 1 ? -3.6 : 3.6), z: z + (row === ZS.length - 1 ? -3.6 : 3.6), yaw: 0.6 + row }); }));
@@ -120,7 +127,7 @@ export function buildTown(seed = 1885): TownMap {
 
   const nearest = (spot: Spot) => { let best = 0, least = Infinity; joints.forEach((joint, index) => { const far = distance(joint, spot); if (far < least) { least = far; best = index; } }); return best; };
   return {
-    blocks, houses, solids, plazas, joints, trees, lamps, cars, bikes, spawn: { x: plazas[0]!.block.x1 + 2, z: plazas[0]!.block.z1 + 3 }, nearest,
+    blocks, houses, solids, plazas, joints, trees, lamps, cars, bikes, signals, benches, spawn: { x: plazas[0]!.x + 2.6, z: plazas[0]!.block.z1 + 4.4 }, nearest,
     free(spot, radius) {
       let touched = false;
       spot.x = Math.min(EDGE.east - radius, Math.max(EDGE.west + radius, spot.x));
