@@ -44,6 +44,7 @@ export class Cast {
   private inside = false;
   /** Fire that still licks at the coats after a hit, 1 to 0, and where each coat is. */
   private hot = 0;
+  private heat = 0;
   private readonly coats = POLES.map(() => ({ x: 0, y: 0, z: 0, fire: 0, smoke: 0, dx: 0, dz: 0 }));
   private owed = 0;
 
@@ -72,11 +73,12 @@ export class Cast {
   }
 
   /** A fireball hit: every coat catches fire for a moment. */
-  singe(): void { this.hot = 1; }
+  singe(): void { this.heat = 1; }
 
   /** Flames, smoke and embers on the bearers' backs. */
   burn(blaze: Blaze, smoke: SmokeField, sparks: SparkField, dt: number): void {
-    this.hot = Math.max(0, this.hot - dt * 0.36);
+    this.heat = Math.max(0, this.heat - dt * 0.34);
+    this.hot += (this.heat - this.hot) * Math.min(1, dt * 5);
     this.owed += dt * 7;
     const puff = this.owed >= 1;
     if (puff) this.owed -= 1;

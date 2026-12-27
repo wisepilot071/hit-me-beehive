@@ -24,7 +24,7 @@ export class Beacons {
           float rise = 0.72 + 0.28 * sin(vAt.y * 26.0 - uTime * 5.0), light = pow(1.0 - vAt.y, 1.7) * rise;
           // A landing place shows its walls, so that the way out of the smoke is clear. The others are soft all through.
           light *= mix(smoothstep(0.0, 0.7, vEdge), 0.35 + pow(1.0 - vEdge, 2.0) * 1.6, vLook.x);
-          gl_FragColor = vec4(mix(vec3(1.5, 0.92, 0.28), vec3(2.1, 0.2, 0.02), vLook.x) * light * 0.62 * vLook.y, 1.0);
+          gl_FragColor = vec4(mix(vec3(1.5, 0.92, 0.28), vec3(1.5, 0.13, 0.012), vLook.x) * light * 0.62 * vLook.y, 1.0);
         }`,
     }), MOST);
     this.mesh.count = 0;

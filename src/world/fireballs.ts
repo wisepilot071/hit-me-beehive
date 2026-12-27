@@ -44,7 +44,7 @@ export class FireballView {
           vec3 color = mix(vec3(1.9, 0.26, 0.03), vec3(2.2, 0.95, 0.16), flame * (1.0 - tail)) * flame * 1.6 + vec3(2.8, 2.1, 1.1) * core + vec3(1.7, 0.42, 0.06) * halo;
           // Nothing may reach the border of the picture, or its edge would show.
           float border = smoothstep(1.0, 0.62, abs(vAt.x)) * smoothstep(0.0, 0.2, vAt.y) * smoothstep(1.0, 0.94, vAt.y);
-          gl_FragColor = vec4(color * border, 1.0);
+          gl_FragColor = vec4(color * border * 0.72, 1.0);
         }`,
     }), MOST);
     this.mesh.count = 0;

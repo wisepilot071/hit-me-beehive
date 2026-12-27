@@ -58,7 +58,7 @@ export class Burning {
       const fire = this.fires[index]!;
       fire.age += dt;
       if (fire.age > fire.life) { this.fires.splice(index, 1); continue; }
-      const power = Math.min(1, fire.age * 2.2) * Math.min(1, (fire.life - fire.age) / (fire.life * 0.45)), tongues = Math.max(2, Math.round(fire.wide / 0.55));
+      const power = Math.min(1, 0.25 + fire.age * 1.6) * Math.min(1, (fire.life - fire.age) / (fire.life * 0.45)), tongues = Math.max(2, Math.round(fire.wide / 0.55));
       for (let tongue = 0; tongue < tongues; tongue += 1) {
         const across = ((tongue + 0.5) / tongues - 0.5) * fire.wide;
         blaze.add(fire.x + across * 0.7, fire.y, fire.z + across * 0.7, 0.75 + power * 0.5, (0.7 + ((tongue * 7 + fire.seed) % 1) * 0.5) * fire.tall * (0.35 + power * 0.9), 0.35 + power * 0.65, fire.seed + tongue);
