@@ -3,6 +3,7 @@ import type { EnvelopeId, FortuneId, GiftId, PairId } from "../data/gifts";
 import type { Mode } from "../data/difficulty";
 import type { StageDef } from "../data/stages";
 import type { Barrage } from "./barrage";
+import type { Fireball } from "./fireballs";
 import type { BeatClock } from "./beat";
 import type { Body } from "./damage";
 import type { Spot } from "./geometry";
@@ -21,6 +22,8 @@ export type RouteEvent =
   | { type: "beat"; beat: number }
   | { type: "hit"; x: number; y: number; z: number; part: "cage" | "coat" | "visor"; bearer: number; luck: number; stuck: boolean; front: boolean }
   | { type: "ground" | "wall"; x: number; y: number; z: number }
+  | { type: "fireball"; x: number; z: number }
+  | { type: "landed"; x: number; z: number; caught: boolean; luck: number }
   | { type: "bounce"; result: "on" | "early" | "late" | "free"; chain: number }
   | { type: "shout" | "gold" | "stumble" | "volunteer" | "fall" | "tooPoor" | "refill" | "scrap" | "shaken" }
   | { type: "gift"; gift: GiftId; useful: boolean }
@@ -112,6 +115,10 @@ export interface RouteState {
   cat: Spot & { found: boolean };
   duds: Dud[];
   dudPause: number;
+  fireballs: Fireball[];
+  nextFireball: number;
+  /** Fireballs caught on this route. */
+  caught: number;
   boards: Board[];
   boardTimes: number[];
   damps: Damp[];

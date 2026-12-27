@@ -8,7 +8,7 @@ import { paint } from "./materials";
 export interface Standing { x: number; y: number; z: number; yaw: number; size?: number }
 
 /** One small clumsy astronaut: long coat, full-face helmet, cloth cape around the neck. Colours are painted per person. */
-function personShape(): THREE.BufferGeometry {
+export function personShape(): THREE.BufferGeometry {
   const folder = new Folder(), coat = "#ffffff", helmet = "#ff0000", dark = "#000000", cape = "#00ff00";
   folder.box(-0.12, 0, 0, 0.16, 0.5, 0.2, dark);
   folder.box(0.12, 0, 0, 0.16, 0.5, 0.2, dark);

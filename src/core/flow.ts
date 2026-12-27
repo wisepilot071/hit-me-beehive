@@ -9,6 +9,7 @@ import { endingScreen, nightScreen, resultScreen } from "../ui/result";
 import { bookScreen } from "../ui/settings";
 import { shareScreen } from "../ui/share";
 import { modeScreen, noticeScreen, setupScreen, titleScreen } from "../ui/start";
+import { storyScreen } from "../ui/story";
 import { TitleScene } from "../ui/titleScene";
 import { button, el, sheet } from "../ui/dom";
 import type { Checkpoint } from "../rules/state";
@@ -35,8 +36,8 @@ export class Flow {
     const dare = readDare(location.hash);
     if (dare && (await this.offerDare(dare))) await this.playDare(dare);
     if (!save.data.finished.includes("temple") && !save.data.settings.open) {
-      await this.chooseMode();
-      await this.chooseLook();
+      // First the idea and the first fire. The choice of helmet means something only after that.
+      await storyScreen(screens, () => sound.click("paper"));
       await this.route("temple");
     }
     for (;;) await this.town();
@@ -103,7 +104,7 @@ export class Flow {
       if (now === "finale") { await this.ending(report, seed); return; }
       const marks = save.data.marks[now]!, next: StageId | null = RUN[RUN.indexOf(now) + 1] ?? null, total = { temple: 1, A: 5, B: 6, C: 7, D: 7, E: 8, finale: 1, night: 0 }[now];
       const answer = await resultScreen(screens, { stage: now, failed: false, windows: marks.windows, total, hits: report.hits, chain: report.chain, best: { hits: report.hits > (before?.hits ?? Infinity), chain: report.chain > (before?.chain ?? Infinity) }, next }, () => sound.click("stamp"), () => this.share(report, report.hits, dareLink({ stage: now, mode: save.data.mode, seed, score: report.hits })));
-      if (answer === "next") stage = next;
+      if (answer === "next") { if (now === "temple" && !before) { await this.chooseMode(); await this.chooseLook(); } stage = next; }
     }
   }
 

@@ -37,6 +37,10 @@ flowchart LR
 | `src/ui` | Screens and the play display |
 | `src/kit` | Starter modules by Mint, rewritten in TypeScript, with their licence |
 
+## Fireballs and the fleeing town
+
+`rules/fireballs.ts` decides where the big fireballs land and whether the chair is there. `world/fireballs.ts` draws them, and `world/stampede.ts` moves the people who run away, swerve around the chair and come back to cheer. The runners are only a picture: they never touch the rules.
+
 ## Thousands of rockets
 
 - **Two kinds.** Up to 700 rockets can touch the player. They live in fixed number arrays in `rules/rockets.ts`. The rest only fill the sky.

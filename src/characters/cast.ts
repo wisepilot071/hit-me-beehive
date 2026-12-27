@@ -87,10 +87,10 @@ export class Cast {
     POLES.forEach(([side, back], index) => {
       const coat = body.coats[index]!, habit = HABITS[index]!;
       if (!coat.up || (this.inside && index === 0)) { this.puppets.hide(WHO.bearer + index); return; }
-      this.walk[index]! += dt * speed * 3.1;
+      this.walk[index]! += dt * speed * 2.35;
       const hop = chair.hop > 0 ? Math.max(0, Math.sin(Math.min(1, 1 - (chair.hop - habit.early) / 0.4) * Math.PI)) * 0.34 * habit.hop : 0, limp = coat.step === 3 ? Math.abs(Math.sin(this.walk[index]!)) * 0.08 : 0;
       const matrix = this.pose(WHO.bearer + index, x + r.x * side - f.x * back, z + r.z * side - f.z * back, chair.yaw + this.turn, "carry", {
-        y: y * 0.35 + hop + limp, walk: this.walk[index]!, stride: Math.min(1, speed / 3) * habit.swing, lean: habit.lean + Math.min(0.2, speed * 0.05), crouch: this.crouch, wear: coat.step, burn: Math.min(1, coat.burning / 3),
+        y: y * 0.35 + hop + limp, walk: this.walk[index]!, stride: Math.min(1.15, speed / 4.4) * habit.swing, lean: habit.lean + Math.min(0.42, speed * 0.07), crouch: this.crouch, wear: coat.step, burn: Math.min(1, coat.burning / 3),
       });
       if (index === 0) head = matrix.clone();
     });

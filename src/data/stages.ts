@@ -1,7 +1,7 @@
 import type { PatternId } from "./patterns";
 
 export type StageId = "temple" | "A" | "B" | "C" | "D" | "E" | "finale" | "night";
-export type TowerKind = "belt" | "gate" | "shelf" | "cat" | "twins" | "walls" | "queen" | "mirror" | "sun" | "suns";
+export type TowerKind = "gate" | "shelf" | "cat" | "twins" | "walls" | "queen" | "mirror" | "sun" | "suns";
 export type Creature = "damp" | "cough" | "watcher" | "fever";
 
 export interface BarrageDef {
@@ -37,11 +37,11 @@ const barrage = (tower: TowerKind, board: string, waveOne: PatternId[], waveTwo:
 
 export const STAGES: Record<StageId, StageDef> = {
   temple: {
-    id: "temple", bpm: 84, kind: "yard", length: 60, width: 40, cost: 60,
-    barrages: [barrage("belt", "peace", ["belt"], ["belt"], ["belt"], 1)],
+    id: "temple", bpm: 84, kind: "yard", length: 60, width: 40, cost: 450,
+    barrages: [barrage("gate", "goodLuck", ["row"], ["row"], ["row"], 0.7)],
   },
   A: {
-    id: "A", bpm: 92, kind: "street", length: 220, width: 8, cost: 5000,
+    id: "A", bpm: 92, kind: "street", length: 220, width: 8, cost: 6700,
     barrages: [
       barrage("gate", "goodLuck", ["row"], ["row"], ["row"], 0.8),
       barrage("gate", "comeHome", ["fan"], ["fan"], ["fan", "row"], 0.95, { boards: 1 }),
@@ -49,7 +49,7 @@ export const STAGES: Record<StageId, StageDef> = {
     ],
   },
   B: {
-    id: "B", bpm: 100, kind: "street", length: 240, width: 10, cost: 7300,
+    id: "B", bpm: 100, kind: "street", length: 240, width: 10, cost: 8300,
     barrages: [
       barrage("gate", "openLate", ["row"], ["fan"], ["row", "fan"], 0.9),
       barrage("gate", "sweetRain", ["spiral"], ["spiral"], ["spiral"], 1, { sickness: ["damp"] }),
@@ -58,7 +58,7 @@ export const STAGES: Record<StageId, StageDef> = {
     ],
   },
   C: {
-    id: "C", bpm: 108, kind: "street", length: 180, width: 4.5, cost: 11000,
+    id: "C", bpm: 108, kind: "street", length: 180, width: 4.5, cost: 15200,
     barrages: [
       barrage("gate", "holdOn", ["fan"], ["spiral"], ["row", "fan"], 0.6),
       barrage("gate", "sleepWell", ["cross"], ["cross"], ["cross"], 0.62, { sickness: ["cough"] }),
@@ -67,7 +67,7 @@ export const STAGES: Record<StageId, StageDef> = {
     ],
   },
   D: {
-    id: "D", bpm: 116, kind: "street", length: 200, width: 3.5, cost: 10000,
+    id: "D", bpm: 116, kind: "street", length: 200, width: 3.5, cost: 13600,
     barrages: [
       barrage("walls", "keepLeft", ["fuse"], ["fuse"], ["fuse"], 0.9),
       barrage("walls", "noSmoking", ["rain"], ["rain"], ["fuse", "rain"], 0.95, { sickness: ["cough"] }),
@@ -77,7 +77,7 @@ export const STAGES: Record<StageId, StageDef> = {
     ],
   },
   E: {
-    id: "E", bpm: 120, kind: "street", length: 200, width: 7, cost: 14900,
+    id: "E", bpm: 120, kind: "street", length: 200, width: 7, cost: 16200,
     barrages: [
       barrage("gate", "safeHarbour", ["row"], ["heartbeat"], ["row", "fan"], 0.95),
       barrage("gate", "fairWind", ["swarm"], ["swarm"], ["swarm", "row"], 1, { sickness: ["damp"] }),

@@ -30,7 +30,7 @@ export function moveChair(state: RouteState, command: Command, dt: number): void
   chair.yaw = turnTowards(chair.yaw, yaw, 1 - Math.exp(-(state.stage.kind === "field" ? 2.2 : 3.5) * dt));
   chair.stumble = Math.max(0, chair.stumble - dt);
   const r = right(chair.yaw), f = forward(chair.yaw), pull = lean(body), able = state.phase === "lifted" ? 0 : chair.stumble > 0 ? 0.25 : 1;
-  let pace = CHAIR.strength[standing(body)]! * able;
+  let pace = CHAIR.strength[standing(body)]! * able * (state.phase === "barrage" ? CHAIR.underFire : 1);
   chair.slowed = false;
   if (state.damps.some((damp) => distance(damp, chair) < damp.radius)) { pace *= SICKNESS.dampSlow; chair.slowed = true; }
   if (state.clutter.some((thing) => distance(thing, chair) < thing.reach)) { pace *= STREET.clutterSlow; chair.slowed = true; }

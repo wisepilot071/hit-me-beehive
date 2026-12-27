@@ -30,7 +30,7 @@ export function hurtVisor(state: RouteState, amount: number): void {
 export const lookYaw = (state: RouteState): number => state.chair.yaw + (state.chair.turned ? Math.PI : 0);
 
 /** The bearer nearest to a point, or -1 when nobody is left. */
-function nearestBearer(state: RouteState, x: number, z: number): number {
+export function nearestBearer(state: RouteState, x: number, z: number): number {
   const { chair, body } = state, f = forward(chair.yaw), r = right(chair.yaw);
   let best = -1, least = Infinity;
   body.coats.forEach((coat, index) => {

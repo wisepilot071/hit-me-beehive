@@ -99,7 +99,7 @@ export class Session {
     view.lookThrough(camera.inside);
     visor.update(dt, camera.inside, state.body.visorStep);
     sound.update(state, dt, view.fire.level);
-    hud.update(state, dt);
+    if (hud.update(route, dt)) { sound.full(); camera.shake(0.12); }
     hud.setLesson(visor.busy ? null : this.teacher.update(state, still ? 0 : dt, input.touch));
     hud.setPrices(state, (slot) => this.project(slot));
   }
@@ -111,6 +111,13 @@ export class Session {
     return { x: (spot.x * 0.5 + 0.5) * layer.clientWidth, y: (-spot.y * 0.5 + 0.5) * layer.clientHeight, seen: spot.z < 1, near: Math.hypot(place.x - state.chair.x, place.z - state.chair.z) };
   }
 
+  /** Shows a number at a place in the street. */
+  private pop(text: string, x: number, z: number, caught: boolean): void {
+    const { spot } = this, { layer, stage } = this.app;
+    spot.set(x, caught ? 3.4 : 0.8, z).project(stage.camera);
+    if (spot.z < 1) this.hud.pop(text, (spot.x * 0.5 + 0.5) * layer.clientWidth, (-spot.y * 0.5 + 0.5) * layer.clientHeight, caught ? "caught" : "missed");
+  }
+
   private hear(event: RouteEvent): void {
     const { app, view, hud } = this, { save, sound, camera } = app, { data } = save, { state } = this.route;
     view.handle(event);
@@ -118,9 +125,13 @@ export class Session {
     this.teacher.hear(event);
     switch (event.type) {
       case "hit":
-        camera.shake(0.045);
+        camera.shake(0.03);
         data.hits += 1;
-        if (state.hits === 1 && state.stage.id === "temple") { this.frozen = FIRST_HIT_PAUSE; view.showTown(); hud.note(TEXT.mei.first); }
+        break;
+      case "landed":
+        if (event.caught) camera.shake(0.34);
+        this.pop(event.caught ? say(TEXT.play.caught, { luck: Math.round(event.luck) }) : TEXT.play.missed, event.x, event.z, event.caught);
+        if (event.caught && state.caught === 1 && state.stage.id === "temple") { this.frozen = FIRST_HIT_PAUSE; view.showTown(); hud.note(TEXT.mei.first); }
         break;
       case "boardHit": if (event.struck) camera.shake(0.7); break;
       case "pop": camera.shake(0.2); break;

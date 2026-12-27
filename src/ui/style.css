@@ -104,15 +104,43 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .gift[aria-pressed="true"] { background: #ffe39a; }
 .gift.suits { box-shadow: 0 0 0 6px var(--gold), 0 0 44px 10px rgb(255 194 26 / 60%); }
 
+/* Story */
+.story-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 2vw, 26px); width: 100%; }
+.story-card { margin: 0; background: var(--canvas); color: var(--soot); padding: 14px 14px 18px; display: grid; gap: 12px; align-content: start; }
+.story-card canvas { width: 100%; height: auto; display: block; }
+.story-card figcaption { font-weight: 700; font-size: calc(var(--size) * 1.08); line-height: 1.35; padding: 0 4px; }
+
 /* Play */
 .play { position: absolute; inset: 0; pointer-events: none; }
 .play > * { position: absolute; }
 .luck { left: max(22px, env(safe-area-inset-left)); bottom: max(18px, env(safe-area-inset-bottom)); }
 .luck .big { font-size: clamp(38px, 6vw, 66px); color: #fff3d6; text-shadow: 0 0 2px #000, 0 2px 0 #000, 0 0 18px rgb(0 0 0 / 80%); font-variant-numeric: tabular-nums; }
 .luck .bank { font-weight: 700; color: var(--lantern); text-shadow: 0 1px 3px #000, 0 0 10px #000; }
+.goal { left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%); display: grid; justify-items: center; gap: 10px; max-width: min(74vw, 760px); }
+.goal-line { background: var(--ash); color: #fff3d6; font: 400 clamp(17px, 2.3vw, 27px)/1.2 var(--display); padding: 9px 24px 11px; text-align: center; text-wrap: balance; }
+.goal-line.fresh { animation: goal 0.5s cubic-bezier(0.2, 1.5, 0.4, 1); }
+@keyframes goal { from { transform: scale(1.35); } }
+.goal-windows { display: flex; gap: 20px; }
+.pane { display: grid; justify-items: center; gap: 3px; font-weight: 700; color: var(--canvas); text-shadow: 0 1px 3px #000, 0 0 10px #000; }
+.pane-glass { position: relative; width: 50px; height: 58px; background: #10201e; border: 5px solid #6a3a22; overflow: hidden; }
+.pane-light { position: absolute; inset: 0; background: var(--lantern); transform: scaleY(0); transform-origin: bottom; transition: transform 0.18s; }
+.pane-glass i, .pane-glass b { position: absolute; background: #6a3a22; }
+.pane-glass i { left: calc(50% - 2px); top: 0; bottom: 0; width: 4px; }
+.pane-glass b { top: calc(46% - 2px); left: 0; right: 0; height: 4px; }
+.pane.full .pane-glass { box-shadow: 0 0 26px 7px rgb(255 194 26 / 75%); animation: goal 0.45s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.pane.full span { color: var(--lantern); }
+.luck-row { display: flex; align-items: baseline; gap: 12px; }
+.luck-row b { color: var(--canvas); text-shadow: 0 1px 3px #000, 0 0 10px #000; }
+.luck-row .chain { margin-left: 8px; }
+.chain { font: 400 clamp(24px, 3.4vw, 38px)/1 var(--display); color: var(--lantern); text-shadow: 0 2px 0 #000, 0 0 14px #000; }
+.chain.grow { animation: goal 0.3s; }
+.pop { transform: translate(-50%, -50%); font: 400 clamp(26px, 4vw, 46px)/1 var(--display); text-shadow: 0 3px 0 #3a0a08, 0 0 18px #000; animation: pop 1.1s both; white-space: nowrap; }
+.pop.caught { color: #ffe08a; }
+.pop.missed { color: #b9ad94; font-size: 22px; }
+@keyframes pop { 0% { opacity: 0; scale: 0.4; } 14% { opacity: 1; scale: 1.18; } 30% { scale: 1; } 70% { opacity: 1; } 100% { opacity: 0; translate: 0 -80px; } }
 .teach, .note { left: 50%; transform: translateX(-50%); max-width: min(88vw, 34em); text-align: center; }
 .teach { bottom: max(26px, env(safe-area-inset-bottom)); background: var(--soot); color: var(--canvas); padding: 10px 22px; font-weight: 700; }
-.note { top: 8vh; font: 400 clamp(24px, 4.4vw, 46px)/1.15 var(--display); color: #fff3d6; text-shadow: 0 2px 0 #3a0a08, 0 0 22px rgb(0 0 0 / 85%); animation: note 2.6s both; }
+.note { top: 26vh; font: 400 clamp(24px, 4.4vw, 46px)/1.15 var(--display); color: #fff3d6; text-shadow: 0 2px 0 #3a0a08, 0 0 22px rgb(0 0 0 / 85%); animation: note 2.6s both; }
 .note.gold { color: var(--lantern); }
 .note small { display: block; font: 700 var(--size)/1.35 var(--text); }
 @keyframes note { 0% { opacity: 0; } 8%, 78% { opacity: 1; } 100% { opacity: 0; } }
@@ -161,6 +189,8 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 .sheet h3 { font-size: 24px; color: var(--lacquer); }
 
 @media (max-width: 760px) {
+  .story-cards { grid-template-columns: 1fr; max-width: 360px; }
+  .story-card { grid-template-columns: 1fr 1.1fr; align-items: center; }
   .map-grid { grid-template-columns: 1fr; gap: 16px; }
   .gifts { grid-template-columns: 1fr; }
   .gift { grid-template-columns: 110px 1fr; column-gap: 14px; }
@@ -169,8 +199,13 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   .helmet { padding: 10px 6px 14px; }
   .helmet span { font-size: 16px; line-height: 1.3; }
   .setup-place { place-items: end center; }
-  .teach { bottom: auto; top: calc(max(12px, env(safe-area-inset-top)) + 62px); width: max-content; max-width: 92vw; }
-  .note { top: 17vh; }
+  .teach { bottom: calc(max(16px, env(safe-area-inset-bottom)) + 250px); width: max-content; max-width: 92vw; }
+  .note { top: 30vh; }
+  .goal { left: 10px; transform: none; justify-items: start; max-width: calc(100vw - 118px); }
+  .goal-line { text-align: left; padding: 8px 16px 10px; }
+  .goal-windows { gap: 12px; }
+  .pane-glass { width: 40px; height: 46px; border-width: 4px; }
+  .pane span { font-size: 16px; }
   .luck { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 96px); }
   .gift-chip { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 196px); }
   .title { align-content: end; }
@@ -180,7 +215,9 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
 }
 @media (max-height: 480px) {
   .teach { bottom: 12px; max-width: 44vw; }
-  .note { top: 6vh; }
+  .note { top: 30vh; }
+  .pane-glass { width: 34px; height: 38px; border-width: 4px; }
+  .goal { gap: 5px; }
   .touch { transform: scale(0.86); transform-origin: right bottom; }
   .left-hand .touch { transform: scale(-0.86, 0.86); transform-origin: left bottom; }
   .gift-chip { display: none; }
@@ -194,6 +231,7 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   .choice { width: 44px; height: 44px; }
   .map svg { max-height: 218px; }
   .gift { grid-template-columns: 92px 1fr; column-gap: 12px; padding: 10px 12px 12px; }
+  .story-card canvas { max-height: 130px; width: auto; margin: auto; }
   .gift canvas { grid-row: span 4; }
   .gift span { line-height: 1.25; }
   .share img { max-height: 200px; width: auto; }

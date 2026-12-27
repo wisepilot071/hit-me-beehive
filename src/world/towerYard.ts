@@ -24,7 +24,7 @@ export class TowerYard {
         if (known) return known;
         const tower = new TowerView(spot, name);
         made.set(key, tower);
-        if (spot.kind === "walls" || spot.kind === "belt") return tower;
+        if (spot.kind === "walls") return tower;
         scene.add(tower.group);
         if (over) tower.burnt();
         if (spot.kind === "cat") { this.lanterns = new LanternFall(tower); scene.add(this.lanterns.mesh); }

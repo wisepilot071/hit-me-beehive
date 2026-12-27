@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { COLOR } from "../data/palettes";
 import { FOG, paperGrain, SHARED } from "./materials";
 
-export const DECAL = { focus: 1, shadow: 2, ring: 3, gold: 4, damp: 5, board: 6, dud: 7 } as const;
+export const DECAL = { focus: 1, shadow: 2, ring: 3, gold: 4, damp: 5, board: 6, dud: 7, fireball: 8 } as const;
 const MOST = 26;
 
 /** Marks on the ground: where rockets will land, shadows of falling things, rings to stand in, puddles of sickness. */
@@ -35,6 +35,12 @@ export class Decals {
           else if (kind < 4.5) { float wave = fract(uTime * 0.9); float ring = smoothstep(0.08, 0.0, abs(far - wave)) * (1.0 - wave) + smoothstep(0.04, 0.0, abs(far - 0.3)); color = uGold * 2.4; alpha = ring * power; }
           else if (kind < 5.5) { float swirl = texture2D(uGrain, vAt * 0.28 + vec2(uTime * 0.03, -uTime * 0.02)).b * 0.6 + texture2D(uGrain, vAt * 0.7 - uTime * 0.05).r * 0.4; float rim = far + (swirl - 0.5) * 0.62; float body = 1.0 - smoothstep(0.7, 0.8, rim), edge = smoothstep(0.62, 0.76, rim) * body; color = mix(vec3(0.006, 0.012, 0.014), uSick * 1.25, edge); alpha = body * (0.88 + edge * 0.12) * power; }
           else if (kind < 6.5) { vec2 box = abs(vAt) + rough * 0.06; float body = 1.0 - smoothstep(0.9, 0.98, max(box.x, box.y)); color = vec3(0.015, 0.005, 0.005) + vec3(1.3, 0.2, 0.05) * smoothstep(0.86, 0.94, max(box.x, box.y)) * part; alpha = body * power * 0.85; }
+          else if (kind > 7.5) {
+            // Stand in the inner ring. The outer one closes on it at the moment the fire lands.
+            float home = smoothstep(0.05, 0.0, abs(far - 0.5 + rough * 0.03)), closing = smoothstep(0.045, 0.0, abs(far - mix(0.97, 0.5, part)));
+            float fill = step(far, 0.5) * (0.22 + 0.4 * part), arrows = step(0.62, fract(angle * 1.2732)) * smoothstep(0.52, 0.56, far) * step(far, 0.56 + (1.0 - part) * 0.3);
+            color = mix(vec3(0.95, 0.2, 0.02), vec3(1.15, 0.46, 0.05), part); alpha = clamp(home + closing + fill + arrows * 0.3, 0.0, 1.0) * power;
+          }
           else { float ring = smoothstep(0.05, 0.0, abs(far - 0.9)); color = vec3(0.3, 0.55, 1.5); alpha = (ring * (0.5 + 0.5 * sin(uTime * 18.0)) + soft * 0.4) * power; }
           if (alpha < 0.01) discard;
           gl_FragColor = vec4(mix(color, fogColor, fogShare() * 0.8), alpha);
@@ -77,7 +83,7 @@ export class BeatRing {
           float far = length(vAt), until = 1.0 - uPhase, near = min(until, uPhase);
           float home = line(far, 2.25, 0.07), closing = line(far, 2.25 + until * 1.8, 0.06 + until * 0.05) * smoothstep(1.0, 0.75, until);
           float ready = smoothstep(uWindow, uWindow * 0.4, near);
-          vec3 gold = vec3(1.05, 0.58, 0.14), color = gold * (home * (0.35 + ready * 1.1 + uChain * 0.4) + closing * 1.15);
+          vec3 gold = vec3(1.05, 0.58, 0.14), color = gold * (home * (0.18 + ready * 0.6 + uChain * 0.15) + closing * 0.6);
           color += gold * uFlash * line(far, 2.25 + (1.0 - uFlash) * 1.2, 0.18) * 0.9;
           color = mix(color, vec3(0.85, 0.12, 0.08) * (home + closing), uBad);
           float ticks = step(0.5, fract(atan(vAt.y, vAt.x) * 4.7746)) * line(far, 2.52, 0.05) * uChain;

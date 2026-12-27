@@ -1,7 +1,7 @@
 import { createRandom } from "../core/random";
 import { MODES, type ModeId } from "../data/difficulty";
 import { GIFT_POWER, type EnvelopeId, type FortuneId, type GiftId } from "../data/gifts";
-import { BELT_TIMELINE, SUNS_TIMELINE, TIMELINE, type PatternId, type Timeline } from "../data/patterns";
+import { FIRST_TIMELINE, SUNS_TIMELINE, TIMELINE, type PatternId, type Timeline } from "../data/patterns";
 import { STAGES, type BarrageDef, type StageId } from "../data/stages";
 import { DAMAGE, GOLDEN, SHOUT } from "../data/tuning";
 import { Barrage } from "./barrage";
@@ -11,13 +11,14 @@ import { createBody, dowse, emptyPole, fillPole, hear, standing } from "./damage
 import { darkWindows } from "./economy";
 import { distance } from "./geometry";
 import { applyEnvelope, refillBetweenWaves, refillGifts, sendHelp, stepBlast, stepSparePole, useGift } from "./giftbox";
+import { stepFireballs } from "./fireballs";
 import { landRocket, stepHazards, takeHit } from "./hits";
 import { createLayout } from "./layout";
 import { bank, createPurse, spill } from "./luck";
 import { RocketPool } from "./rockets";
 import { clearMist, gather, stepSickness } from "./sickness";
 import { hasGift, isPair, type Checkpoint, type Command, type OwnedGift, type Phase, type RouteEvent, type RouteState } from "./state";
-import { drawEnvelope, hasFire, hideCat, layClutter, layScraps, openWindows, stepTown, type RouteStateEnvelope } from "./town";
+import { drawEnvelope, familiesAt, hasFire, hideCat, layClutter, layScraps, openWindows, stepTown, type RouteStateEnvelope } from "./town";
 
 export interface RouteOptions {
   stage: StageId;
@@ -59,7 +60,7 @@ export class Route {
       chain: 1, bestChain: from.chain ?? 1, hits: from.hits ?? 0, stuck: 0, hitsThisStep: 0, shoutsLeft: SHOUT.perBarrage, shouting: 0, extraShouts: 0, sureBeats: 0, forgiven: false,
       lastBeat: -1, courting: 0, volunteer: null, falls: 0, fallsAt: 0, gifts, sparePole: true, lost: false, fortune: options.fortune ?? null, golden: 0,
       scraps: layScraps(stage, layout, random), clutter: layClutter(stage, layout, random), cat: { ...hideCat(stage, layout, random), found: options.stage === "night" || (options.catFound ?? false) },
-      duds: [], dudPause: 0, boards: [], boardTimes: [], damps: [], coughs: [], watcher: null, fever: null, dwell: 0, dwellAt: "",
+      duds: [], dudPause: 0, fireballs: [], nextFireball: 0.4, caught: 0, boards: [], boardTimes: [], damps: [], coughs: [], watcher: null, fever: null, dwell: 0, dwellAt: "",
       banked: true, open: [], dark: darkWindows(options.stage, options.lit ?? [], mode.prices), woke: [], helps: options.helps ?? 0, secondBlast: 0, endless: options.stage === "night", waves: 0,
     };
     refillGifts(this.state);
@@ -69,6 +70,13 @@ export class Route {
 
   /** Two envelopes to pick from, when the Paper Boat is aboard. The game waits for `pickEnvelope`. */
   get envelopes(): readonly [EnvelopeId, EnvelopeId] | null { return this.envelope.choice; }
+
+  /** The families the player is running for right now, with their prices. */
+  get waiting(): readonly { id: string; price: number }[] {
+    const { state } = this, open = state.open.filter((entry) => !entry.lit);
+    if (state.phase === "walk" && open.length > 0) return open.map((entry) => ({ id: entry.family, price: entry.price }));
+    return familiesAt(state, this.met, state.phase === "walk" ? state.done : state.station);
+  }
 
   pickEnvelope(which: 0 | 1): void {
     if (!this.envelope.choice) return;
@@ -101,6 +109,7 @@ export class Route {
     this.stepPhase(dt);
     this.stepRockets(dt);
     stepHazards(state, dt);
+    stepFireballs(state, dt);
     stepSickness(state, dt);
     stepBlast(state, dt);
     stepSparePole(state);
@@ -135,7 +144,7 @@ export class Route {
 
   private get timeline(): Timeline {
     const kind = this.state.stage.barrages[Math.min(this.state.station, this.state.stage.barrages.length - 1)]!.tower;
-    return kind === "belt" ? BELT_TIMELINE : kind === "suns" && !this.state.endless ? SUNS_TIMELINE : TIMELINE;
+    return this.state.stage.id === "temple" ? FIRST_TIMELINE : kind === "suns" && !this.state.endless ? SUNS_TIMELINE : TIMELINE;
   }
 
   private stepPhase(dt: number): void {
@@ -223,7 +232,7 @@ export class Route {
     const timeline = this.timeline;
     state.barrage = new Barrage({
       def, timeline, arena, towers, random, seed: state.seed + state.station * 31 + state.waves * 7, share: state.mode.rockets, beat: 60 / state.stage.bpm,
-      halfWidth: state.layout.halfWidth, goldSpeed: hasGift(state, "boat") ? GIFT_POWER.boatSpeed : 1, golds, chair: state.chair,
+      halfWidth: state.layout.halfWidth, goldSpeed: hasGift(state, "boat") ? GIFT_POWER.boatSpeed : 1, golds,
     });
     const falling = def.boards ?? 0, gap = timeline.lead + timeline.waveOne + timeline.gapOne + timeline.waveTwo;
     const sure = (fortune === "fallLeft" || fortune === "fallRight") && state.station === 0 ? 1 : 0;
@@ -246,6 +255,7 @@ export class Route {
     while (standing(state.body) < 2) fillPole(state.body, emptyPole(state.body));
     dowse(state.body);
     state.pool.clear();
+    state.fireballs = [];
     if (state.fallsAt === 2) state.events.push({ type: "mei", station: state.station });
     this.enter("lifted");
   }

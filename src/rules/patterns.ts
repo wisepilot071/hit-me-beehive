@@ -38,7 +38,6 @@ export function patternFoci(pattern: PatternId, time: number, progress: number, 
   const calm = arena.kind === "corridor" ? 0.4 : 0.8;
   const points: [number, number][] = [];
   switch (pattern) {
-    case "belt": points.push([0, 0]); break;
     case "row": points.push([sweep(time + period / 4, period) * flip * 0.9, 0.1]); break;
     case "fan": { const open = Math.abs(sweep(time + period / 4, period)) * 0.92; points.push([open, 0], [-open, 0]); break; }
     case "spiral": { const turn = (time / period) * Math.PI * 2 * flip; points.push([Math.cos(turn) * 0.72, Math.sin(turn) * 0.72]); break; }

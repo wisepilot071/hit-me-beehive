@@ -8,8 +8,8 @@ The game uses all eight Core Drives from Yu-kai Chou's *Actionable Gamification*
 | --- | --- |
 | Goal | People finish the game and tell others. Targets: 9 of 10 testers reach Route A, 6 of 10 finish Route B |
 | Players | Achievers, explorers, socialisers and competitors |
-| Actions we want | Get hit, bounce on the beat, choose how to stand, bank the luck, save a family, start the next route |
-| Feedback | Rockets in the cage, the ring of light, burnt coats, the jumping crowd, windows lighting up |
+| Actions we want | Run into the fire, get hit, bounce on the beat, choose how to stand, bank the luck, save a family, start the next route |
+| Feedback | Windows that fill with light at every hit, numbers that jump out, rockets in the cage, burnt coats, the crowd that comes back, windows lighting up |
 | Rewards | Luck, gifts, red envelopes, stamps, new towers, endings |
 
 ## Eight Core Drives
@@ -31,7 +31,9 @@ Every loop goes from safe and proud (a calm street, lit windows behind you), thr
 
 ## One control at a time
 
-`ui/teacher.ts` shows one short line at a time, only when a route needs it, and never again once the player has done it. Temple Yard teaches only standing still. Red Snow Lane adds the bounce and the shout, the Night Market adds turning.
+`ui/teacher.ts` shows one short line at a time, only when a route needs it, and never again once the player has done it. Temple Yard needs nothing but running. Red Snow Lane adds the bounce and the shout, the Night Market adds turning. On a phone, the buttons appear in the same order.
+
+At the top, one line always says what to do now (`ui/goal.ts`). Below it, the windows of the next families fill with every hit, so the reason for getting hit is never out of sight.
 
 ## Gifts
 

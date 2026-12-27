@@ -155,7 +155,7 @@ export class RocketField {
           if (vKind > 1.5 && vKind < 2.5) color = vec3(2.4, 1.6, 0.35);
           if (vKind > 2.5 && vKind < 3.5) color = mix(uHead * 2.0, vec3(1.3, 0.75, 0.55), along);
           // The fuller the sky, the less each streak adds, and the more orange it is. Otherwise the climax would only be white.
-          float full = uFire * uFire, close = smoothstep(1.2, 4.5, vDepth) * mix(0.05, 1.0, vClear) * mix(1.0, 0.4, full);
+          float full = uFire * uFire, close = smoothstep(1.2, 4.5, vDepth) * mix(0.05, 1.0, vClear) * mix(0.75, 0.34, full);
           color = mix(color, vec3(1.45, 0.62, 0.13), full * 0.55 * step(vKind, 1.5));
           gl_FragColor = vec4(color * light * close * (1.0 - fogShare() * 0.7) * (uMirror > 0.5 ? 0.42 : 1.0), 1.0);
         }`,

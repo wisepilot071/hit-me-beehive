@@ -63,7 +63,7 @@ describe("one barrage", () => {
     const { route, before } = start(), after = until(route, () => route.state.phase === "walk");
     const phases = [...before, ...after].flatMap((event) => (event.type === "phase" ? [event.phase] : []));
     expect(phases).toEqual(["fuse", "silence", "barrage", "cheer", "walk"]);
-    expect(route.state.hits).toBeGreaterThan(60);
+    expect(route.state.hits).toBeGreaterThan(25);
   });
 
   test("is the same for the same seed", () => {

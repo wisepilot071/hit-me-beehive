@@ -1,7 +1,9 @@
 /** Every number that shapes how the chair feels. Balance changes happen here, never in the rules. */
 export const CHAIR = {
-  speed: 3.7,
-  backSpeed: 2.5,
+  /** The bearers run. Under fire they are a little slower. */
+  speed: 6.4,
+  backSpeed: 4.4,
+  underFire: 0.86,
   /** Speed left with 0 to 4 bearers standing. */
   strength: [0, 0.5, 0.74, 0.88, 1, 1],
   grip: 7,
@@ -49,9 +51,9 @@ export const STREET = {
   scrapLuck: 2,
   scrapReach: 1.5,
   bankReach: 2.6,
-  bankTime: 1.1,
-  windowReach: 1.7,
-  windowTime: 0.9,
+  bankTime: 0.25,
+  windowReach: 2,
+  windowTime: 0.35,
   volunteerReach: 3,
   volunteerBeats: 4,
   clutterSlow: 0.38,

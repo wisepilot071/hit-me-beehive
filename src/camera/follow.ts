@@ -1,11 +1,14 @@
 import * as THREE from "three";
+import { CHAIR } from "../data/tuning";
 import { clamp, turnTowards } from "../rules/geometry";
 import { lookYaw } from "../rules/hits";
 import { HIVE_ROOM } from "../rules/layout";
 import type { RouteState } from "../rules/state";
 import { createShake } from "./shake";
 
-const EASY = { back: 8.6, up: 4.7, aim: 1.5, fov: 62 }, FIRE = { back: 7.4, up: 3.3, aim: 3, fov: 72 };
+const EASY = { back: 7.9, up: 4, aim: 1.7, fov: 62 }, FIRE = { back: 8.3, up: 4.9, aim: 2.1, fov: 70 };
+/** Running opens the view a little, which makes the speed felt. */
+const RUSH = 7;
 
 export interface FollowCamera {
   /** True for the view through the visor. */
@@ -26,7 +29,7 @@ function keepInside(wanted: THREE.Vector3, { stage, layout, station, phase }: Ro
   }
   if (Math.abs(Math.sin(yaw)) > 0.5) return;
   // Along a street it stays nearer to the middle, away from signs.
-  wanted.x = clamp(at.x * 0.7 + (wanted.x - at.x) * 0.8, 0.9 - stage.width / 2, stage.width / 2 - 0.9);
+  wanted.x = clamp(at.x * (phase === "walk" ? 0.7 : 0.42) + (wanted.x - at.x) * 0.8, 0.9 - stage.width / 2, stage.width / 2 - 0.9);
 }
 
 /** Third person behind the chair. It drops low and opens up under fire, so that the tower looks enormous. */
@@ -43,7 +46,7 @@ export function createFollowCamera(camera: THREE.PerspectiveCamera): FollowCamer
       heat += ((fire ? 1 : 0) - heat) * ease(1.5);
       // With backs turned the bearers look at the camera, which swings a little to the side to show their chests.
       swing += ((chair.turned ? 0.42 : 0) - swing) * ease(4);
-      const narrowScreen = camera.aspect < 0.8, narrow = narrowScreen ? 1.28 : 1, tight = stage.width < 5 ? 0.92 : 1, wantedFov = calm ? 66 : EASY.fov + (FIRE.fov - EASY.fov) * heat;
+      const narrowScreen = camera.aspect < 0.8, narrow = narrowScreen ? 1.28 : 1, tight = stage.width < 5 ? 0.92 : 1, pace = Math.min(1, Math.hypot(chair.vx, chair.vz) / CHAIR.speed), wantedFov = calm ? 66 : EASY.fov + (FIRE.fov - EASY.fov) * heat + pace * RUSH;
       fov += (wantedFov - fov) * ease(2);
       camera.fov = fov * (narrowScreen ? 1.12 : 1);
       camera.updateProjectionMatrix();

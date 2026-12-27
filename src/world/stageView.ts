@@ -13,6 +13,8 @@ import { AshGround } from "./ash";
 import { Crowd } from "./crowd";
 import { BeatRing, Decals } from "./decals";
 import { BarrageFire } from "./fire";
+import { Beacons } from "./beacon";
+import { FireballView } from "./fireballs";
 import { MoneyFires } from "./flames";
 import { Lamps } from "./lights";
 import { paperMaterial, SHARED } from "./materials";
@@ -24,9 +26,11 @@ import { Sky } from "./sky";
 import { SmokeField } from "./smoke";
 import { SparkField } from "./sparks";
 import { bakeLamps } from "./bake";
+import { beltRing, explode } from "./bursts";
 import { BUILDERS } from "./stages";
 import { clutter } from "./stages/parts";
 import { Scenery, type StageMoment } from "./stages/scenery";
+import { Stampede } from "./stampede";
 import { TowerYard } from "./towerYard";
 import { Trinkets } from "./trinkets";
 import { WindowPanes } from "./windows";
@@ -54,6 +58,9 @@ export class StageView {
   private readonly ring = new BeatRing();
   private readonly mists = new Mists();
   private readonly scars = new Scars();
+  private readonly fireballs = new FireballView();
+  private readonly beacons = new Beacons();
+  private readonly stampede: Stampede;
   private readonly trinkets: Trinkets;
   private readonly key: THREE.DirectionalLight;
   private readonly hemi: THREE.HemisphereLight;
@@ -100,12 +107,13 @@ export class StageView {
     this.chair = new ChairModel(dress.number);
     this.cast = new Cast(dress);
     this.trinkets = new Trinkets(state);
+    this.stampede = new Stampede(quality.crowd);
     const slots = layout.stations.flatMap((station) => station.slots), old = FAMILIES.filter((family) => family.stage === stage.id && lit.includes(family.id));
     // Windows from earlier nights shine on the floor above.
     const upper = old.flatMap((_, index) => { const slot = slots[(index * 4) % Math.max(1, slots.length)]; return slot ? [{ x: slot.wallX, y: slot.y + 2.75, z: slot.wallZ - 0.4 - index * 0.13, yaw: slot.yaw, size: 0.92 }] : []; });
     this.panes = new WindowPanes([...WindowPanes.from(slots), ...upper]);
     upper.forEach((_, index) => this.panes.light(slots.length + index, true));
-    scene.add(this.sky.mesh, this.hemi, this.key, this.ash.mesh, this.ash.scraps, painted, this.scenery.signs.mesh(), this.lamps.group, this.crowd.mesh, this.fires.group, this.rockets.group, this.sparks.points, this.smoke.mesh, this.chair.group, this.cast.group, this.panes.group, this.decals.mesh, this.ring.mesh, this.mists.mesh, this.trinkets.group, this.scars.mesh);
+    scene.add(this.sky.mesh, this.hemi, this.key, this.ash.mesh, this.ash.scraps, painted, this.scenery.signs.mesh(), this.lamps.group, this.crowd.mesh, this.fires.group, this.rockets.group, this.sparks.points, this.smoke.mesh, this.chair.group, this.cast.group, this.panes.group, this.decals.mesh, this.ring.mesh, this.mists.mesh, this.trinkets.group, this.scars.mesh, this.fireballs.mesh, this.beacons.mesh, this.stampede.mesh);
     for (const extra of this.scenery.extras) scene.add(extra.object);
     this.horizon = (this.scenery.extras.find((extra) => extra.object.name === "horizon")?.object.userData["panes"] as WindowPanes | undefined) ?? null;
     if (this.horizon) FAMILIES.forEach((family, index) => { if (lit.includes(family.id)) this.horizon!.light(index, true); });
@@ -129,6 +137,11 @@ export class StageView {
         break;
       }
       case "ground": sparks.burst(event.x, 0.08, event.z, 5, 3.4, 0, 0.9, 0); ash.add(event.x, event.z, 0.17, 0.85); break;
+      case "landed":
+        explode(this, event.caught ? this.at : event, event.caught);
+        if (event.caught) { chair.ring(1); this.wave = Math.max(this.wave, 0.5); }
+        this.fire.hit(event.caught ? 0.3 : 0.1);
+        break;
       case "wall": this.scars.add(event.x, event.y, event.z, Math.sign(event.x)); sparks.burst(event.x, event.y, event.z, 12, 5, -Math.sign(event.x), 0.2, 0, [1.8, 1.5, 1.1]); smoke.puff(event.x, event.y, event.z, 0, 0.2, 0, 0.6, 1.1, 0.4); break;
       case "bounce":
         if (event.result !== "free") this.ring.tap(event.result === "on");
@@ -137,7 +150,7 @@ export class StageView {
       case "gold": sparks.burst(this.at.x, 3.2, this.at.z, 90, 7, 0, 0.6, 0, [2, 1.4, 0.35], 1.3); break;
       case "pop": sparks.burst(event.x, 0.2, event.z, 34, 6, 0, 0.8, 0, [0.7, 1, 2]); smoke.puff(event.x, 0.4, event.z, 0, 0.8, 0, 1.4, 1.8, 0.6); break;
       case "boardHit": sparks.burst(event.x, 0.2, event.z, 40, 6, 0, 0.7, 0); smoke.puff(event.x, 0.4, event.z, 0, 0.6, 0, 2, 2.2, 0.6); ash.add(event.x, event.z, 0.4, 1.2); break;
-      case "gift": if (event.gift === "belt" && event.useful) this.blast(); if (event.gift === "towel" && event.useful) for (let puff = 0; puff < 6; puff += 1) smoke.puff(this.at.x + Math.sin(puff) * 1.3, 1, this.at.z + Math.cos(puff) * 1.6, 0, 1.3, 0, 1.3, 1.8, 0.5); break;
+      case "gift": if (event.gift === "belt" && event.useful) { beltRing(this, this.at); this.fire.hit(0.4); } if (event.gift === "towel" && event.useful) for (let puff = 0; puff < 6; puff += 1) smoke.puff(this.at.x + Math.sin(puff) * 1.3, 1, this.at.z + Math.cos(puff) * 1.6, 0, 1.3, 0, 1.3, 1.8, 0.5); break;
       case "sick": if (!event.born) sparks.burst(event.x, 0.6, event.z, 40, 4, 0, 1, 0, [0.35, 0.9, 0.65], 1); break;
       case "shout": sparks.burst(this.at.x, 1.8, this.at.z, 60, 9, 0, 0.1, 0, [1.8, 1.1, 0.4], 0.5); break;
       case "bank": this.fires.set(this.fireIndex(), 0.3); for (let sheet = 0; sheet < 50; sheet += 1) { const fire = state.layout.stations[state.done - 1]!.fire; sparks.burst(fire.x + (Math.random() - 0.5), 0.6 + Math.random(), fire.z + (Math.random() - 0.5), 1, 2.4, 0, 1.6, 0, [2, 1.35, 0.4], 1.8); } this.wave = 1; break;
@@ -152,11 +165,6 @@ export class StageView {
     let index = -1;
     for (let station = 0; station < this.state.done; station += 1) if (hasFire(this.state, station)) index += 1;
     return Math.max(0, index);
-  }
-
-  private blast(): void {
-    for (let part = 0; part < 26; part += 1) { const turn = (part / 26) * Math.PI * 2; this.sparks.burst(this.at.x + Math.sin(turn) * 1.8, 1, this.at.z + Math.cos(turn) * 1.8, 9, 8, Math.sin(turn), 0.3, Math.cos(turn)); this.smoke.puff(this.at.x + Math.sin(turn) * 2, 0.8, this.at.z + Math.cos(turn) * 2, Math.sin(turn) * 3, 0.4, Math.cos(turn) * 3, 1.5, 1.6, 0.4); }
-    this.fire.hit(0.4);
   }
 
   /** The window lights up, someone waves, and sparks of warm light drift out. */
@@ -213,10 +221,13 @@ export class StageView {
     this.ash.update(at);
     this.decals.begin();
     markGround(state, this.decals);
+    this.fireballs.update(state, this.decals, this.sparks, this.smoke, dt);
+    this.beacons.update(state);
+    this.stampede.update(state, dt);
     this.trinkets.update(state, this.decals, dt);
     this.decals.end();
     this.ring.mesh.position.set(at.x, 0.27, at.z);
-    this.ring.update(dt, beat % 1, loud ? (phase === "barrage" || state.volunteer || state.coughs.length ? 1 : 0.35) : 0, (beatWindow(state) * clock.bpm) / 60, (state.chain - 1) / 2);
+    this.ring.update(dt, beat % 1, loud && state.stage.id !== "temple" ? (phase === "barrage" || state.volunteer || state.coughs.length ? 1 : 0.35) : 0, (beatWindow(state) * clock.bpm) / 60, (state.chain - 1) / 2);
     this.mists.update(state, dt);
     this.panes.update(dt);
     this.rockets.update(state.pool);
@@ -237,8 +248,8 @@ export class StageView {
     const { state, chair: model, at } = this, { chair, body } = state, group = model.group, time = SHARED.uTime.value;
     const missing = body.coats.map((coat) => (coat.up ? 0 : 1)), tipX = ((missing[2]! + missing[3]! - missing[0]! - missing[1]!) * 0.05), tipZ = (missing[0]! + missing[2]! - missing[1]! - missing[3]!) * 0.065;
     const speed = Math.hypot(chair.vx, chair.vz), sink = state.phase === "lifted" ? Math.sin(Math.min(1, state.phaseTime / 2.4) * Math.PI) * 0.75 : 0, shake = calm ? 0 : 1;
-    group.position.set(at.x, chair.y - sink + Math.abs(Math.sin(time * speed * 1.55)) * 0.04 * Math.min(1, speed), at.z);
-    group.rotation.set(group.rotation.x + (tipX + Math.sin(time * 2.1) * 0.006 * shake - group.rotation.x) * Math.min(1, dt * 4), chair.yaw, group.rotation.z + (tipZ + Math.sin(time * speed * 1.55) * 0.012 * shake + (chair.stumble > 0 ? 0.09 : 0) - group.rotation.z) * Math.min(1, dt * 4), "YXZ");
+    group.position.set(at.x, chair.y - sink + Math.abs(Math.sin(time * speed * 1.2)) * 0.085 * Math.min(1, speed / 4), at.z);
+    group.rotation.set(group.rotation.x + (tipX + Math.sin(time * 2.1) * 0.006 * shake - group.rotation.x) * Math.min(1, dt * 4), chair.yaw, group.rotation.z + (tipZ + Math.sin(time * speed * 1.2) * 0.022 * shake + (chair.stumble > 0 ? 0.09 : 0) - group.rotation.z) * Math.min(1, dt * 4), "YXZ");
     model.rocketsInCage = state.stuck;
     model.shouts = this.inside ? 0 : state.phase === "barrage" ? state.shoutsLeft : 3;
     model.update(dt);

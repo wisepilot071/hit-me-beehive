@@ -124,12 +124,12 @@ function fieldStation(stage: StageDef, index: number, suns: TowerSpot[]): Statio
 
 export function createLayout(stage: StageDef): Layout {
   if (stage.kind === "yard") {
-    const arena: Arena = { x: 0, z: -5, halfA: 4, halfF: 3, yaw: 0, kind: "box" };
+    const arena: Arena = { x: 0, z: -4, halfA: 6, halfF: 4.5, yaw: 0, kind: "box" };
     const station: Station = {
-      index: 0, arena, towers: [{ kind: "belt", x: 0, z: -5, yaw: 0, width: 2, height: 2 }], fire: { x: 0, z: -13 },
+      index: 0, arena, towers: [{ kind: "gate", x: 0, z: -20, yaw: 0, width: 7, height: 7.4 }], fire: { x: 0, z: -13.5 },
       slots: [{ x: -7.2, z: -18.5, wallX: -9.4, wallZ: -18.5, y: 1.55, yaw: Math.PI / 2 }], volunteer: { x: 5, z: -2 },
     };
-    return { spawn: { x: 0, z: 4, yaw: 0 }, end: { x: 0, z: -25 }, stations: [station], halfWidth: 13, posts: [], inside: (x, z) => Math.abs(x) < 12 && z < 7 && z > -27 };
+    return { spawn: { x: 0, z: 14, yaw: 0 }, end: { x: 0, z: -25 }, stations: [station], halfWidth: 13, posts: [], inside: (x, z) => Math.abs(x) < 12 && z < 16 && z > -27 };
   }
   if (stage.kind === "field") {
     const suns = [{ x: 0, z: -28 }, { x: -25, z: -25 }, { x: 25, z: -25 }].map((at): TowerSpot => ({ ...at, kind: "sun", yaw: yawTo({ x: 0, z: 0 }, at), width: 5.4, height: 15 }));

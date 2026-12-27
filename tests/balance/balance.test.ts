@@ -26,9 +26,9 @@ describe("balance on Bearer", () => {
     for (const report of reports["temple"]!) expect(report.woke).toEqual(["mei"]);
   });
 
-  test("playing takes 22 to 30 minutes before menus and choices", () => {
+  test("running through all streets takes 18 to 25 minutes before menus and choices", () => {
     const minutes = RUN.reduce((sum, stage) => sum + mean(reports[stage]!.map((report) => report.seconds)), 0) / 60;
-    expect(minutes).toBeGreaterThan(22);
-    expect(minutes).toBeLessThan(30);
+    expect(minutes).toBeGreaterThan(18);
+    expect(minutes).toBeLessThan(25);
   });
 });

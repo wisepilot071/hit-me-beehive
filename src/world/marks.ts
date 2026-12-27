@@ -9,7 +9,7 @@ export function markGround(state: RouteState, decals: Decals): void {
   if (barrage && phase === "barrage") {
     for (const { pattern, x, z, spread } of barrage.warning.slice(0, 4)) {
       const size = spread * 1.55 + 0.35;
-      if (pattern !== "belt") decals.add(pattern === "rain" ? DECAL.shadow : DECAL.focus, x, z, size, size, pattern === "storm" ? 0.55 : 0.85);
+      decals.add(pattern === "rain" ? DECAL.shadow : DECAL.focus, x, z, size, size, pattern === "storm" ? 0.2 : 0.3);
     }
     const tide = isPair(state, "boat", "drum"), size = tide ? 2.4 : 1.5;
     if (barrage.goldTarget) decals.add(DECAL.gold, barrage.goldTarget.x, barrage.goldTarget.z, size, size, tide ? 1 : 0.45);

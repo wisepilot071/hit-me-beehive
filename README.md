@@ -1,16 +1,18 @@
 # Hit Me
 
-**Every other game teaches you to dodge. Here, getting hit is how you save the town.**
+**Everyone runs away from the fire. You run into it. Here, getting hit is how you save the town.**
 
 **Play:** https://wisepilot071.github.io/hit-me-beehive/
 
-![The Night Market barrage: silence, rockets, and the Cat falling apart into lanterns](docs/screenshots/barrage.webp)
+![People run away from the tower while the chair runs into the falling fire](docs/screenshots/barrage.webp)
 
 ## Overview
 
-Hit Me is a 3D browser game about the Yanshui Beehive Fireworks Festival. It is 1885. A sickness has settled on the town and windows are going dark. You lead four bearers who carry the town's god through the streets, and you want every rocket in town to hit you. The luck that lands on the chair wakes sick families, one window at a time.
+Hit Me is a 3D browser game about the Yanshui Beehive Fireworks Festival. It is 1885. A sickness has settled on the town and windows are going dark. Fire drives the sickness away, but only if it hits something. So while the whole town runs away from the fireworks, you and three others carry the god's chair straight into them. Every hit turns into light, and light wakes a family behind a dark window.
 
-It opens from one link, with nothing to install, no login and no server. A full run is made for 35 to 45 minutes: seven stages, 28 barrages, 35 windows and three endings.
+![The story in three pictures: lights go out, everyone runs, the chair is hit and windows wake](docs/screenshots/story.jpg)
+
+It opens from one link, with nothing to install, no login and no server. There are seven stages, 28 barrages, 35 windows and three endings. The bots need about 20 minutes of pure running, so plan about half an hour for a first full run.
 
 **Objectives**
 
@@ -29,6 +31,9 @@ At the real festival, people in helmets and thick coats stand in front of towers
 
 - **Seven stages, each with one new idea:** a temple yard, a lane of red paper snow, a neon market, a gorge where rockets bounce, a cathedral of rocket shelves, a harbour that shows attacks before they happen, and a school field at dawn.
 - **Thousands of rockets in the air at once,** drawn with two draw calls.
+- **Fire you can see coming.** Big fireballs fly out of the towers. A burning ring shows where each one lands, always close enough to reach.
+- **A town that flees.** People run past you with their arms up. When you have taken the fire for them, they come back and jump around the chair.
+- **You always know why.** One line says what to do, and the windows of the next families fill with light as you are hit.
 - **No health bar.** You read damage from burnt coats, cracks in the visor, muffled hearing and a leaning chair.
 - **A crowd of up to 600** that joins your bounce until the whole street jumps with you.
 - **Everything is made in code:** every shape, texture, sound and tune.
@@ -36,14 +41,19 @@ At the real festival, people in helmets and thick coats stand in front of towers
 
 ## How to play
 
-Stand where the light falls: that is where they aim. Bounce on the drumbeat to grow your chain and shake off burning rockets. Carry the luck to the paper-money fire before you lose it. Then choose whom to wake.
+1. **Run to the tower.** Everybody else runs the other way.
+2. **Get hit.** Run into the burning rings before the fireballs land. Every catch in a row is worth more.
+3. **Run through the golden fire** to keep the light you won.
+4. **Run to a dark window** and wake the family behind it.
+
+Later streets add jumping on the drumbeat, turning your backs and shouting for more fire.
 
 | Action | Keyboard | Touch | Gamepad |
 | --- | --- | --- | --- |
-| Carry the chair | WASD or arrows | Drag anywhere | Left stick |
+| Run | WASD or arrows | Drag anywhere | Left stick |
 | Bounce on the beat | Space | Bounce | A |
-| Turn your backs: saves the visor, halves the luck | Hold Shift | Hold Turn | Trigger |
-| Shout "Hit me!": double luck, double damage | E | Hit me! | B |
+| Turn your backs: saves the visor, halves the light | Hold Shift | Hold Turn | Trigger |
+| Shout "Hit me!": double light, double damage | E | Hit me! | B |
 | Use a gift | Q | Gift | X |
 | Look through the visor | V | | Y |
 | Pause | Esc | Pause | Start |
@@ -58,7 +68,7 @@ With five minutes, play Temple Yard, then the last barrage of the Night Market. 
 
 ## Gamification
 
-The game uses all eight Core Drives from *Actionable Gamification*, with tools as rewards more often than trophies. Red envelopes have fixed, printed chances, are never empty and cannot be bought: 35% luck, 20% an extra shout, 15% cold water, 10% a mended visor, 10% a cat's secret, 5% five sure beats, 5% a keepsake. Read [the full design](docs/GAMIFICATION.md).
+The game uses all eight Core Drives from *Actionable Gamification*, with tools as rewards more often than trophies. Red envelopes have fixed, printed chances, are never empty and cannot be bought: 35% light, 20% an extra shout, 15% cold water, 10% a mended visor, 10% a cat's secret, 5% five sure beats, 5% a keepsake. Read [the full design](docs/GAMIFICATION.md).
 
 ## Screenshots
 

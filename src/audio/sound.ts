@@ -65,6 +65,12 @@ export class Sound {
 
   whistle(): void { if (this.mixer) this.rockets.whistle(0.12, 0.8, 0.8); }
 
+  /** One more window has all its light. */
+  full(): void {
+    const { mixer } = this;
+    if (mixer) [0, 4, 7, 12].forEach((step, index) => tone(mixer, mixer.effects, { wave: "triangle", from: 587 * Math.pow(2, step / 12), seconds: 0.5, loud: 0.2, at: mixer.context.currentTime + index * 0.07 }));
+  }
+
   cheer(): void { if (this.mixer) { gong(this.mixer, this.mixer.context.currentTime, 0.2); this.crowd.update(0.6, 1, 0, 0, 0); setTimeout(() => this.crowd.update(0, 0, 0, 0, 0), 4200); } }
 
   handle(event: RouteEvent, state: RouteState): void {
@@ -73,6 +79,12 @@ export class Sound {
     const { effects } = mixer, now = mixer.context.currentTime;
     switch (event.type) {
       case "hit": if (event.part === "cage") rockets.ting(state.chain, event.front); else rockets.thud(); rockets.pop(); break;
+      // A fireball falls with a long howl, and a catch rings higher with every one in a row.
+      case "fireball": tone(mixer, effects, { wave: "sawtooth", from: 1250, to: 250, seconds: 1.7, loud: 0.05, attack: 0.5 }); burst(mixer, effects, { seconds: 1.75, loud: 0.13, from: 2600, to: 420, q: 1.6, attack: 1.1 }); break;
+      case "landed":
+        rockets.boom(event.caught ? 0.75 : 0.32);
+        if (event.caught) for (const [index, ratio] of [1, 1.5, 2].entries()) tone(mixer, effects, { wave: "triangle", from: 392 * Math.pow(2, (state.chain - 1) / 2) * ratio, seconds: 0.4, loud: 0.15, at: now + index * 0.045 });
+        break;
       case "ground": case "wall": rockets.pop(event.type === "wall" ? 2 : 0.5); break;
       case "bounce":
         if (event.result === "on") { tone(mixer, effects, { wave: "triangle", from: 330 * Math.pow(2, (event.chain - 1) / 2), seconds: 0.12, loud: 0.16 }); burst(mixer, effects, { seconds: 0.09, loud: 0.12, type: "lowpass", from: 700, to: 120, at: now + 0.3 }); }

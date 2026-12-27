@@ -15,7 +15,7 @@ export interface Habits {
   timing: number;
   /** Share of beats the bot bounces on. */
   bounces: number;
-  /** How far it walks towards the light, 0 to 1, and how late it reacts in seconds. */
+  /** Share of fireballs it runs for, and how late it reacts in seconds. */
   chase: number;
   delay: number;
   /** Turns its backs once the visor is this bad. */
@@ -24,17 +24,17 @@ export interface Habits {
 }
 
 export const BOTS: Habits[] = [
-  { name: "careful", timing: 0.05, bounces: 0.9, chase: 0.55, delay: 0.5, turnAt: 1, shouts: 0 },
-  { name: "average", timing: 0.072, bounces: 0.75, chase: 0.75, delay: 0.45, turnAt: 2, shouts: 1 },
-  { name: "reckless", timing: 0.09, bounces: 0.55, chase: 1, delay: 0.3, turnAt: 9, shouts: 3 },
+  { name: "careful", timing: 0.05, bounces: 0.9, chase: 0.62, delay: 0.5, turnAt: 1, shouts: 0 },
+  { name: "average", timing: 0.072, bounces: 0.75, chase: 0.78, delay: 0.4, turnAt: 2, shouts: 1 },
+  { name: "reckless", timing: 0.09, bounces: 0.55, chase: 0.92, delay: 0.3, turnAt: 9, shouts: 3 },
 ];
 
-export interface Report { stage: StageId; bot: string; finished: boolean; tries: number; seconds: number; woke: string[]; hits: number; earned: number; chain: number; falls: number; events: Set<string> }
+export interface Report { stage: StageId; bot: string; finished: boolean; tries: number; seconds: number; woke: string[]; hits: number; earned: number; chain: number; falls: number; caught: number; events: Set<string> }
 
 const STEP = 1 / 60;
 
 export function play(bot: Habits, options: RouteOptions, tries = 6): Report {
-  const report: Report = { stage: options.stage, bot: bot.name, finished: false, tries: 0, seconds: 0, woke: [], hits: 0, earned: 0, chain: 1, falls: 0, events: new Set() };
+  const report: Report = { stage: options.stage, bot: bot.name, finished: false, tries: 0, seconds: 0, woke: [], hits: 0, earned: 0, chain: 1, falls: 0, caught: 0, events: new Set() };
   let from = options.from, lit = [...(options.lit ?? [])];
   while (report.tries < tries && !report.finished) {
     report.tries += 1;
@@ -49,7 +49,7 @@ export function play(bot: Habits, options: RouteOptions, tries = 6): Report {
 
 function drive(bot: Habits, route: Route, report: Report): void {
   const { state } = route, random = createRandom(route.options.seed + 7), refused = new Set<string>();
-  const memory: { at: number; spot: Spot }[] = [];
+  const skipped = new WeakMap<object, boolean>();
   let press = -1, planned = -1, now = 0;
   while (state.phase !== "done" && state.phase !== "over" && now < 1500) {
     now += STEP;
@@ -62,11 +62,10 @@ function drive(bot: Habits, route: Route, report: Report): void {
     if (press > 0 && now >= press) { command.bounce = true; press = -1; }
     let goal: Spot = objective(state);
     if (fire || state.phase === "silence") {
-      const seen = state.barrage?.warning[0] ?? state.layout.stations[state.station]!.arena;
-      memory.push({ at: now, spot: { x: seen.x, z: seen.z } });
-      while (memory.length > 1 && memory[0]!.at < now - bot.delay) memory.shift();
-      const { arena } = state.layout.stations[state.station]!, target = memory[0]!.spot;
-      goal = arena.kind === "ring" ? target : { x: arena.x + (target.x - arena.x) * bot.chase, z: arena.z + (target.z - arena.z) * bot.chase };
+      // It runs for the next fireball it has noticed, and stays where it is when there is none.
+      for (const ball of state.fireballs) if (!skipped.has(ball)) skipped.set(ball, !random.chance(bot.chase));
+      const next = state.fireballs.filter((ball) => ball.age > bot.delay && !skipped.get(ball)).sort((a, b) => a.flight - a.age - (b.flight - b.age))[0];
+      goal = next ?? (state.layout.stations[state.station]!.arena.kind === "ring" && state.barrage?.warning[0] ? state.barrage.warning[0] : { x: chair.x, z: chair.z });
       command.turn = state.body.visorStep >= bot.turnAt;
       command.shout = fire && state.shoutsLeft > 3 - bot.shouts && state.barrage!.part === "climax";
       command.gift = state.body.coats.some((coat) => coat.burning > 2);
@@ -87,6 +86,7 @@ function drive(bot: Habits, route: Route, report: Report): void {
   report.hits += state.hits;
   report.earned += state.purse.earned;
   report.falls += state.falls;
+  report.caught += state.caught;
   report.chain = Math.max(report.chain, state.bestChain);
   report.finished = state.phase === "done";
 }

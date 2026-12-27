@@ -13,8 +13,8 @@ import type { TowerView } from "./tower";
 
 /** How bright each part of a barrage is, before single hits add to it. */
 const HEAT: Record<string, number> = { lead: 0.12, waveOne: 0.5, gapOne: 0.24, waveTwo: 0.62, gapTwo: 0.28, climax: 0.9, late: 0.16, falseEnd: 0.05, over: 0.05 };
-/** Rockets per second that only fill the sky, at full quality. */
-const SKY: Record<string, number> = { waveOne: 520, waveTwo: 1050, climax: 3400, late: 3 };
+/** Rockets per second that only fill the sky, at full quality. Few enough that every fireball stands out until the climax. */
+const SKY: Record<string, number> = { waveOne: 110, waveTwo: 260, climax: 1500, late: 3 };
 
 /** Turns a barrage into light, haze, smoke and thousands of extra rockets. All brightness passes the flash guard. */
 export class BarrageFire {
@@ -62,7 +62,7 @@ export class BarrageFire {
     const main = towers[0]?.spot, focus = barrage?.warning[0] ?? barrage?.foci[0];
     if (main) {
       const walls = main.kind === "walls", high = walls ? 3 : Math.min(7, main.height * 0.62);
-      const goal = walls && focus ? { x: 0, z: focus.z - 3 } : main.kind === "belt" ? { x: chair.x, z: chair.z - 1.5 } : { x: main.x, z: main.z };
+      const goal = walls && focus ? { x: 0, z: focus.z - 3 }  : { x: main.x, z: main.z };
       this.at.x += (goal.x - this.at.x) * Math.min(1, dt * 3); this.at.y += (high - this.at.y) * Math.min(1, dt * 3); this.at.z += (goal.z - this.at.z) * Math.min(1, dt * 3);
       SHARED.uFireAt.value.copy(this.at);
       const away = forward(main.yaw);
@@ -81,13 +81,12 @@ export class BarrageFire {
   /** Rockets that miss on purpose: over the roofs, along the walls, into the crowd's smoke. */
   private fill(state: RouteState, towers: readonly TowerView[], { rockets, smoke, sparks, ash }: { rockets: RocketField; smoke: SmokeField; sparks: SparkField; ash: AshGround }, part: string, dt: number, share: number): void {
     const { barrage, chair, layout, stage } = state, random = Math.random;
-    this.owed += (SKY[part] ?? (part === "falseEnd" && !barrage!.waiting ? 900 : 0)) * share * state.mode.rockets ** 0.5 * dt * (stage.id === "temple" ? 0.12 : 1);
+    this.owed += (SKY[part] ?? (part === "falseEnd" && !barrage!.waiting ? 900 : 0)) * share * state.mode.rockets ** 0.5 * dt * (stage.id === "temple" ? 0.4 : 1);
     this.puffs += dt * (part === "climax" ? 26 : part.startsWith("wave") ? 15 : 7) * (0.35 + share * 0.65);
     const live = towers.filter((tower) => !tower.drowned);
     while (this.owed >= 1) {
       this.owed -= 1;
       const { spot } = live[Math.floor(random() * live.length)]!, r = right(spot.yaw), f = forward(spot.yaw), speed = ROCKET.slowest + random() * 12, life = ROCKET.shortest + random() * 0.75;
-      if (spot.kind === "belt") { const turn = random() * 6.28; rockets.decor(chair.x, 1.2, chair.z, Math.cos(turn) * 9, 2 + random() * 5, Math.sin(turn) * 9, 0.5); continue; }
       if (spot.kind === "walls") { const side = random() < 0.5 ? -1 : 1, z = (barrage!.foci[0]?.z ?? chair.z) - 2 + (random() - 0.3) * 16, high = 2.5 + random() * 17; rockets.decor(side * layout.halfWidth, high, z, -side * speed * (0.25 + random() * 0.5), (random() - 0.62) * 9, (random() - 0.2) * speed * 0.9, 0.35 + random() * 0.6); continue; }
       const across = (random() - 0.5) * spot.width, high = spot.height * (0.12 + random() * 0.84);
       let ax = 0, az = 0;
@@ -99,7 +98,7 @@ export class BarrageFire {
     while (this.puffs >= 1) {
       this.puffs -= 1;
       const { spot } = live[Math.floor(random() * live.length)]!, r = right(spot.yaw), f = forward(spot.yaw), across = (random() - 0.5) * Math.min(spot.width, 10);
-      if (random() < 0.45 && spot.kind !== "belt") smoke.puff(spot.x + r.x * across - f.x * 1.2, 1 + random() * spot.height * 0.8, spot.z + r.z * across - f.z * 1.2, -f.x * 2.2 + (random() - 0.5), 0.5 + random() * 0.8, -f.z * 2.2 + (random() - 0.5), 2.6 + random() * 2.2, 3.2, 0.42);
+      if (random() < 0.45) smoke.puff(spot.x + r.x * across - f.x * 1.2, 1 + random() * spot.height * 0.8, spot.z + r.z * across - f.z * 1.2, -f.x * 2.2 + (random() - 0.5), 0.5 + random() * 0.8, -f.z * 2.2 + (random() - 0.5), 2.6 + random() * 2.2, 3.2, 0.42);
       else smoke.puff(chair.x + (random() - 0.5) * 13, 0.4 + random() * 1.4, chair.z + (random() - 0.5) * 14 - 2, (random() - 0.5) * 0.8, 0.35 + random() * 0.5, (random() - 0.5) * 0.8, 1.8 + random() * 2, 3.6, 0.3);
       if (part === "climax") { const x = chair.x + (random() - 0.5) * 11, z = chair.z + (random() - 0.5) * 12; sparks.burst(x, 0.1, z, 7, 5, 0, 0.8, 0); ash.add(x, z, 0.2, 0.8); }
     }

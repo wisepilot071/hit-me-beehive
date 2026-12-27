@@ -2,7 +2,7 @@ import type { Random } from "../core/random";
 import { PATTERNS, ROCKET, WARNING, type PatternId, type Timeline } from "../data/patterns";
 import type { BarrageDef } from "../data/stages";
 import { GOLDEN } from "../data/tuning";
-import { forward, right, type Spot } from "./geometry";
+import { forward, right } from "./geometry";
 import type { Arena, TowerSpot } from "./layout";
 import { patternFoci, type Focus } from "./patterns";
 import { KIND, type RocketPool } from "./rockets";
@@ -23,8 +23,6 @@ export interface BarrageSetup {
   halfWidth: number;
   goldSpeed: number;
   golds: ("gapOne" | "gapTwo")[];
-  /** The chair. A firecracker belt is tied to it and goes where it goes. */
-  chair: Spot;
 }
 
 const FALSE_SILENCE = 2.3, FALSE_VOLLEY = 1.7;
@@ -66,9 +64,8 @@ export class Barrage {
 
   /** Where rockets will be aimed at some moment of this barrage. */
   aim(time: number): Focus[] {
-    const { seed, beat, arena, towers, chair } = this.setup;
-    const foci = this.patternsAt(this.partAt(time), time).flatMap((id, side) => patternFoci(id, time, time / this.total, seed, beat, arena, towers, side));
-    return towers[0]!.kind === "belt" ? foci.map((focus) => ({ ...focus, x: chair.x, z: chair.z })) : foci;
+    const { seed, beat, arena, towers } = this.setup;
+    return this.patternsAt(this.partAt(time), time).flatMap((id, side) => patternFoci(id, time, time / this.total, seed, beat, arena, towers, side));
   }
 
   /** True while a silence may be a lie. */
@@ -110,10 +107,6 @@ export class Barrage {
   private origin(focus: Focus): { x: number; y: number; z: number } {
     const { towers, random, halfWidth } = this.setup, spot = towers[focus.tower] ?? towers[0]!;
     if (focus.pattern === "rain") return { x: focus.x + random.bell() * 0.6, y: ROCKET.rainHeight, z: focus.z + random.bell() * 0.6 };
-    if (spot.kind === "belt") {
-      const angle = random.range(0, Math.PI * 2);
-      return { x: focus.x + Math.cos(angle) * 3.2, y: random.range(0.4, 2.6), z: focus.z + Math.sin(angle) * 3.2 };
-    }
     if (spot.kind === "walls") return { x: (random.chance(0.5) ? 1 : -1) * (halfWidth - 0.05), y: random.range(0.6, 6), z: focus.z - random.range(1.2, 6) };
     if (spot.kind === "queen") {
       const dx = focus.x - spot.x, dz = focus.z - spot.z, far = Math.hypot(dx, dz) || 1;
@@ -147,7 +140,7 @@ export class Barrage {
       x: arena.x + right(arena.yaw).x * random.range(-0.75, 0.75) * arena.halfA + way.x * random.range(-0.4, 0.4) * arena.halfF,
       z: arena.z + right(arena.yaw).z * random.range(-0.75, 0.75) * arena.halfA + way.z * random.range(-0.4, 0.4) * arena.halfF,
     };
-    const from = spot.kind === "walls" ? { x: 0, y: 5.5, z: target.z - 9 } : spot.kind === "belt" ? { x: 0, y: 3, z: spot.z - 9 } : { x: spot.x, y: Math.min(7, spot.height * 0.9), z: spot.z };
+    const from = spot.kind === "walls" ? { x: 0, y: 5.5, z: target.z - 9 } : { x: spot.x, y: Math.min(7, spot.height * 0.9), z: spot.z };
     const dx = target.x - from.x, dz = target.z - from.z, flight = Math.max(1.5, Math.hypot(dx, dz) / (GOLDEN.speed * goldSpeed));
     pool.launch(KIND.gold, from.x, from.y, from.z, dx / flight, (1.2 - from.y) / flight + 0.5 * 5 * flight, dz / flight, flight + 2, 1);
     this.goldTarget = { x: target.x, z: target.z };

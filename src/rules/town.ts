@@ -66,10 +66,14 @@ export function hideCat(stage: StageDef, layout: Layout, random: Random): Spot {
 export const hasFire = (state: RouteState, station: number): boolean =>
   (station + 1) % state.mode.bankEvery === 0 || station === state.layout.stations.length - 1;
 
-/** Two or three dark windows wait after each barrage. Families nobody has met yet come first. */
+/** The two or three families whose windows wait after a barrage. Families nobody has met yet come first. */
+export function familiesAt(state: RouteState, met: ReadonlyMap<string, number>, station: number): { id: string; price: number }[] {
+  const amount = station === 0 ? 2 : 3, slots = state.layout.stations[station]?.slots.length ?? 0;
+  return [...state.dark].sort((a, b) => (met.get(a.id) ?? 0) - (met.get(b.id) ?? 0)).slice(0, Math.min(amount, slots));
+}
+
 export function openWindows(state: RouteState, met: Map<string, number>): void {
-  const amount = state.station === 0 ? 2 : 3;
-  const next = [...state.dark].sort((a, b) => (met.get(a.id) ?? 0) - (met.get(b.id) ?? 0)).slice(0, Math.min(amount, state.layout.stations[state.station]!.slots.length));
+  const next = familiesAt(state, met, state.station);
   state.open = next.map((family, slot) => ({ family: family.id, price: family.price, slot, lit: false }));
   for (const family of next) met.set(family.id, (met.get(family.id) ?? 0) + 1);
 }

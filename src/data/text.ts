@@ -2,6 +2,16 @@
 export const TEXT = {
   noPicture: { heading: "No 3D here", body: "This browser cannot draw 3D pictures. Turn on hardware acceleration in its settings, or open this page in a recent Chrome, Edge, Firefox or Safari." },
   title: { hook: "Get hit.", press: "Press any key", tap: "Tap anywhere", name: "HIT ME", dare: "A friend dares you", dareLine: "{score} rockets on {stage}. Same fire, same night.", dareAccept: "Take the dare", dareSkip: "Play my own game", dareResult: "You took {mine} rockets. Your friend took {score}." },
+  story: {
+    heading: "Yanshui, 1885", go: "Run in",
+    lines: ["A sickness is putting out the lights of the town.", "Fire drives it away. Everyone runs from the fire. You run into it.", "Each time it hits your chair, light goes back to a family."],
+  },
+  /** The goal line at the top of the picture. */
+  goal: {
+    first: "Run to the tower", next: "Run to the next tower", fuse: "They lit it! Get in front of the tower", silence: "Here it comes...", catch: "Get hit! Run into the burning rings",
+    cheer: "You did it!", burn: "Run through the golden fire to keep your light", wake: "Run to a dark window and wake them", home: "Run on to the end of the street",
+  },
+  goalReady: "{name} can wake",
   notice: { heading: "Before you walk in", body: "Flashing lights and loud sounds. Real rockets injure people every year. This is only a game.", play: "Play", settings: "Settings" },
   mode: {
     heading: "Which helmet is yours?", choose: "Carry on",
@@ -15,7 +25,7 @@ export const TEXT = {
     cats: "{found} of 7 cats", mode: "Helmet: {mode}", setup: "Change looks", book: "Stamp book", night: "Night Without End", nightLine: "One endless barrage. A new pattern every day.", cat: "A cat sits on this street", marks: "{windows} windows, {hits} hits, chain {chain}", settings: "Settings",
   },
   stage: {
-    temple: { name: "Temple Yard", idea: "Getting hit is good" },
+    temple: { name: "Temple Yard", idea: "Everyone runs away. You run in" },
     A: { name: "Red Snow Lane", idea: "Bounce on the beat" },
     B: { name: "Night Market", idea: "Face the tower, or turn your backs" },
     C: { name: "The Gorge", idea: "Rockets bounce off the walls" },
@@ -39,7 +49,7 @@ export const TEXT = {
     towel: { name: "Wet Towel", line: "Puts out every burning coat, twice per barrage.", lent: "Puts out every burning coat, once per barrage." },
     coat: { name: "Patched Coat", line: "Coats take 25% more hits.", lent: "Coats take 12% more hits." },
     sausage: { name: "Hot Sausage", line: "Mends the worst coat by one step, once per barrage.", lent: "" },
-    cape: { name: "Green Cape", line: "Visor cracks 30% slower. Turned backs earn 1.5 luck.", lent: "" },
+    cape: { name: "Green Cape", line: "Visor cracks 30% slower. Turned backs earn more light.", lent: "" },
     pole: { name: "Spare Pole", line: "A fifth bearer steps in at once, once per route.", lent: "" },
     drum: { name: "Second Drum", line: "Beats are 30% kinder. One miss per barrage is forgiven.", lent: "Beats are 15% kinder." },
     belt: { name: "Firecracker Belt", line: "Explodes in a ring. Clears sickness, counts as 30 hits.", lent: "" },
@@ -49,17 +59,16 @@ export const TEXT = {
   pairs: { tower: "Walking Tower", dancers: "Back Dancers", cool: "Cool Heads", supper: "Supper Break", tide: "Good Tide", found: "You found a pair" },
   envelope: {
     choose: "Pick one envelope", open: "A red envelope",
-    luck: "A handful of luck", voice: "A louder voice: one extra shout", water: "Cold water: fires out, one coat mended", glass: "Clear glass: the visor is mended",
+    luck: "A handful of light", voice: "A louder voice: one extra shout", water: "Cold water: fires out, one coat mended", glass: "Clear glass: the visor is mended",
     cat: "The cat's secret: look at the map", feet: "Perfect feet: five sure beats", keepsake: "A keepsake: a new helmet mark",
   },
   teach: {
-    still: "Stand still.", move: "WASD or arrows to carry the chair", moveTouch: "Drag on the left to carry the chair", bounce: "Space on the drumbeat. Watch the ring close", bounceTouch: "Tap Bounce on the drumbeat. Watch the ring close",
-    follow: "Stand where the light falls. That is where they aim", shout: "E to shout: double luck, double damage", shoutTouch: "Tap Shout: double luck, double damage", turn: "Hold Shift to turn your backs and save the visor", turnTouch: "Hold Turn to save the visor", gift: "Q uses your gift", giftTouch: "Tap Gift to use it", bank: "Carry your luck to the paper-money fire", choose: "Stand in front of a dark window to wake it", walk: "Walk on when you are ready", damp: "Cold mist steals luck. Take three hits inside it", cough: "A cough clings to a bearer. Bounce three beats",
-    watcher: "Something on the roof is pointing at you. Face it", volunteer: "Bounce four beats beside the yellow flag", dud: "Blue smoke: step away", board: "A shadow: a shelf is falling", fuse: "Stay beside the spark for luck, run ahead for safety", water: "The water shows them first", fever: "Shout inside the fever", queen: "Circle her",
+    move: "WASD or arrow keys to run", moveTouch: "Drag anywhere to run", bounce: "Jump on the drumbeat with Space: more light for every hit", bounceTouch: "Tap Bounce on the drumbeat: more light for every hit", shout: "E to shout: double light, double damage", shoutTouch: "Tap Shout: double light, double damage", turn: "Hold Shift to turn your backs and save the visor", turnTouch: "Hold Turn to save the visor", gift: "Q uses your gift", giftTouch: "Tap Gift to use it",  damp: "Cold mist steals light. Burn it: get hit inside it", cough: "A cough clings to a bearer. Bounce three beats",
+    watcher: "Something on the roof is pointing at you. Face it", volunteer: "Bounce four beats beside the yellow flag", dud: "Blue smoke: step away", board: "A shadow: a shelf is falling", fuse: "The fuse burns beside you. Run with it", water: "The water shows them first", fever: "Shout inside the fever", queen: "Circle her",
   },
-  play: { luck: "luck", banked: "{luck} banked", need: "Needs {price}. You have {luck}.", price: "{price} luck", wake: "Stand here to wake them", woke: "{name} woke up", gift: "They give you: {gift}", fall: "The crowd lifts you", join: "A stranger takes the pole", cat: "The town cat. {found} of 7", window: "One more window, on the last street", help: "The families you woke: {help}", keep: "You keep what is lit", beat: "On the beat", early: "Early", late: "Late", empty: "Nothing here needs it" },
-  help: { towel: "wet towels", coat: "a mended coat", visor: "a clean visor", shout: "a louder shout", pole: "a new bearer", luck: "a handful of luck" },
-  mei: { again: "Again.", carrying: "Now you're carrying.", still: "Stand still.", first: "That is one. Go on.", offer: "Twice here. Take this, no shame.", offerYes: "Take the {gift}", offerNo: "No, thank you", field: "They all came.", fallen: "Up. The night is long." },
+  play: { luck: "light", banked: "{luck} safe", caught: "Hit! +{luck}", missed: "Missed", chain: "x{chain}", full: "{name} can wake!", need: "Needs {price} light. You have {luck}.", price: "{price} light", wake: "Stand here to wake them", woke: "{name} woke up", gift: "They give you: {gift}", fall: "The crowd lifts you", join: "A stranger takes the pole", cat: "The town cat. {found} of 7", window: "One more window, on the last street", help: "The families you woke: {help}", keep: "You keep what is lit", beat: "On the beat", early: "Early", late: "Late", empty: "Nothing here needs it" },
+  help: { towel: "wet towels", coat: "a mended coat", visor: "a clean visor", shout: "a louder shout", pole: "a new bearer", luck: "a handful of light" },
+  mei: { again: "Again.", carrying: "Now you're carrying.", first: "That is one. Again!", offer: "Twice here. Take this, no shame.", offerYes: "Take the {gift}", offerNo: "No, thank you", field: "They all came.", fallen: "Up. The night is long." },
   result: { heading: "Stamped", failed: "The chair rests", failedLine: "Every lit window stays lit.", retry: "Try again from the last fire", back: "Back to the map", next: "Next: {name}", windows: "Windows", hits: "Rockets taken", chain: "Longest chain", share: "Show a friend", best: "Your best", newBest: "New best" },
   ending: {
     few: { heading: "A quiet dawn", line: "A few lamps, and more than there were. The town will try again next year." },

@@ -16,7 +16,7 @@ export function horizon(): PanePlace[] {
 export const temple: StageBuilder = (scenery) => {
   const { folder, signs, lamps, random } = scenery;
   scenery.floor = "brick";
-  scenery.area = { x: 0, z: -12, width: 44, depth: 60 };
+  scenery.area = { x: 0, z: -4, width: 44, depth: 84 };
   const red = COLOR.ash, dark = COLOR.lacquer, gold = COLOR.gold, stone = "#8A7F78";
   // The hall: steps, six columns, a roof with curled ends.
   for (let step = 0; step < 4; step += 1) folder.box(0, step * 0.18, -31.5 - step * 0.45, 17 - step * 0.5, 0.18, 7, stone, { crook: 0.03 });
@@ -53,8 +53,8 @@ export const temple: StageBuilder = (scenery) => {
   for (let index = 0; index < 7; index += 1) folder.box(8.4, 0.62, -5.7 + index * 0.56, 0.72, 1.3, 0.2, random.pick(["#E6D9BC", "#D8C9A6", "#EFE6D0"]), { crook: 0.05, taper: 0.6, parts: 2 });
   // Walls and town houses around the court, one gate at the back.
   for (const side of [-1, 1]) {
-    folder.box(side * 14.5, 0, -10, 0.6, 3.1, 38, "#9A4A38", { crook: 0.09, parts: 6 });
-    folder.box(side * 14.5, 3.1, -10, 1.1, 0.3, 38.4, "#5E2A1E", { crook: 0.06, parts: 4 });
+    folder.box(side * 14.5, 0, 1, 0.6, 3.1, 60, "#9A4A38", { crook: 0.09, parts: 6 });
+    folder.box(side * 14.5, 3.1, 1, 1.1, 0.3, 60.4, "#5E2A1E", { crook: 0.06, parts: 4 });
     for (let index = 0; index < 4; index += 1) { const z = 2 - index * 8; folder.post(side * 11.8, 0, z, 0.08, 3.6, 6, "#4A2A1C"); folder.box(side * 11.5, 3.5, z, 0.8, 0.08, 0.08, "#4A2A1C"); lamps.push({ x: side * 11.2, y: 3, z, color: "#FFC21A", kind: "lantern", power: 1, size: 1.35 }); }
     for (let index = 0; index < 6; index += 1) folder.box(side * random.range(18, 24), 0, 6 - index * 8, random.range(6, 9), random.range(5, 9), 7, random.pick(["#6A4048", "#5A3440", "#7A4A44"]), { crook: 0.15, parts: 2, roll: random.range(-0.03, 0.03) });
     scenery.lineUp(side * 8.8, side > 0 ? -10 : 1, side > 0 ? -22 : -16, 0, 1.3, 3);
