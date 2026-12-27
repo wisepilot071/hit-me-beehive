@@ -38,7 +38,7 @@ export interface Palette {
 }
 
 export const PALETTES: Record<StageId, Palette> = {
-  temple: { skyTop: "#5B2A4A", skyLow: "#F2A65A", ground: "#A65A43", above: "#C98A7A", below: "#5B2A30", ambient: 1.25, key: "#FFB066", keyPower: 2.6, keyFrom: [-14, 9, -10], fog: "#C9745A", fogNear: 40, fogFar: 170, haze: "#D9772E", accent: "#FFC21A", lamps: ["#FFC21A"], wet: 0 },
+  temple: { skyTop: "#5B2A4A", skyLow: "#F2A65A", ground: "#A65A43", above: "#B9908C", below: "#5B2A30", ambient: 1.25, key: "#FFC79A", keyPower: 2.1, keyFrom: [-14, 9, -10], fog: "#C9745A", fogNear: 40, fogFar: 170, haze: "#D9772E", accent: "#FFC21A", lamps: ["#FFC21A"], wet: 0 },
   A: { skyTop: "#1A1024", skyLow: "#4A2030", ground: "#3A3436", above: "#5A4668", below: "#2A1614", ambient: 1.15, key: "#8E7CC0", keyPower: 0.75, keyFrom: [8, 16, 6], fog: "#2B1522", fogNear: 16, fogFar: 92, haze: "#B4471A", accent: "#7A120E", lamps: ["#FFB057"], wet: 0 },
   B: { skyTop: "#150B2E", skyLow: "#4A1C5A", ground: "#241C33", above: "#6A4FA8", below: "#2A1430", ambient: 1.1, key: "#7A6AD8", keyPower: 0.7, keyFrom: [-6, 16, 8], fog: "#24123C", fogNear: 18, fogFar: 88, haze: "#C04A3A", accent: "#6A3FD1", lamps: ["#FF3D9A", "#29D3E8", "#FFC21A"], wet: 0.85 },
   C: { skyTop: "#0C1626", skyLow: "#22344A", ground: "#39434F", above: "#6A86A8", below: "#161E28", ambient: 0.95, key: "#9FB6C9", keyPower: 0.65, keyFrom: [2, 18, 3], fog: "#121E2E", fogNear: 14, fogFar: 74, haze: "#A8542A", accent: "#9FB6C9", lamps: ["#CFE4F2"], wet: 0.35 },

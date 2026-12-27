@@ -1,6 +1,6 @@
 /** Every word the player can read. A test checks that nothing but plain English text appears here. */
 export const TEXT = {
-  title: { hook: "Get hit.", press: "Press any key", tap: "Tap anywhere", name: "HIT ME", dare: "A friend dares you", dareLine: "{score} luck on {stage}. Same rockets, same night.", dareAccept: "Take the dare", dareSkip: "Play my own game" },
+  title: { hook: "Get hit.", press: "Press any key", tap: "Tap anywhere", name: "HIT ME", dare: "A friend dares you", dareLine: "{score} rockets on {stage}. Same fire, same night.", dareAccept: "Take the dare", dareSkip: "Play my own game", dareResult: "You took {mine} rockets. Your friend took {score}." },
   notice: { heading: "Before you walk in", body: "Flashing lights and loud sounds. Real rockets injure people every year. This is only a game.", play: "Play", settings: "Settings" },
   mode: {
     heading: "Which helmet is yours?", choose: "Carry on",

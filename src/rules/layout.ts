@@ -48,11 +48,11 @@ export interface Layout {
 const MARGIN = 0.95;
 /** Metres from the start of a station, per street. */
 const PLAN: Record<string, { arena: number; halfF: number; gap: number; fire: number; first: number; step: number }> = {
-  A: { arena: 32, halfF: 6, gap: 8, fire: 5, first: 5, step: 4.6 },
-  B: { arena: 25, halfF: 6, gap: 8, fire: 5, first: 5, step: 4.3 },
-  C: { arena: 16, halfF: 4.5, gap: 7, fire: 4, first: 4, step: 3.6 },
+  A: { arena: 32, halfF: 6, gap: 6.5, fire: 5, first: 5, step: 4.6 },
+  B: { arena: 25, halfF: 6, gap: 6.5, fire: 5, first: 5, step: 4.3 },
+  C: { arena: 16, halfF: 4.5, gap: 6, fire: 4, first: 4, step: 3.6 },
   D: { arena: 14.5, halfF: 9, gap: 1, fire: 2.5, first: 4, step: 3.2 },
-  E: { arena: 13.5, halfF: 4.6, gap: 7, fire: 3.6, first: 3.4, step: 3.4 },
+  E: { arena: 13.5, halfF: 4.6, gap: 6, fire: 3.6, first: 3.4, step: 3.4 },
 };
 export const HIVE_ROOM = { inner: 2.9, outer: 9.4 };
 export const TRACK = { straight: 13, radius: 13, halfX: 27, halfZ: 19 };
@@ -99,7 +99,7 @@ function streetStation(stage: StageDef, index: number): Station {
     const reach = plan.halfF + plan.gap - 1.5;
     towers = [tower(kind, arena, reach, 1.5, 9, 1.45), { ...tower(kind, arena, -reach, 1.5, 9, -1.45), yaw: Math.PI }];
   } else {
-    towers = [kind === "cat" ? tower(kind, arena, plan.halfF + plan.gap + 1, 7.5, 7) : tower(kind, arena, plan.halfF + plan.gap, Math.max(3.6, stage.width - 0.6), 5.4)];
+    towers = [kind === "cat" ? tower(kind, arena, plan.halfF + plan.gap + 1, 7.5, 7) : tower(kind, arena, plan.halfF + plan.gap, Math.max(3.6, stage.width - 0.6), 7.4)];
   }
   const fire = { x: 0, z: past - plan.fire };
   const slots = [-1, 1, -1].map((side, slot): WindowSlot => {
@@ -116,7 +116,7 @@ function fieldStation(stage: StageDef, index: number, suns: TowerSpot[]): Statio
   const yaw = last ? 0 : yawTo(at, nearest);
   const arena: Arena = { x: at.x, z: at.z, halfA: last ? 7 : 4.4, halfF: last ? 5.5 : 4.4, yaw, kind: "box" };
   const fire = last ? { x: 0, z: 9 } : trackPoint(16 + index * 24 + 10);
-  const slots: WindowSlot[] = last ? [{ x: 0, z: 16, wallX: 0, wallZ: 20.4, y: 1.6, yaw: 0 }] : [];
+  const slots: WindowSlot[] = last ? [{ x: 0, z: 16, wallX: 0, wallZ: 20.4, y: 1.6, yaw: Math.PI }] : [];
   const towers = last ? suns : [{ ...nearest, yaw, kind: "sun" as const }];
   return { index, arena, towers, fire, slots, volunteer: last ? { x: 5, z: 3 } : trackPoint(16 + index * 24 - 8) };
 }
@@ -131,7 +131,7 @@ export function createLayout(stage: StageDef): Layout {
     return { spawn: { x: 0, z: 4, yaw: 0 }, end: { x: 0, z: -25 }, stations: [station], halfWidth: 13, posts: [], inside: (x, z) => Math.abs(x) < 12 && z < 7 && z > -27 };
   }
   if (stage.kind === "field") {
-    const suns = [{ x: 0, z: -27 }, { x: -34, z: 9 }, { x: 34, z: 9 }].map((at): TowerSpot => ({ ...at, kind: "sun", yaw: yawTo({ x: 0, z: 0 }, at), width: 5.4, height: 15 }));
+    const suns = [{ x: 0, z: -28 }, { x: -25, z: -25 }, { x: 25, z: -25 }].map((at): TowerSpot => ({ ...at, kind: "sun", yaw: yawTo({ x: 0, z: 0 }, at), width: 5.4, height: 15 }));
     const stations = stage.barrages.map((_, index) => fieldStation(stage, index, suns));
     return {
       spawn: trackPoint(0), end: { x: 0, z: 17 }, stations, halfWidth: TRACK.halfZ, posts: [],

@@ -138,7 +138,7 @@ export class Barrage {
     const speed = random.range(ROCKET.slowest, ROCKET.fastest) * (lonely ? 0.7 : 1), flight = far / speed, rain = focus.pattern === "rain";
     // Aim a little high, so that the drop on the way ends at the target.
     const lift = rain ? 0 : 0.5 * ROCKET.drop * flight;
-    pool.launch(rain ? KIND.rain : KIND.plain, from.x, from.y, from.z, (dx / far) * speed, (dy / far) * speed + lift, (dz / far) * speed, random.range(ROCKET.shortest, ROCKET.longest), worth);
+    pool.launch(rain ? KIND.rain : KIND.plain, from.x, from.y, from.z, (dx / far) * speed, (dy / far) * speed + lift, (dz / far) * speed, Math.max(flight + 0.35, random.range(ROCKET.shortest, ROCKET.longest)), worth);
   }
 
   private fireGold(pool: RocketPool): void {
