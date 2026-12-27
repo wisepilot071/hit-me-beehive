@@ -64,6 +64,7 @@ export class StageView {
   private lampGoal = 1;
   private readonly before = new THREE.Vector3();
   private readonly horizon: WindowPanes | null;
+  private inside = false;
 
   constructor(readonly state: RouteState, private quality: Quality, dress: Dress, lit: readonly string[]) {
     const { stage, layout } = state, palette = PALETTES[stage.id], { scene } = this;
@@ -175,6 +176,12 @@ export class StageView {
     }
   }
 
+  /** Hides what would stand right in front of the player's eyes when they look through the visor. */
+  lookThrough(inside: boolean): void {
+    this.inside = inside;
+    this.cast.first(inside);
+  }
+
   /** The first hit: the dark town appears behind the temple. */
   showTown(): void { if (this.horizon) this.horizon.group.visible = true; }
 
@@ -230,7 +237,7 @@ export class StageView {
     group.position.set(at.x, chair.y - sink + Math.abs(Math.sin(time * speed * 1.55)) * 0.04 * Math.min(1, speed), at.z);
     group.rotation.set(group.rotation.x + (tipX + Math.sin(time * 2.1) * 0.006 * shake - group.rotation.x) * Math.min(1, dt * 4), chair.yaw, group.rotation.z + (tipZ + Math.sin(time * speed * 1.55) * 0.012 * shake + (chair.stumble > 0 ? 0.09 : 0) - group.rotation.z) * Math.min(1, dt * 4), "YXZ");
     model.rocketsInCage = state.stuck;
-    model.shouts = state.phase === "barrage" ? state.shoutsLeft : 3;
+    model.shouts = this.inside ? 0 : state.phase === "barrage" ? state.shoutsLeft : 3;
     model.update(dt);
   }
 

@@ -91,7 +91,7 @@ export class Session {
     view.update(slow, this.frozen > 0 ? 0 : share, calm);
     view.resize(app.layer.clientHeight * stage.renderer.getPixelRatio(), stage.camera.fov);
     camera.update(dt, state, view.at, calm);
-    view.cast.first(camera.inside);
+    view.lookThrough(camera.inside);
     visor.update(dt, camera.inside, state.body.visorStep);
     sound.update(state, dt, view.fire.level);
     hud.update(state, dt);

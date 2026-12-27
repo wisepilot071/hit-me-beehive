@@ -89,7 +89,7 @@ export class Puppets {
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012), hole * step(far, 0.3));
             float ember = hole * smoothstep(0.24, 0.3, far) * smoothstep(0.38, 0.32, far) * (0.5 + 0.5 * sin(uTime * 5.0 + lot * 40.0));
             paintGlow += vec3(1.3, 0.34, 0.05) * ember * step(2.5, vWear.x);
-            float flame = vWear.y * smoothstep(0.56, 0.8, texture2D(uGrain, vec2(vLocal.x * 0.5 + vLocal.z * 0.3, vLocal.y * 0.32 - uTime * 0.42)).b * 0.75 + 0.35 - vLocal.y * 0.12);
+            float flame = vWear.y * smoothstep(0.56, 0.8, texture2D(uGrain, vec2(vLocal.x * 0.5 + vLocal.z * 0.3, vLocal.y * 0.32 - uTime * 0.42)).b * 0.95 + 0.14 - vLocal.y * 0.16);
             paintGlow += mix(vec3(1.9, 0.5, 0.06), vec3(2.2, 1.3, 0.3), flame) * flame * 0.75;`,
         } : {}),
       });
