@@ -39,7 +39,7 @@ export class Decals {
             // Stand in the inner ring. The outer one closes on it at the moment the fire lands.
             float home = smoothstep(0.05, 0.0, abs(far - 0.5 + rough * 0.03)), closing = smoothstep(0.045, 0.0, abs(far - mix(0.97, 0.5, part)));
             float fill = step(far, 0.5) * (0.22 + 0.4 * part), arrows = step(0.62, fract(angle * 1.2732)) * smoothstep(0.52, 0.56, far) * step(far, 0.56 + (1.0 - part) * 0.3);
-            color = mix(vec3(0.95, 0.2, 0.02), vec3(1.15, 0.46, 0.05), part); alpha = clamp(home + closing + fill + arrows * 0.3, 0.0, 1.0) * power;
+            color = mix(vec3(1.5, 0.12, 0.01), vec3(2.2, 0.5, 0.04), part); alpha = clamp(home + closing + fill + arrows * 0.3, 0.0, 1.0) * power;
           }
           else { float ring = smoothstep(0.05, 0.0, abs(far - 0.9)); color = vec3(0.3, 0.55, 1.5); alpha = (ring * (0.5 + 0.5 * sin(uTime * 18.0)) + soft * 0.4) * power; }
           if (alpha < 0.01) discard;

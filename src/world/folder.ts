@@ -6,8 +6,8 @@ export interface Fold {
   roll?: number;
   /** Light of its own, 0 to about 3. */
   glow?: number;
-  /** 1 is a tiled house wall, 2 is sheet metal. */
-  stuff?: 1 | 2;
+  /** 1 is a tiled house wall, 2 is sheet metal, 3 is glass. */
+  stuff?: 1 | 2 | 3;
   /** How crooked the corners are, in metres. */
   crook?: number;
   /** Size of the top compared with the foot, for tapered shapes. */

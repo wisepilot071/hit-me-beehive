@@ -75,7 +75,7 @@ export class Lamps {
     const matrix = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
     lamps.forEach((lamp, index) => {
       const size = lamp.size ?? 1, long = lamp.kind === "tube" ? 9 : 1;
-      mesh.setMatrixAt(index, matrix.compose(new THREE.Vector3(lamp.x, lamp.y, lamp.z), turn.setFromAxisAngle(up, lamp.kind === "tube" ? 0 : index * 1.7), new THREE.Vector3(size, size * (long > 1 ? 0.6 : 1), size * long)));
+      mesh.setMatrixAt(index, matrix.compose(new THREE.Vector3(lamp.x, lamp.y, lamp.z), turn.setFromAxisAngle(up, lamp.kind === "tube" ? 0 : Math.sin(index * 1.7) * 0.4 - Math.PI / 2), new THREE.Vector3(size, size * (long > 1 ? 0.6 : 1), size * long)));
     });
     mesh.frustumCulled = false;
     return mesh;

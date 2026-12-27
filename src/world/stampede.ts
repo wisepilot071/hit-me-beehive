@@ -100,8 +100,8 @@ export class Stampede {
       const fled = runner.mood === "flee", stands = runner.step < 0.3, hop = stands && (runner.mood === "cheer" || (runner.mood === "join" && storm)) ? Math.abs(Math.sin((clock.beat + index * 0.03) * Math.PI)) * 0.36 : 0;
       // Some throw their arms up, some shield the visor, some just run.
       const hands: Arms = runner.mood === "cheer" ? (stands ? "wave" : "rest") : fled ? (runner.fear < 0.4 ? "panic" : runner.fear < 0.62 ? "ears" : "rest") : storm ? (runner.fear < 0.5 ? "shield" : "wave") : "rest";
-      const burn = (fled && runner.fear > 0.8) || (storm && runner.mood === "join" && runner.fear > 0.72) ? 0.55 : 0;
-      this.people.pose(index, { x: runner.x, y: hop, z: runner.z, yaw: runner.yaw, walk: runner.phase, stride: runner.step, lean: runner.step * 0.26, crouch: fled && runner.fear > 0.8 ? 0.3 : storm && stands ? 0.18 : 0, arms: hands, wear: runner.fear * 1.9 + state.done * 0.12, burn, time: clock.time + runner.fear * 3 });
+      const burn = ((storm || state.done > 0) && fled && runner.fear > 0.8) || (storm && runner.mood === "join" && runner.fear > 0.72) ? 0.55 : 0;
+      this.people.pose(index, { x: runner.x, y: hop, z: runner.z, yaw: runner.yaw, walk: runner.phase, stride: runner.step, lean: runner.step * 0.26, crouch: fled && runner.fear > 0.8 ? 0.3 : storm && stands ? 0.18 : 0, arms: hands, wear: runner.fear * (state.done > 0 || storm ? 2.4 : 1.2), burn, time: clock.time + runner.fear * 3 });
       if (burn > 0) { const f = forward(runner.yaw); for (let tongue = 0; tongue < 2; tongue += 1) blaze.add(runner.x - f.x * 0.18, hop + 0.5 + tongue * 0.35, runner.z - f.z * 0.18, 0.6, 0.75 + tongue * 0.25, 0.75, index * 2 + tongue, -f.x * runner.step * 0.32, -f.z * runner.step * 0.32); }
     });
   }

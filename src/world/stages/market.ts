@@ -3,7 +3,7 @@ import { clutterFree, rows, stall, windowFrames, wires, word, type HouseLook, ty
 import type { StageBuilder } from "./scenery";
 
 const LOOK: HouseLook = {
-  walls: ["#3E3260", "#4A3A6A", "#34305A", "#54406A"], trim: "#2A2048", roof: "#241A3E", arcade: false, floors: [2, 3], lamp: "#FF3D9A",
+  walls: ["#6A6478", "#5C5870", "#767084", "#544E66"], trim: "#4A4658", roof: "#2A2634", arcade: false, floors: [2, 3], lamp: "#FF3D9A",
   shops: ["openLate", "juice", "songs", "lanterns", "tea", "rings", "sugar"], signs: ["neonPink", "neonCyan", "neonGold"],
 };
 

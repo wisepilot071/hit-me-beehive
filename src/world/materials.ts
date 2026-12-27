@@ -149,13 +149,14 @@ export function paint<T extends THREE.Material>(material: T, options: PaintOptio
 }
 
 /**
- * Everything that is built: plaster with rain stains and small tiles, metal shutters, wood. `stuff` 1 is a house wall, 2 is sheet metal.
+ * Everything that is built: plaster with rain stains and small tiles, metal shutters, wood. `stuff` 1 is a house wall, 2 is sheet metal, 3 is glass.
  */
 export const paperMaterial = (): THREE.Material => paint(surface({ vertexColors: true, flatShading: true }), {
   key: "built", scorch: true, vertexHead: "attribute float stuff; varying float vStuff;", vertexBody: "vStuff = stuff;", fragmentHead: "varying float vStuff; float builtRough; float builtBump;",
   fragmentBody: `
     builtRough = 0.9 - paintGrain.g * 0.16; builtBump = paintGrain.r * 0.0022;
-    if (vStuff > 1.5) { float ridge = sin(vWorld.y * 62.0); builtBump = ridge * 0.0035; builtRough = 0.42 + paintGrain.r * 0.3; diffuseColor.rgb *= 0.8 + ridge * 0.14; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.11, 0.045, 0.02), smoothstep(0.62, 0.8, paintBlot * 0.6 + paintGrain.b * 0.5) * 0.7); }
+    if (vStuff > 2.5) { diffuseColor.rgb *= 0.5; builtRough = 0.12; builtBump = paintBlot * 0.01; }
+    else if (vStuff > 1.5) { float ridge = sin(vWorld.y * 62.0); builtBump = ridge * 0.0035; builtRough = 0.42 + paintGrain.r * 0.3; diffuseColor.rgb *= 0.8 + ridge * 0.14; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.11, 0.045, 0.02), smoothstep(0.62, 0.8, paintBlot * 0.6 + paintGrain.b * 0.5) * 0.7); }
     else if (vStuff > 0.5 && paintSide.y < 0.5) {
       // Small glazed tiles with dark joints, and streaks where the rain runs down.
       vec2 tile = paintUv * vec2(8.0, 16.0), inside = abs(fract(tile) - 0.5); float fade = smoothstep(0.9, 0.2, max(fwidth(tile.x), fwidth(tile.y)));
@@ -165,7 +166,8 @@ export const paperMaterial = (): THREE.Material => paint(surface({ vertexColors:
       diffuseColor.rgb *= 1.0 - smoothstep(0.42, 0.75, drip) * 0.5 - smoothstep(0.5, 0.8, damp) * 0.25;
     }`,
   surface: "roughnessFactor = builtRough;",
-  normals: "normal = roughen(normal, builtBump);",
+  normals: `normal = roughen(normal, builtBump);
+    if (vStuff > 2.5) { vec3 seen = reflect(normalize(vWorld - cameraPosition), inverseTransformDirection(normal, viewMatrix)); paintGlow += uFireColor * uFire * (pow(max(dot(seen, normalize(uFireAt - vWorld)), 0.0), 9.0) * 1.5 + 0.05) + vec3(0.012, 0.016, 0.028); }`,
 });
 
 /** Fog for shaders written by hand, so that they fade like everything else. */

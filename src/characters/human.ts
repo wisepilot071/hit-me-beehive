@@ -98,7 +98,9 @@ export function humanShape(detail: number): THREE.BufferGeometry {
     body.ball(leg, 0.075, -0.055, 0.058, 0.075, 0.145, n(12), CLOTH.leather, shin, (x, y, z) => [x, Math.max(y, -0.9), z]);
     body.limb(arm, shoulder[1] + 0.03, elbow - 0.03, 0.088, 0.072, n(12), CLOTH.coat, upper, 0.09);
     body.limb(arm, elbow + 0.04, elbow - 0.22, 0.075, 0.062, n(12), CLOTH.coat, fore, 0.1);
-    body.ball(arm, elbow - 0.275, -0.006, 0.048, 0.066, 0.052, n(10), CLOTH.leather, fore);
+    // Cotton work gloves: a palm with fingers half closed, and a thumb.
+    body.ball(arm, elbow - 0.262, -0.006, 0.036, 0.05, 0.05, n(10), CLOTH.towel, fore);
+    if (detail > 0.7) { body.ball(arm, elbow - 0.315, -0.016, 0.03, 0.036, 0.04, n(8), CLOTH.towel, fore); body.ball(arm - side * 0.034, elbow - 0.27, -0.038, 0.014, 0.032, 0.016, n(7), CLOTH.towel, fore); }
   }
   // The towel: a thick wrap with an end that hangs over the chest and one down the back.
   body.tube([{ x: 0, y: 1.36, z: 0, rx: 0.19, rz: 0.16 }, { x: 0, y: 1.4, z: 0, rx: 0.19, rz: 0.166 }, { x: 0, y: 1.44, z: 0, rx: 0.156, rz: 0.146 }, { x: 0, y: 1.475, z: 0, rx: 0.12, rz: 0.12 }, { x: 0, y: 1.5, z: 0, rx: 0.08, rz: 0.08 }], n(20, 8), CLOTH.towel, BONE.trunk, 0.11, 4);

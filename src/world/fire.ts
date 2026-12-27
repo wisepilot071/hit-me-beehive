@@ -98,8 +98,8 @@ export class BarrageFire {
     while (this.puffs >= 1) {
       this.puffs -= 1;
       const { spot } = live[Math.floor(random() * live.length)]!, r = right(spot.yaw), f = forward(spot.yaw), across = (random() - 0.5) * Math.min(spot.width, 10);
-      if (random() < 0.45) smoke.puff(spot.x + r.x * across - f.x * 1.2, 1 + random() * spot.height * 0.8, spot.z + r.z * across - f.z * 1.2, -f.x * 2.2 + (random() - 0.5), 0.5 + random() * 0.8, -f.z * 2.2 + (random() - 0.5), 2.6 + random() * 2.2, 3.2, 0.42);
-      else smoke.puff(chair.x + (random() - 0.5) * 13, 0.4 + random() * 1.4, chair.z + (random() - 0.5) * 14 - 2, (random() - 0.5) * 0.8, 0.35 + random() * 0.5, (random() - 0.5) * 0.8, 1.8 + random() * 2, 3.6, 0.3);
+      if (random() < 0.45) smoke.puff(spot.x + r.x * across - f.x * 1.2, 1 + random() * spot.height * 0.8, spot.z + r.z * across - f.z * 1.2, -f.x * 2.2 + (random() - 0.5), 0.5 + random() * 0.8, -f.z * 2.2 + (random() - 0.5), 2.8 + random() * 2.8, 3.8, 0.62);
+      else smoke.puff(chair.x + (random() - 0.5) * 13, 0.4 + random() * 1.4, chair.z + (random() - 0.5) * 14 - 2, (random() - 0.5) * 0.8, 0.35 + random() * 0.5, (random() - 0.5) * 0.8, 1.8 + random() * 2.2, 3.8, 0.38);
       if (part === "climax") { const x = chair.x + (random() - 0.5) * 11, z = chair.z + (random() - 0.5) * 12; sparks.burst(x, 0.1, z, 7, 5, 0, 0.8, 0); ash.add(x, z, 0.2, 0.8); }
     }
   }

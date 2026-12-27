@@ -244,7 +244,7 @@ export class StageView {
     this.trinkets.update(state, this.decals, dt);
     this.decals.end();
     this.ring.mesh.position.set(at.x, 0.27, at.z);
-    this.ring.update(dt, beat % 1, loud && state.stage.id !== "temple" ? (phase === "barrage" || state.volunteer || state.coughs.length ? 1 : 0.35) : 0, (beatWindow(state) * clock.bpm) / 60, (state.chain - 1) / 2);
+    this.ring.update(dt, beat % 1, loud && state.stage.id !== "temple" ? (phase === "barrage" ? 0.55 : state.volunteer || state.coughs.length ? 1 : 0.35) : 0, (beatWindow(state) * clock.bpm) / 60, (state.chain - 1) / 2);
     this.mists.update(state, dt);
     this.panes.update(dt);
     this.rockets.update(state.pool);
