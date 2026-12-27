@@ -60,6 +60,9 @@ export interface Cough { x: number; y: number; z: number; bearer: number; beats:
 export interface Watcher extends Spot { y: number; stare: number; wait: number }
 export interface Fever extends Spot { radius: number }
 
+/** Where a new try starts, and what it keeps: the barrages done, the luck, the rockets and the best chain up to that fire. */
+export interface Checkpoint { done: number; banked: number; hits?: number; chain?: number }
+
 export interface OpenWindow { family: string; price: number; slot: number; lit: boolean }
 
 export interface RouteState {
@@ -99,8 +102,11 @@ export interface RouteState {
   fallsAt: number;
   gifts: OwnedGift[];
   sparePole: boolean;
+  /** True once a bearer has dropped out on this route. */
+  lost: boolean;
   fortune: FortuneId | null;
-  golden: boolean;
+  /** Golden rockets caught since the last fire. */
+  golden: number;
   scraps: (Spot & { taken: boolean })[];
   clutter: Clutter[];
   cat: Spot & { found: boolean };

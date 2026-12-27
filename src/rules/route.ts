@@ -16,7 +16,7 @@ import { createLayout } from "./layout";
 import { bank, createPurse, spill } from "./luck";
 import { RocketPool } from "./rockets";
 import { clearMist, gather, stepSickness } from "./sickness";
-import { hasGift, isPair, type Command, type OwnedGift, type Phase, type RouteEvent, type RouteState } from "./state";
+import { hasGift, isPair, type Checkpoint, type Command, type OwnedGift, type Phase, type RouteEvent, type RouteState } from "./state";
 import { drawEnvelope, hasFire, hideCat, layClutter, layScraps, openWindows, stepTown, type RouteStateEnvelope } from "./town";
 
 export interface RouteOptions {
@@ -28,24 +28,27 @@ export interface RouteOptions {
   fortune?: FortuneId | null;
   helps?: number;
   /** Start again from the fire after this many barrages, with this much banked luck. */
-  from?: { done: number; banked: number };
+  from?: Checkpoint;
   catFound?: boolean;
   keepsakes?: boolean;
-  /** Bounces by itself, for players who cannot tap in rhythm. */
-  rhythm?: boolean;
 }
+
+const ENVELOPE_PAUSE = 2.4;
 
 /** One run through one stage. No drawing, no sound: tests and bots play exactly the same game as people do. */
 export class Route {
   readonly state: RouteState;
   private readonly met = new Map<string, number>();
   private envelope: RouteStateEnvelope;
-  /** What the last fire kept, for a new try. */
-  checkpoint: { done: number; banked: number };
+  private unopened = 0;
+  private pause = 0;
+  /** Bounces by itself, for players who cannot tap in rhythm. May change during a route. */
+  rhythm = false;
+  checkpoint: Checkpoint;
 
   constructor(readonly options: RouteOptions) {
     const stage = STAGES[options.stage], mode = MODES[options.mode], random = createRandom(options.seed), layout = createLayout(stage);
-    const from = options.from ?? { done: 0, banked: 0 }, last = layout.stations[from.done - 1], spawn = last ? { ...last.fire, yaw: 0 } : layout.spawn;
+    const from: Checkpoint = options.from ?? { done: 0, banked: 0 }, last = layout.stations[from.done - 1], spawn = last ? { ...last.fire, yaw: 0 } : layout.spawn;
     const gifts: OwnedGift[] = (options.gifts ?? []).map((gift) => ({ ...gift, left: 0 }));
     this.checkpoint = { ...from };
     this.envelope = { last: null, keepsakes: options.keepsakes ?? true, pair: gifts.some((gift) => gift.id === "boat"), choice: null };
@@ -53,13 +56,15 @@ export class Route {
       stage, mode, layout, random, seed: options.seed, clock: createBeatClock(stage.bpm), pool: new RocketPool(), body: createBody(mode.bearers),
       purse: createPurse(from.banked), events: [], phase: "walk", phaseTime: 0, silence: 0, station: from.done, done: from.done, barrage: null,
       chair: { x: spawn.x, z: spawn.z, yaw: spawn.yaw, vx: 0, vz: 0, hop: 0, y: 0, turned: false, stumble: 0, slowed: false },
-      chain: 1, bestChain: 1, hits: 0, stuck: 0, hitsThisStep: 0, shoutsLeft: SHOUT.perBarrage, shouting: 0, extraShouts: 0, sureBeats: 0, forgiven: false,
-      lastBeat: -1, courting: 0, volunteer: null, falls: 0, fallsAt: 0, gifts, sparePole: true, fortune: options.fortune ?? null, golden: false,
-      scraps: layScraps(stage, layout, random), clutter: layClutter(stage, layout, random), cat: { ...hideCat(stage, layout, random), found: options.catFound ?? false },
+      chain: 1, bestChain: from.chain ?? 1, hits: from.hits ?? 0, stuck: 0, hitsThisStep: 0, shoutsLeft: SHOUT.perBarrage, shouting: 0, extraShouts: 0, sureBeats: 0, forgiven: false,
+      lastBeat: -1, courting: 0, volunteer: null, falls: 0, fallsAt: 0, gifts, sparePole: true, lost: false, fortune: options.fortune ?? null, golden: 0,
+      scraps: layScraps(stage, layout, random), clutter: layClutter(stage, layout, random), cat: { ...hideCat(stage, layout, random), found: options.stage === "night" || (options.catFound ?? false) },
       duds: [], dudPause: 0, boards: [], boardTimes: [], damps: [], coughs: [], watcher: null, fever: null, dwell: 0, dwellAt: "",
       banked: true, open: [], dark: darkWindows(options.stage, options.lit ?? [], mode.prices), woke: [], helps: options.helps ?? 0, secondBlast: 0, endless: options.stage === "night", waves: 0,
     };
     refillGifts(this.state);
+    // A new try starts at the fire, and the windows beside it are still waiting.
+    if (last) { this.state.station = from.done - 1; openWindows(this.state, this.met); this.state.station = from.done; }
   }
 
   /** Two envelopes to pick from, when the Paper Boat is aboard. The game waits for `pickEnvelope`. */
@@ -86,7 +91,7 @@ export class Route {
     state.phaseTime += dt;
     state.hitsThisStep = 0;
     if (clock.step(dt)) state.events.push({ type: "beat", beat: Math.floor(clock.beat + 1e-6) });
-    const beatNow = this.options.rhythm === true && Math.abs(clock.offset) < dt * 0.75;
+    const beatNow = this.rhythm && Math.abs(clock.offset) < dt * 0.75;
     state.chair.turned = wish.turn && state.phase !== "lifted";
     if (wish.bounce || beatNow) bounce(state);
     if (wish.shout) this.shout();
@@ -155,9 +160,12 @@ export class Route {
   private walk(dt: number): void {
     const { state } = this, { chair, layout } = state;
     if (stepTown(state, dt)) {
-      this.checkpoint = { done: state.done, banked: state.purse.banked };
-      if (state.golden) { state.golden = false; this.envelope = drawEnvelope(state, this.envelope); }
+      this.checkpoint = { done: state.done, banked: state.purse.banked, hits: state.hits, chain: state.bestChain };
+      this.unopened += state.golden;
+      state.golden = 0;
     }
+    this.openEnvelopes(dt);
+    this.keepBooks();
     const place = layout.stations[state.done];
     if (!place) {
       const home = state.stage.kind === "street" || state.open.every((entry) => entry.lit);
@@ -167,6 +175,21 @@ export class Route {
     const { arena } = place;
     const reached = state.stage.kind === "street" ? chair.z < arena.z + (arena.kind === "ring" ? 6.4 : arena.yaw === 0 ? arena.halfF * 0.55 : 1.5) : distance(chair, arena) < 2.6;
     if (reached || state.endless) this.light();
+  }
+
+  /** One envelope after the other, with time to read each. */
+  private openEnvelopes(dt: number): void {
+    this.pause = Math.max(0, this.pause - dt);
+    if (this.unopened === 0 || this.pause > 0 || this.envelope.choice) return;
+    this.unopened -= 1;
+    this.pause = ENVELOPE_PAUSE;
+    this.envelope = drawEnvelope(this.state, this.envelope);
+  }
+
+  /** Luck that was spent stays spent after a new try, and luck won at the fire is kept. */
+  private keepBooks(): void {
+    const { state, checkpoint } = this;
+    if (state.banked) checkpoint.banked = state.done === checkpoint.done ? state.purse.banked : Math.min(checkpoint.banked, state.purse.banked);
   }
 
   /** The fuse is lit. */
@@ -242,7 +265,8 @@ export class Route {
     const { state } = this;
     if (state.endless) {
       state.waves += 1;
-      if (state.golden) { state.golden = false; this.envelope = drawEnvelope(state, { ...this.envelope, pair: false }); }
+      this.unopened += state.golden;
+      state.golden = 0;
       this.enter("walk");
       return;
     }

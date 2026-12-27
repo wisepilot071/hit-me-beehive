@@ -11,6 +11,7 @@ import { shareScreen } from "../ui/share";
 import { modeScreen, noticeScreen, setupScreen, titleScreen } from "../ui/start";
 import { TitleScene } from "../ui/titleScene";
 import { button, el, sheet } from "../ui/dom";
+import type { Checkpoint } from "../rules/state";
 import { dareLink, readDare, type Dare } from "./dare";
 import { createRandom, seedFrom } from "./random";
 import { Session, type App, type RunReport } from "./session";
@@ -85,24 +86,23 @@ export class Flow {
       const now: StageId = stage;
       stage = null;
       const { fortune, gifts } = await this.prepare(now);
-      let seed = this.random.int(1e9), from: { done: number; banked: number } | undefined, report: RunReport, hits = 0;
+      const seed = this.random.int(1e9);
+      let from: Checkpoint | undefined, report: RunReport;
       const before = save.data.marks[now];
       for (;;) {
         report = await this.play({ stage: now, seed, gifts, fortune, ...(from ? { from } : {}) });
-        hits += report.hits;
-        if (report.way === "restart") { from = undefined; hits = 0; continue; }
+        if (report.way === "restart") { from = undefined; continue; }
         if (report.way !== "over") break;
         this.stand(0);
-        const answer = await resultScreen(screens, { stage: now, failed: true, windows: 0, total: 0, hits, chain: report.chain, best: { hits: false, chain: false }, next: null }, () => sound.click("stamp"), async () => {});
+        const answer = await resultScreen(screens, { stage: now, failed: true, windows: 0, total: 0, hits: report.hits, chain: report.chain, best: { hits: false, chain: false }, next: null }, () => sound.click("stamp"), async () => {});
         if (answer !== "retry") return;
         from = report.checkpoint;
-        seed += 1;
       }
       if (report.way !== "done") return;
       this.stand(0);
-      if (now === "finale") { await this.ending(report, hits); return; }
+      if (now === "finale") { await this.ending(report, seed); return; }
       const marks = save.data.marks[now]!, next: StageId | null = RUN[RUN.indexOf(now) + 1] ?? null, total = { temple: 1, A: 5, B: 6, C: 7, D: 7, E: 8, finale: 1, night: 0 }[now];
-      const answer = await resultScreen(screens, { stage: now, failed: false, windows: marks.windows, total, hits, chain: report.chain, best: { hits: hits > (before?.hits ?? Infinity), chain: report.chain > (before?.chain ?? Infinity) }, next }, () => sound.click("stamp"), () => this.share(report, hits, dareLink({ stage: now, mode: save.data.mode, seed, score: hits })));
+      const answer = await resultScreen(screens, { stage: now, failed: false, windows: marks.windows, total, hits: report.hits, chain: report.chain, best: { hits: report.hits > (before?.hits ?? Infinity), chain: report.chain > (before?.chain ?? Infinity) }, next }, () => sound.click("stamp"), () => this.share(report, report.hits, dareLink({ stage: now, mode: save.data.mode, seed, score: report.hits })));
       if (answer === "next") stage = next;
     }
   }
@@ -132,10 +132,10 @@ export class Flow {
     return shareScreen(screens, { dress: save.data.dress, hits, windows: save.data.windows.length, visor: report.visor, wear: report.wear, link });
   }
 
-  private async ending(report: RunReport, hits: number): Promise<void> {
+  private async ending(report: RunReport, seed: number): Promise<void> {
     const { screens, save, sound } = this.app, lit = save.data.windows.length;
     sound.cheer();
-    await endingScreen(screens, endingFor(lit, TOTAL_WINDOWS), lit, () => this.share(report, Math.max(hits, save.data.hits), dareLink({ stage: "finale", mode: save.data.mode, seed: 1885, score: hits })));
+    await endingScreen(screens, endingFor(lit, TOTAL_WINDOWS), lit, () => this.share(report, Math.max(report.hits, save.data.hits), dareLink({ stage: "finale", mode: save.data.mode, seed, score: report.hits })));
   }
 
   private async night(seed: number): Promise<void> {
@@ -159,12 +159,11 @@ export class Flow {
 
   /** A friend's barrage: the same seed and mode. Opening one earns the Good Neighbour cape. */
   private async playDare(dare: Dare): Promise<void> {
-    const { save, screens, sound } = this.app, { mode } = save.data;
+    const { save, screens, sound } = this.app;
     save.data.neighbour = true;
-    save.data.mode = dare.mode;
-    const report = await this.play({ stage: dare.stage, seed: dare.seed, gifts: [], fortune: null });
-    save.data.mode = mode;
     save.write();
+    let report: RunReport;
+    do report = await this.play({ stage: dare.stage, mode: dare.mode, seed: dare.seed, gifts: [], fortune: null }); while (report.way === "restart");
     this.stand(0);
     if (report.way === "done" || report.way === "over") {
       await screens.show<void>("dare", (done) => [sheet("dare-sheet", el("h2", null, report.hits > dare.score ? TEXT.result.newBest : TEXT.night.over), el("p", null, say(TEXT.title.dareResult, { mine: report.hits.toLocaleString("en"), score: dare.score.toLocaleString("en") })), button(TEXT.title.dareSkip, () => { sound.click(); done(); }))]);

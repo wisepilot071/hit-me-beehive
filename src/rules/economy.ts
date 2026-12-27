@@ -36,9 +36,9 @@ export function offerGifts(stage: StageId, owned: readonly GiftId[], lastUsed: r
   add(owned.at(-1), false, { fresh: true });
   const rest = owned.filter((id) => fits(id)), unused = rest.filter((id) => !lastUsed.includes(id));
   if (rest.length > 0) add(random.pick(unused.length > 0 ? unused : rest), false);
-  for (const id of LENDABLE) add(id, true);
-  // An owned gift that is left over still beats an empty place on the cloth.
+  // What the player owns always comes before a weaker version on loan.
   for (const id of owned) add(id, false);
+  for (const id of LENDABLE) if (!owned.includes(id)) add(id, true);
   return offers;
 }
 

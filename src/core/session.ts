@@ -3,13 +3,15 @@ import type { FollowCamera } from "../camera/follow";
 import type { VisorOverlay } from "../camera/visor";
 import type { Sound } from "../audio/sound";
 import { FAMILIES, familiesOf } from "../data/families";
+import type { ModeId } from "../data/difficulty";
 import type { FortuneId, GiftId } from "../data/gifts";
 import { FAMILY_TEXT, say, TEXT } from "../data/text";
 import type { StageId } from "../data/stages";
 import type { Input } from "../kit/input";
 import type { Stage } from "../kit/stage";
 import { Route } from "../rules/route";
-import type { RouteEvent } from "../rules/state";
+import { meiGift } from "../rules/giftbox";
+import type { Checkpoint, RouteEvent } from "../rules/state";
 import type { Screens } from "../ui/dom";
 import { envelopeScreen, envelopeText, meiScreen, PlayScreen } from "../ui/play";
 import { pauseScreen } from "../ui/settings";
@@ -19,9 +21,9 @@ import type { Save } from "./save";
 
 export interface App { stage: Stage; save: Save; sound: Sound; input: Input; screens: Screens; layer: HTMLElement; camera: FollowCamera; visor: VisorOverlay; settings(): Promise<void> }
 
-export interface RunRequest { stage: StageId; seed: number; gifts: { id: GiftId; lent: boolean }[]; fortune: FortuneId | null; from?: { done: number; banked: number } }
+export interface RunRequest { stage: StageId; seed: number; gifts: { id: GiftId; lent: boolean }[]; fortune: FortuneId | null; from?: Checkpoint; mode?: ModeId }
 
-export interface RunReport { stage: StageId; way: "done" | "over" | "restart" | "leave"; hits: number; chain: number; woke: string[]; waves: number; visor: number; wear: number; checkpoint: { done: number; banked: number } }
+export interface RunReport { stage: StageId; way: "done" | "over" | "restart" | "leave"; hits: number; chain: number; woke: string[]; waves: number; visor: number; wear: number; checkpoint: Checkpoint }
 
 const FIRST_HIT_PAUSE = 0.4;
 
@@ -34,14 +36,15 @@ export class Session {
   private readonly spot = new THREE.Vector3();
   private frozen = 0;
   private waiting = false;
+  private ended = false;
   private first: boolean;
   private finish!: (report: RunReport) => void;
 
   constructor(private readonly app: App, private readonly request: RunRequest) {
     const { save, stage, layer, input } = app, { data } = save;
     this.route = new Route({
-      stage: request.stage, mode: data.mode, seed: request.seed, lit: data.windows, gifts: request.gifts, fortune: request.fortune, helps: Math.min(6, Math.floor(data.windows.length / 5)),
-      catFound: data.cats.includes(request.stage), keepsakes: !data.keepsake, rhythm: data.settings.rhythm, ...(request.from ? { from: request.from } : {}),
+      stage: request.stage, mode: request.mode ?? data.mode, seed: request.seed, lit: data.windows, gifts: request.gifts, fortune: request.fortune, helps: Math.min(6, Math.floor(data.windows.length / 5)),
+      catFound: data.cats.includes(request.stage), keepsakes: !data.keepsake, ...(request.from ? { from: request.from } : {}),
     });
     this.view = new StageView(this.route.state, stage.quality, data.dress, data.windows);
     this.hud = new PlayScreen(layer, input, () => void this.pause());
@@ -62,7 +65,7 @@ export class Session {
     stage.onFrame = (dt, share) => this.frame(dt, share);
     input.active = true;
     input.toggleTurn = app.save.data.settings.toggle;
-    input.read();
+    input.clear();
     camera.inside = false;
     camera.snap();
     sound.start();
@@ -79,6 +82,7 @@ export class Session {
     const command = input.read();
     if (this.waiting || this.route.state.phase === "over" || this.route.state.phase === "done") return;
     if (this.frozen > 0) { this.frozen -= dt; return; }
+    this.route.rhythm = this.app.save.data.settings.rhythm;
     this.route.step(dt, command);
     for (const event of this.route.drain()) this.hear(event);
     if (this.route.envelopes) void this.pickEnvelope();
@@ -86,16 +90,17 @@ export class Session {
 
   private frame(dt: number, share: number): void {
     const { app, view, route, hud } = this, { stage, camera, save, sound, visor, input } = app, { state } = route, calm = save.data.settings.calm;
-    const slow = this.frozen > 0 ? 0 : dt;
+    // While the game waits, the picture stands still as well and no lesson runs out.
+    const still = stage.paused || this.waiting, slow = still || this.frozen > 0 ? 0 : dt;
     if (this.first && camera.inside && !visor.busy) { this.first = false; camera.inside = false; }
-    view.update(slow, this.frozen > 0 ? 0 : share, calm);
+    view.update(slow, slow === 0 ? 0 : share, calm);
     view.resize(app.layer.clientHeight * stage.renderer.getPixelRatio(), stage.camera.fov);
     camera.update(dt, state, view.at, calm);
     view.lookThrough(camera.inside);
     visor.update(dt, camera.inside, state.body.visorStep);
     sound.update(state, dt, view.fire.level);
     hud.update(state, dt);
-    hud.setLesson(visor.busy ? null : this.teacher.update(state, dt, input.touch));
+    hud.setLesson(visor.busy ? null : this.teacher.update(state, still ? 0 : dt, input.touch));
     hud.setPrices(state, (slot) => this.project(slot));
   }
 
@@ -126,7 +131,7 @@ export class Session {
       case "cat": save.add("cats", state.stage.id); save.write(); hud.note(say(TEXT.play.cat, { found: data.cats.length })); break;
       case "pair": if (save.add("pairs", event.pair)) { save.write(); hud.note(TEXT.pairs[event.pair], TEXT.pairs.found, true); } break;
       case "envelope":
-        if (event.envelope === "cat") data.catHint = state.cat.found ? data.catHint : state.stage.id;
+        if (event.envelope === "cat" && !state.cat.found) data.catHint = state.stage.id;
         if (event.envelope === "keepsake") data.keepsake = true;
         save.write();
         hud.note(TEXT.envelope.open, envelopeText(event.envelope), true);
@@ -169,13 +174,14 @@ export class Session {
   }
 
   private async meiOffers(): Promise<void> {
-    const gift: GiftId = this.route.state.gifts.some((entry) => entry.id === "towel" || entry.id === "belt" || entry.id === "sausage") ? "coat" : "towel";
-    if (await this.hold(() => meiScreen(this.app.screens, gift))) this.route.lend(gift);
+    const gift = meiGift(this.route.state);
+    if (gift && await this.hold(() => meiScreen(this.app.screens, gift))) this.route.lend(gift);
   }
 
   /** Opens the pause sheet: on Escape, on the button, and when the player looks at another tab. */
   async pause(): Promise<void> {
-    if (this.waiting || !this.app.input.active) return;
+    // Once a run is decided its timer is already ticking, and a sheet on top of the result would only confuse.
+    if (this.waiting || this.ended || !this.app.input.active || ["over", "done"].includes(this.route.state.phase)) return;
     const { stage, sound, settings, screens } = this.app;
     stage.paused = true;
     sound.pause(true);
@@ -186,11 +192,13 @@ export class Session {
   }
 
   private end(way: RunReport["way"]): void {
+    if (this.ended) return;
+    this.ended = true;
     const { app, route, view, hud } = this, { state } = route, { save, input, visor, stage } = app, { data } = save;
     stage.onStep = stage.onFrame = stage.onLevel = null;
     input.active = false;
     app.sound.start();
-    visor.update(0, false, 0);
+    visor.reset();
     hud.remove();
     if (way === "done" && !state.endless) {
       const before = data.marks[state.stage.id];

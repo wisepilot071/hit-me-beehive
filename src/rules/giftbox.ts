@@ -1,5 +1,4 @@
-import type { EnvelopeId } from "../data/gifts";
-import { GIFT_POWER, GIFTS } from "../data/gifts";
+import { GIFT_POWER, GIFTS, LENDABLE, type EnvelopeId, type GiftId } from "../data/gifts";
 import { GOLDEN } from "../data/tuning";
 import { dowse, emptyPole, fillPole, mendCoat, mendVisor } from "./damage";
 import { freeHits } from "./hits";
@@ -42,7 +41,7 @@ export function stepBlast(state: RouteState, dt: number): void {
 
 /** A fifth bearer walks beside the chair and steps in at once, one time per route. */
 export function stepSparePole(state: RouteState): void {
-  if (!state.sparePole || !hasGift(state, "pole")) return;
+  if (!state.sparePole || !state.lost || !hasGift(state, "pole")) return;
   const place = emptyPole(state.body);
   if (place < 0) return;
   fillPole(state.body, place);
@@ -60,12 +59,20 @@ export function refillBetweenWaves(state: RouteState): void {
 }
 
 export function applyEnvelope(state: RouteState, envelope: EnvelopeId): void {
-  if (envelope === "luck") state.purse.banked += Math.round(GOLDEN.hits * 2 * state.mode.luck);
+  // In the endless night there is nothing to buy, so luck counts as rockets instead.
+  if (envelope === "luck" && state.endless) freeHits(state, GOLDEN.hits);
+  else if (envelope === "luck") state.purse.banked += Math.round(GOLDEN.hits * 2 * state.mode.luck);
   if (envelope === "voice") state.extraShouts += 1;
   if (envelope === "water") { dowse(state.body); mendCoat(state.body); }
   if (envelope === "glass") mendVisor(state.body);
   if (envelope === "feet") state.sureBeats = 5;
   state.events.push({ type: "envelope", envelope });
+}
+
+/** What Auntie Mei can offer after two falls: something that is not aboard yet, and never a second "press Q" gift. */
+export function meiGift(state: RouteState): GiftId | null {
+  const pressed = state.gifts.some((gift) => GIFTS[gift.id].use === "press");
+  return LENDABLE.find((id) => !hasGift(state, id) && !(GIFTS[id].use === "press" && pressed)) ?? null;
 }
 
 const HELPS = ["towel", "coat", "visor", "shout", "pole", "luck"] as const;

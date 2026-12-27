@@ -18,7 +18,7 @@ export function limits(state: RouteState): DamageLimits {
 export function hurtCoat(state: RouteState, bearer: number, amount: number): void {
   const coat = state.body.coats[bearer]!, before = coat.step;
   if (!coat.up) return;
-  if (wearCoat(coat, amount, limits(state))) state.events.push({ type: "coat", bearer, out: true });
+  if (wearCoat(coat, amount, limits(state))) { state.lost = true; state.events.push({ type: "coat", bearer, out: true }); }
   else if (coat.step !== before) state.events.push({ type: "coat", bearer, out: false });
 }
 
@@ -47,7 +47,7 @@ export function takeHit(state: RouteState, index: number): void {
   const kind = pool.kind[index]!, worth = pool.worth[index]!;
   if (kind === KIND.gold) {
     pool.remove(index);
-    state.golden = true;
+    state.golden += 1;
     if (state.barrage) state.barrage.goldTarget = null;
     state.events.push({ type: "gold" });
     return;

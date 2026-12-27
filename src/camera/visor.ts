@@ -16,6 +16,9 @@ export class VisorOverlay {
   /** The first picture of the game: a gloved hand wipes the soot off the pane. */
   wipe(): void { this.wiping = 0; this.drawn = ""; }
 
+  /** Takes the visor away at once, also in the middle of the wipe. */
+  reset(): void { this.wiping = -1; this.update(0, false, 0); }
+
   get busy(): boolean { return this.wiping >= 0; }
 
   update(dt: number, shown: boolean, damage: number): void {

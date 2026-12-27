@@ -14,9 +14,10 @@
 - **Rules:** the luck formula, the chain, coats and visor, the beat, falls and checkpoints, all seven fortunes.
 - **Fairness:** every arena, fire and window can be reached. The gift cloth always shows exactly three gifts and never two "press Q" gifts. Envelopes are never idle.
 - **Repeatable luck:** the same seed gives the same barrage.
+- **New tries:** spent luck stays spent, and nothing earned before the fire is lost.
 - **Language:** no character outside plain English text in the words or anywhere in the source.
 - **Flash safety:** the guard is tested against random strobes. The browser test then measures the finished picture of three of the loudest barrages, and allows at most three flashes in any second.
-- **Browser:** a new player gets hit, wakes a window and reaches the next route by keyboard. Progress survives a reload. The game works when saving is blocked. Challenge links work, and broken ones are ignored.
+- **Browser:** a new player gets hit, wakes a window and reaches the next route by keyboard. Progress survives a reload. The game works when saving is blocked. Challenge links work, and broken ones are ignored. Pausing at the last moment cannot freeze a new try, held keys survive loading, a gamepad works in the menus, and a browser without 3D gets a clear message.
 
 ## Balance
 

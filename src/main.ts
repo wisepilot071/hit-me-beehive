@@ -3,7 +3,7 @@ import { Sound } from "./audio/sound";
 import { createFollowCamera } from "./camera/follow";
 import { VisorOverlay } from "./camera/visor";
 import { Flow } from "./core/flow";
-import { firstLevel } from "./core/quality";
+import { firstLevel, type QualityChoice } from "./core/quality";
 import { Save } from "./core/save";
 import type { App } from "./core/session";
 import { createInput } from "./kit/input";
@@ -32,13 +32,14 @@ const stage = openStage();
 root.prepend(stage.canvas);
 const screens = new Screens(layer), sound = new Sound(), input = createInput(root), visor = new VisorOverlay(root);
 
+let quality: QualityChoice = "auto";
 function apply(): void {
   const { settings } = save.data;
   sound.volumes(settings.music, settings.effects);
   document.documentElement.classList.toggle("large", settings.large);
   root.classList.toggle("left-hand", settings.left);
   input.toggleTurn = settings.toggle;
-  if (settings.quality !== "auto") stage.setLevel(firstLevel(settings.quality), true);
+  if (settings.quality !== quality) { quality = settings.quality; stage.setLevel(firstLevel(quality), quality !== "auto"); }
 }
 apply();
 
@@ -48,6 +49,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) void flow.session?.pause();
   sound.pause(document.hidden || stage.paused);
 });
+for (const gesture of ["pointerup", "touchend", "click", "keydown"]) addEventListener(gesture, () => { if (!stage.paused) sound.unlock(); });
 connectMenus(layer, input);
 stage.start();
 // The browser test reads the state of the game from here. Nothing in the game uses it.

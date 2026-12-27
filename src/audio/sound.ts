@@ -39,7 +39,18 @@ export class Sound {
 
   pause(on: boolean): void { if (this.mixer) void (on ? this.mixer.context.suspend() : this.mixer.context.resume()); }
 
-  start(): void { this.half = -1; this.hushed = false; this.mixer?.hush(false); this.mixer?.muffle(0); }
+  /** Browsers on phones allow sound only when a finger lifts, so every gesture tries again until it works. */
+  unlock(): void { if (!this.mixer || this.mixer.context.state === "suspended") this.wake(); }
+
+  /** Ends every lasting sound: the roar, the fire, the breathing and the ringing. */
+  start(): void {
+    this.half = -1;
+    this.hushed = false;
+    if (!this.mixer) return;
+    this.mixer.hush(false);
+    this.mixer.muffle(0);
+    this.crowd.update(0, 0, 0, 0, 0);
+  }
 
   /** Small sounds of the menus. */
   click(kind: "tap" | "stamp" | "stick" | "crack" | "paper" = "tap"): void {
@@ -54,7 +65,7 @@ export class Sound {
 
   whistle(): void { if (this.mixer) this.rockets.whistle(0.12, 0.8, 0.8); }
 
-  cheer(): void { if (this.mixer) { gong(this.mixer, this.mixer.context.currentTime, 0.2); this.crowd.update(0.6, 1, 0, 0, 0); } }
+  cheer(): void { if (this.mixer) { gong(this.mixer, this.mixer.context.currentTime, 0.2); this.crowd.update(0.6, 1, 0, 0, 0); setTimeout(() => this.crowd.update(0, 0, 0, 0, 0), 4200); } }
 
   handle(event: RouteEvent, state: RouteState): void {
     const { mixer, rockets } = this;

@@ -27,7 +27,7 @@ Luck per hit = 1 x facing x chain x shout x difficulty.
 
 ## Damage without a health bar
 
-Coats go from clean to sooty, holed and smoking. One more step and that bearer drops out, and the chair leans to the empty pole. The visor smokes, cracks and breaks, but only from the front. Heavy fire muffles the hearing. With fewer than two bearers the crowd lifts the chair, 5% to 15% of the carried luck spills, and play goes on. The third fall ends the attempt, which starts again from the last fire.
+Coats go from clean to sooty, holed and smoking. One more step and that bearer drops out, and the chair leans to the empty pole. The visor smokes, cracks and breaks, but only from the front. Heavy fire muffles the hearing. With fewer than two bearers the crowd lifts the chair, 5% to 15% of the carried luck spills, and play goes on. The third fall ends the attempt. A new try starts at the last fire, with the luck, the rockets and the chain it had there. Luck that was spent on windows stays spent, and those windows stay lit.
 
 ## The seven stages
 

@@ -26,6 +26,23 @@ export function connectMenus(layer: HTMLElement, input: Input): void {
     move(way[0], way[1]);
   });
 
+  /** Presses whatever has the focus: buttons, routes on the map, tick boxes and lists. */
+  function act(): void {
+    const title = layer.querySelector(".title"), target = document.activeElement;
+    if (title) { title.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); return; }
+    if (target instanceof HTMLSelectElement) { target.selectedIndex = (target.selectedIndex + 1) % target.options.length; target.dispatchEvent(new Event("change", { bubbles: true })); return; }
+    if (target instanceof HTMLElement) target.click(); else target?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  }
+
+  /** Left and right move a slider instead of the focus. */
+  function slide(way: number): boolean {
+    const target = document.activeElement;
+    if (!(target instanceof HTMLInputElement) || target.type !== "range") return false;
+    if (way > 0) target.stepUp(2); else target.stepDown(2);
+    target.dispatchEvent(new Event("input", { bubbles: true }));
+    return true;
+  }
+
   function look(now: number): void {
     requestAnimationFrame(look);
     const pad = input.active ? null : [...(navigator.getGamepads?.() ?? [])].find(Boolean);
@@ -36,10 +53,9 @@ export function connectMenus(layer: HTMLElement, input: Input): void {
     if (want === held && want === "press") return;
     wait = now + (want === held ? 160 : 380);
     held = want;
-    if (want === "press") {
-      const title = layer.querySelector<HTMLElement>(".title"), target = document.activeElement as HTMLElement | null;
-      if (title) title.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); else target?.click?.();
-    } else if (want) move(want === "left" ? -1 : want === "right" ? 1 : 0, want === "up" ? -1 : want === "down" ? 1 : 0);
+    if (want === "press") act();
+    else if ((want === "left" || want === "right") && slide(want === "left" ? -1 : 1)) return;
+    else if (want) move(want === "left" ? -1 : want === "right" ? 1 : 0, want === "up" ? -1 : want === "down" ? 1 : 0);
   }
   requestAnimationFrame(look);
 }
