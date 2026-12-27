@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
 /** Which part of the clothes a point belongs to, for the material. */
-export const CLOTH = { coat: 0, trousers: 1, leather: 2, shell: 3, visor: 4, towel: 5 } as const;
+export const CLOTH = { coat: 0, trousers: 1, leather: 2, shell: 3, visor: 4, cape: 5 } as const;
 /** Which bone moves a point. */
 export const BONE = { trunk: 0, thighL: 1, shinL: 2, thighR: 3, shinR: 4, upperL: 5, foreL: 6, upperR: 7, foreR: 8, head: 9 } as const;
 /** Joints in metres, for a person of 1.76 m who looks along -z. The shader uses the same numbers. */
@@ -82,7 +82,7 @@ class Body {
   }
 }
 
-/** One festival-goer: long canvas coat with folds, towel around the neck, gloves, boots and a full-face helmet. `detail` 1 is close up. */
+/** One festival-goer: long canvas coat with folds, a cape under the helmet, gloves, boots and a full-face helmet. `detail` 1 is close up. */
 export function humanShape(detail: number): THREE.BufferGeometry {
   const body = new Body(), n = (count: number, least = 5) => Math.max(least, Math.round(count * detail)), { hip, knee, shoulder, elbow } = JOINT;
   // The coat: wide at the hem, pulled in a little at the belt, broad at the shoulders.
@@ -99,18 +99,17 @@ export function humanShape(detail: number): THREE.BufferGeometry {
     body.limb(arm, shoulder[1] + 0.03, elbow - 0.03, 0.088, 0.072, n(12), CLOTH.coat, upper, 0.09);
     body.limb(arm, elbow + 0.04, elbow - 0.22, 0.075, 0.062, n(12), CLOTH.coat, fore, 0.1);
     // Cotton work gloves: a palm with fingers half closed, and a thumb.
-    body.ball(arm, elbow - 0.262, -0.006, 0.036, 0.05, 0.05, n(10), CLOTH.towel, fore);
-    if (detail > 0.7) { body.ball(arm, elbow - 0.315, -0.016, 0.03, 0.036, 0.04, n(8), CLOTH.towel, fore); body.ball(arm - side * 0.034, elbow - 0.27, -0.038, 0.014, 0.032, 0.016, n(7), CLOTH.towel, fore); }
+    body.ball(arm, elbow - 0.262, -0.006, 0.036, 0.05, 0.05, n(10), CLOTH.cape, fore);
+    if (detail > 0.7) { body.ball(arm, elbow - 0.315, -0.016, 0.03, 0.036, 0.04, n(8), CLOTH.cape, fore); body.ball(arm - side * 0.034, elbow - 0.27, -0.038, 0.014, 0.032, 0.016, n(7), CLOTH.cape, fore); }
   }
-  // The towel: a thick wrap with an end that hangs over the chest and one down the back.
-  body.tube([{ x: 0, y: 1.36, z: 0, rx: 0.19, rz: 0.16 }, { x: 0, y: 1.4, z: 0, rx: 0.19, rz: 0.166 }, { x: 0, y: 1.44, z: 0, rx: 0.156, rz: 0.146 }, { x: 0, y: 1.475, z: 0, rx: 0.12, rz: 0.12 }, { x: 0, y: 1.5, z: 0, rx: 0.08, rz: 0.08 }], n(20, 8), CLOTH.towel, BONE.trunk, 0.11, 4);
-  if (detail > 0.7) for (const [x, z, long] of [[-0.05, -0.17, 0.27], [0.06, 0.165, 0.32]] as const) body.tube([{ x, y: 1.42 - long, z: z * 1.12, rx: 0.076, rz: 0.018 }, { x, y: 1.42 - long * 0.5, z: z * 1.08, rx: 0.07, rz: 0.022 }, { x, y: 1.42, z, rx: 0.06, rz: 0.026 }], n(12), CLOTH.towel, BONE.trunk, 0.12, 7);
-  // Helmet: taller than wide, a chin bar that juts out, a lip at the neck, hinges, and a dark visor that catches every light.
+  // The cape: thick canvas tucked under the helmet, wide over the shoulders, longer at the back. It keeps rockets out of the collar.
+  const cape = [[1.13, 0.3, 0.232], [1.2, 0.302, 0.232], [1.28, 0.29, 0.222], [1.36, 0.258, 0.202], [1.42, 0.208, 0.18], [1.47, 0.158, 0.158], [1.51, 0.126, 0.138], [1.54, 0.1, 0.11]] as const, cut = detail > 0.7 ? cape : cape.filter((_, index) => index % 2 === 0 || index === cape.length - 1);
+  body.tube(cut.map(([y, rx, rz], index) => ({ x: 0, y, z: index < 3 ? 0.012 : 0, rx, rz })), n(30, 10), CLOTH.cape, BONE.trunk, 0.075, 4);
+  // Helmet: taller than wide, a chin bar that juts out, hinges, and a dark visor that catches every light.
   const [hx, hy, hz] = [0.143, 0.172, 0.176];
   body.ball(0, HEAD, 0.004, hx, hy, hz, n(30, 11), CLOTH.shell, BONE.head, (x, y, z) => [x * (y < -0.15 ? 1 - (-0.15 - y) * 0.13 : 1), Math.max(y, -0.9), z < 0 && y < -0.2 ? z * (1.04 + (-0.2 - y) * 0.16) : z > 0 && y < -0.35 ? z * (1 - (-0.35 - y) * 0.3) : z]);
   body.shield(0, HEAD + 0.006, 0.004, hx * 1.03, hy * 1.02, hz * 1.035, 2.6, -0.24, 0.42, n(18, 7), CLOTH.visor, BONE.head);
   if (detail > 0.7) {
-    body.tube([{ x: 0, y: HEAD - 0.155, z: 0, rx: 0.118, rz: 0.142 }, { x: 0, y: HEAD - 0.145, z: 0, rx: 0.128, rz: 0.156 }, { x: 0, y: HEAD - 0.13, z: 0, rx: 0.124, rz: 0.15 }], n(24), CLOTH.leather, BONE.head);
     for (const side of [-1, 1]) body.ball(side * 0.142, HEAD + 0.02, -0.03, 0.01, 0.019, 0.019, n(10), CLOTH.leather, BONE.head);
   }
   return body.geometry();

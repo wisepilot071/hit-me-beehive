@@ -50,7 +50,7 @@ flowchart LR
 
 ## People without a skeleton
 
-`characters/human.ts` builds one person out of tubes and balls: coat, towel, gloves, boots, helmet, visor. Every point knows its bone, and the shader in `humanMaterial.ts` bends hips, knees, shoulders and elbows. Bearers, runners and the standing crowd share that shape and that shader, so hundreds of people cost a handful of draw calls. The same shader paints soot, ragged burn holes, embers and the edge of a fire that creeps up a coat, and lets helmets mirror the flames.
+`characters/human.ts` builds one person out of tubes and balls: coat, cape, gloves, boots, helmet, visor. Every point knows its bone, and the shader in `humanMaterial.ts` bends hips, knees, shoulders and elbows. Bearers, runners and the standing crowd share that shape and that shader, so hundreds of people cost a handful of draw calls. The same shader paints soot, ragged burn holes, embers and the edge of a fire that creeps up a coat, and lets helmets mirror the flames.
 
 ## Air that glows
 

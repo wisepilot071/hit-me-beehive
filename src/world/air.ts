@@ -31,8 +31,8 @@ export class LitAir extends Effect {
           float near = clamp(-b, 0.0, reach);
           // Smoke lies low, so the sky above the roofs stays black. Weak light is a deep orange, strong light nearly white.
           vec3 lit = uEye + way * near; float dense = (0.25 + 1.3 * smoothstep(0.3, 0.85, cloud(lit))) * exp(-max(lit.y - 3.0, 0.0) * 0.09);
-          // Only fire turns orange at its edges. The floodlight stays cold.
-          vec3 tint = i == 1 ? vec3(0.72, 0.86, 1.0) : vec3(1.0, 0.56, 0.27);
+          // Only fire turns orange at its edges. The floodlight keeps its own colour.
+          vec3 tint = i == 1 ? vec3(0.8, 0.86, 1.0) : vec3(1.0, 0.56, 0.27);
           float strong = glow * dense; light += uAirColor[i] * strong * mix(tint, vec3(1.0), smoothstep(0.1, 1.3, strong));
         }
         float veil = 1.0 - exp(-reach * 0.012 * uAirThick * (0.5 + cloud(uEye + way * min(reach, 14.0))));

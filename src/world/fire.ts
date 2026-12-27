@@ -16,6 +16,8 @@ const HEAT: Record<string, number> = { lead: 0.12, waveOne: 0.5, gapOne: 0.24, w
 /** Rockets per second that only fill the sky, at full quality. Few enough that every fireball stands out until the climax. */
 const SKY: Record<string, number> = { waveOne: 110, waveTwo: 260, climax: 1500, late: 3 };
 
+const CRACKLE = [[0.45, 1.5, 0.6], [1.1, 1.3, 1.8], [1.1, 1.3, 1.8], [1.8, 0.35, 0.3]] as const;
+
 /** Turns a barrage into light, haze, smoke and thousands of extra rockets. All brightness passes the flash guard. */
 export class BarrageFire {
   readonly light = new THREE.SpotLight("#FF8A3A", 0, 70, 0.62, 0.7, 1.1);
@@ -94,6 +96,11 @@ export class BarrageFire {
       const far = Math.hypot(ax, az), rise = random() < 0.55 ? 4 + random() * 12 : (random() - 0.6) * 5;
       rockets.decor(spot.x + (spot.kind === "queen" ? ax * 2 : r.x * across), high, spot.z + (spot.kind === "queen" ? az * 2 : r.z * across), (ax / far) * speed, rise, (az / far) * speed, spot.kind === "queen" ? 0.35 : life);
       if (random() < 0.05) ash.add(chair.x + (random() - 0.5) * 16, chair.z + (random() - 0.5) * 22, 0.16, 0.9);
+    }
+    // Green, white and red crackle high above the tower, as the big ones have.
+    if ((part === "climax" || part === "waveTwo") && random() < dt * (part === "climax" ? 7 : 3)) {
+      const { spot } = live[Math.floor(random() * live.length)]!, f = forward(spot.yaw);
+      if (spot.kind !== "walls") sparks.burst(spot.x + (random() - 0.5) * 13 - f.x * 3, spot.height + 1 + random() * 7, spot.z + (random() - 0.5) * 6 - f.z * 3, Math.round(34 * (0.4 + share * 0.6)), 6, 0, 0.1, 0, CRACKLE[Math.floor(random() * CRACKLE.length)]!, 1.3);
     }
     while (this.puffs >= 1) {
       this.puffs -= 1;
