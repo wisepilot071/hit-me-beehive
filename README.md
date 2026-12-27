@@ -32,7 +32,9 @@ At the real festival, people in helmets and thick coats stand in front of towers
 - **Seven stages, each with one new idea:** a temple yard, a lane of red paper snow, a neon market, a gorge where rockets bounce, a cathedral of rocket shelves, a harbour that shows attacks before they happen, and a school field at dawn.
 - **Thousands of rockets in the air at once,** drawn with two draw calls.
 - **Fire you can see coming.** Big fireballs fly out of the towers. A burning ring shows where each one lands, always close enough to reach.
-- **A town that flees.** People run past you with their arms up. When you have taken the fire for them, they come back and jump around the chair.
+- **You run inside the crowd.** Most people flee past you with their arms up. The brave ones run into the fire beside you and jump when it comes.
+- **Everything catches fire.** Flames climb up coats and leave burnt holes. Washing, awnings, signs and crates burn, and the walls stay black.
+- **Smoke that glows.** The fire lights the smoke from inside, so the crowd in front of it turns into dark shapes, as in films of the real night.
 - **You always know why.** One line says what to do, and the windows of the next families fill with light as you are hit.
 - **No health bar.** You read damage from burnt coats, cracks in the visor, muffled hearing and a leaning chair.
 - **A crowd of up to 600** that joins your bounce until the whole street jumps with you.
@@ -79,7 +81,7 @@ The game uses all eight Core Drives from *Actionable Gamification*, with tools a
 | ![Inside the Hive](docs/screenshots/5-inside-the-hive.jpg) D. Inside the Hive | ![The Old Harbour](docs/screenshots/6-the-old-harbour.jpg) E. The Old Harbour |
 | ![The School Field](docs/screenshots/7-the-school-field.jpg) Finale. The School Field | ![Dawn](docs/screenshots/8-dawn.jpg) Dawn |
 
-[A short recording of a barrage](docs/barrage.mp4) (3 MB).
+[A short recording of a barrage](docs/barrage.mp4) (4 MB).
 
 ## Install, run, test, build
 
@@ -106,8 +108,8 @@ src/
   data/        every number, word and colour
   rules/       luck, damage, beat, rockets, patterns, sickness, prices, the route
   core/        flow, session, saving, random numbers, quality, challenge links
-  world/       streets, towers, ash, smoke, water, crowd, lights
-  characters/  bearers, chair, Auntie Mei, drummer
+  world/       streets, towers, ash, smoke, fire, water, crowds, lights
+  characters/  people, bearers, chair, Auntie Mei, drummer
   camera/      follow camera, visor, shake
   audio/       drum, rockets, crowd, music
   ui/          screens and the play display

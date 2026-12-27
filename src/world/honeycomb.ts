@@ -52,9 +52,9 @@ export function honeycombMaterial(uniforms: TowerUniforms): THREE.ShaderMaterial
         vec2 id = floor(p), q = fract(p) - 0.5;
         float far = length(q), blur = clamp(fwidth(p.y) * 1.3, 0.02, 1.0), seed = lot(id);
         float gone = step(seed, uUsed), glow = warned(vPlace);
-        vec3 paper = seed < 0.5 ? vec3(0.5, 0.05, 0.035) : seed < 0.72 ? vec3(0.62, 0.58, 0.5) : seed < 0.88 ? vec3(0.07, 0.12, 0.4) : vec3(0.55, 0.34, 0.06);
+        vec3 paper = (seed < 0.74 ? vec3(0.36, 0.035, 0.022) : seed < 0.87 ? vec3(0.34, 0.27, 0.18) : seed < 0.94 ? vec3(0.05, 0.07, 0.17) : vec3(0.36, 0.2, 0.04)) * (0.6 + lot(id + 7.3) * 0.7);
         float tube = 1.0 - smoothstep(0.36, 0.36 + blur, far), rim = tube * smoothstep(0.24 - blur, 0.27, far), core = 1.0 - smoothstep(0.1, 0.1 + blur, far);
-        vec3 full = mix(vec3(0.03, 0.01, 0.008), paper * (0.55 + 0.45 * rim), tube) + vec3(0.42, 0.34, 0.22) * core * 0.6;
+        vec3 full = mix(vec3(0.03, 0.01, 0.008), paper * (0.55 + 0.45 * rim), tube) * (1.0 - smoothstep(0.3, 0.0, far) * 0.35) + vec3(0.3, 0.2, 0.11) * core * 0.55 * step(0.25, lot(id + 3.1));
         vec3 empty = vec3(0.028, 0.016, 0.012) + vec3(0.09, 0.05, 0.03) * rim;
         vec3 color = mix(full, empty, gone);
         color = mix(color, mix(paper * 0.26 + vec3(0.03, 0.0, 0.0), vec3(0.035, 0.018, 0.013), gone), smoothstep(0.35, 1.0, blur));

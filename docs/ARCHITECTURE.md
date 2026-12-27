@@ -56,6 +56,10 @@ flowchart LR
 
 `world/air.ts` works on the finished picture. For each pixel it adds up the light that smoke scatters towards the eye from five sources: the tower, a floodlight behind the crowd, two fireballs and the strongest street fire. That sum has an exact formula, so there is no marching along the ray. It is what turns people in front of the fire into dark shapes.
 
+## Two guards against flashing
+
+`rules/flash.ts` eases the light of a barrage before anything is drawn. `camera/gentle.ts` then watches the finished picture in 48 fields: a field may brighten strongly only once in 0.36 seconds, and is dimmed if more light comes sooner. So no fire, however it is drawn, can flash more than three times a second.
+
 ## Things that burn
 
 Each stage lists what can catch fire: washing, awnings, signs, crates, coats on a rack. `world/burning.ts` lights the nearest of them when a fireball lands. `world/blaze.ts` draws every flame in one call, and walls and road stay black around it through a short list of burnt places that every surface reads.

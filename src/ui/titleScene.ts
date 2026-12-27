@@ -6,7 +6,7 @@ import { People, type Pose } from "../characters/people";
 import { CAPES, COLOR, CROWD_COATS, CROWD_HELMETS } from "../data/palettes";
 import { AIR } from "../world/air";
 import { Folder } from "../world/folder";
-import { paperGrain, paperMaterial, SHARED } from "../world/materials";
+import { FINISH, paperGrain, paperMaterial, SHARED } from "../world/materials";
 import { SmokeField } from "../world/smoke";
 import { SparkField } from "../world/sparks";
 import { crackPicture } from "./crack";
@@ -22,8 +22,8 @@ export class TitleScene {
   private readonly visor: THREE.ShaderMaterial;
   private readonly sparks = new SparkField(900);
   private readonly rocket: THREE.Mesh;
-  private readonly person = new People([{ coat: "#C9BEA4", helmet: "#E4E0D6", cape: CAPES[0], size: SIZE }], 3);
-  private readonly crowd = new People(Array.from({ length: CROWD }, (_, index) => ({ coat: CROWD_COATS[index % CROWD_COATS.length]!, helmet: CROWD_HELMETS[(index * 3) % CROWD_HELMETS.length]!, cape: CROWD_COATS[(index * 5) % CROWD_COATS.length]!, size: SIZE * (0.94 + (index % 4) * 0.04) })), 1.5);
+  private readonly person = new People([{ coat: "#C9BEA4", helmet: "#E4E0D6", cape: CAPES[0], size: SIZE }], FINISH.fine ? 3 : 1.4);
+  private readonly crowd = new People(Array.from({ length: FINISH.fine ? CROWD : CROWD / 2 }, (_, index) => ({ coat: CROWD_COATS[index % CROWD_COATS.length]!, helmet: CROWD_HELMETS[(index * 3) % CROWD_HELMETS.length]!, cape: CROWD_COATS[(index * 5) % CROWD_COATS.length]!, size: SIZE * (0.94 + (index % 4) * 0.04) })), FINISH.fine ? 1.5 : 0.5);
   private readonly smoke = new SmokeField(70, "#0a0608");
   private readonly badge: THREE.MeshBasicMaterial;
   private time = 0;
@@ -39,7 +39,8 @@ export class TitleScene {
 
   constructor(dress: Dress) {
     const { scene, head } = this;
-    scene.background = new THREE.Color("#050408");
+    // Without the glowing air the night behind the crowd is painted a little warmer.
+    scene.background = new THREE.Color(FINISH.fine ? "#050408" : "#2a1009");
     scene.fog = new THREE.Fog("#0a0608", 14, 90);
     head.add(this.person.mesh);
     this.visor = this.glass();
@@ -125,8 +126,9 @@ export class TitleScene {
     at[0]!.set(3, 3, -30, 3.5); colors[0]!.setRGB(2.6, 1.3, 0.5).multiplyScalar(SHARED.uFire.value * 4.2);
     at[1]!.set(-15, 11, -36, 2); colors[1]!.setRGB(0.4, 0.55, 0.9).multiplyScalar(1.1);
     this.person.pose(0, { ...STILL, y: -HEAD * SIZE, yaw: Math.PI, time });
-    for (let index = 0; index < CROWD; index += 1) {
-      const row = index % 3, x = ((Math.floor(index / 3) + 0.5) / (CROWD / 3) - 0.5) * 34 + Math.sin(index * 7) * 1.4, jump = Math.abs(Math.sin(time * 4.4 + index * 1.9)) * 1.6 * ((index * 0.37) % 1);
+    const { count } = this.crowd.mesh;
+    for (let index = 0; index < count; index += 1) {
+      const row = index % 3, x = ((Math.floor(index / 3) + 0.5) / (count / 3) - 0.5) * 34 + Math.sin(index * 7) * 1.4, jump = Math.abs(Math.sin(time * 4.4 + index * 1.9)) * 1.6 * ((index * 0.37) % 1);
       this.crowd.pose(index, { ...STILL, x, y: -HEAD * SIZE - 1.2 + jump, z: -9 - row * 5.5, yaw: Math.sin(index * 3) * 0.5, arms: index % 4 === 0 ? "wave" : index % 4 === 1 ? "ears" : "rest", wear: 1.4, time: time * 0.6 + index });
     }
     if (random() < dt * 9) this.smoke.puff((random() - 0.5) * 34, -7 + random() * 10, -12 - random() * 16, random() - 0.5, 1.2 + random(), 0.8, 6 + random() * 5, 5, 0.5);

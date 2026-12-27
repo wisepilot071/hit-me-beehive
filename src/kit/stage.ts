@@ -1,10 +1,17 @@
 // Adapted from the Mint three.js starter kit (MIT, see LICENSE in this folder): fixed clock, late resize and automatic detail.
 import * as THREE from "three";
 import { BloomEffect, EffectComposer, EffectPass, NoiseEffect, RenderPass, ToneMappingEffect, ToneMappingMode, VignetteEffect, BlendFunction, SMAAEffect } from "postprocessing";
+import { GentleLight } from "../camera/gentle";
 import { createJudge, LEVELS, type Quality } from "../core/quality";
 import { LitAir } from "../world/air";
 
 export const STEP = 1 / 60;
+/** True when the processor has to draw everything because there is no usable graphics card. */
+function drawsInSoftware(gl: WebGLRenderingContext | WebGL2RenderingContext): boolean {
+  const info = gl.getExtension("WEBGL_debug_renderer_info");
+  return /swiftshader|llvmpipe|software|basic render/i.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
+}
+
 /** A slow driver may not hold the game back for longer than this, in milliseconds. */
 const WARM_LIMIT = 6000;
 
@@ -48,21 +55,23 @@ export function createStage(parent: HTMLElement, firstLevel: number): Stage {
   grain.blendMode.opacity.value = 0.16;
   const base = new RenderPass(new THREE.Scene(), camera);
   composer.addPass(base);
-  const full = new EffectPass(camera, new LitAir(camera), bloom, tone, vignette, grain), smooth = new EffectPass(camera, new SMAAEffect()), plain = new EffectPass(camera, tone, vignette);
+  const full = new EffectPass(camera, new LitAir(camera), bloom, tone, vignette, grain), smooth = new EffectPass(camera, new SMAAEffect(), new GentleLight()), plain = new EffectPass(camera, tone, vignette), gentle = new EffectPass(camera, new GentleLight());
   composer.addPass(full);
   composer.addPass(smooth);
   composer.addPass(plain);
+  composer.addPass(gentle);
 
-  let level = firstLevel, fixed = false, stale = true;
+  let level = drawsInSoftware(renderer.getContext()) ? LEVELS.length - 1 : firstLevel, fixed = false, stale = true;
   const ratio = () => Math.min(window.devicePixelRatio || 1, LEVELS[level]!.ratio) * (LEVELS[level]!.ratio < 1 ? LEVELS[level]!.ratio : 1);
   function apply(): void {
     const quality = LEVELS[level]!;
     full.enabled = quality.bloom;
     smooth.enabled = quality.bloom;
-    plain.enabled = !quality.bloom;
+    plain.enabled = gentle.enabled = !quality.bloom;
     full.renderToScreen = false;
     smooth.renderToScreen = quality.bloom;
-    plain.renderToScreen = !quality.bloom;
+    plain.renderToScreen = false;
+    gentle.renderToScreen = !quality.bloom;
     renderer.shadowMap.enabled = quality.shadows > 0;
     stale = true;
   }

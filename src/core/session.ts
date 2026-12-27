@@ -12,7 +12,7 @@ import type { Stage } from "../kit/stage";
 import { Route } from "../rules/route";
 import { meiGift } from "../rules/giftbox";
 import type { Checkpoint, RouteEvent } from "../rules/state";
-import type { Screens } from "../ui/dom";
+import { el, type Screens } from "../ui/dom";
 import { envelopeScreen, envelopeText, meiScreen, PlayScreen } from "../ui/play";
 import { pauseScreen } from "../ui/settings";
 import { Teacher } from "../ui/teacher";
@@ -56,7 +56,11 @@ export class Session {
     const { app, view } = this, { stage, input, camera, sound, visor } = app;
     app.screens.clear();
     this.hud.root.hidden = true;
+    // The first visit to a street takes the graphics card a moment. Its name is on the screen meanwhile.
+    const { name, idea } = TEXT.stage[this.request.stage], card = el("div", { class: "arrive", role: "status" }, el("strong", null, name), el("span", null, idea), el("i"));
+    app.layer.append(card);
     await stage.warm(view.scene);
+    card.remove();
     this.hud.root.hidden = false;
     stage.useScene(view.scene);
     stage.paused = false;
@@ -70,7 +74,7 @@ export class Session {
     camera.snap();
     sound.start();
     if (this.first && !this.request.from) { camera.inside = true; visor.wipe(); }
-    this.hud.note(TEXT.stage[this.request.stage].name, TEXT.stage[this.request.stage].idea);
+    this.hud.note(name, idea);
     stage.canvas.focus({ preventScroll: true });
     return new Promise((resolve) => { this.finish = resolve; });
   }
