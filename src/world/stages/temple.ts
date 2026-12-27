@@ -48,17 +48,21 @@ export const temple: StageBuilder = (scenery) => {
   folder.post(0, 0.55, -26.6, 0.95, 0.75, 10, "#6A5030", { taper: 1.18, crook: 0.02 });
   for (const angle of [0, 2.1, 4.2]) folder.box(Math.sin(angle) * 0.7, 0, -26.6 + Math.cos(angle) * 0.7, 0.2, 0.62, 0.2, "#54401F");
   for (const x of [-0.2, 0, 0.2]) { folder.box(x, 1.25, -26.6, 0.03, 0.9, 0.03, "#8A2A1E"); folder.ball(x, 2.16, -26.6, 0.045, "#FFB060", { glow: 3 }); }
-  // Rack of cream coats and a big drum.
-  folder.box(8.4, 0, -6, 0.1, 2, 0.1, "#5A3A24"); folder.box(8.4, 0, -2, 0.1, 2, 0.1, "#5A3A24"); folder.box(8.4, 1.95, -4, 0.09, 0.09, 4.2, "#5A3A24");
-  for (let index = 0; index < 7; index += 1) folder.box(8.4, 0.62, -5.7 + index * 0.56, 0.72, 1.3, 0.2, random.pick(["#E6D9BC", "#D8C9A6", "#EFE6D0"]), { crook: 0.05, taper: 0.6, parts: 2 });
-  for (const z of [-5.2, -4, -2.8]) scenery.fuel.push({ x: 8.3, y: 0.8, z, wide: 1, tall: 1.4 });
+  // Tall festival banners on bamboo poles line the way. Fire loves them.
+  (["luck", "peace", "joy", "rest"] as const).forEach((text, index) => {
+    for (const side of [-1, 1]) {
+      const x = side * 9.9, z = 3 - index * 5.2;
+      folder.post(x - side * 0.62, 0, z, 0.045, 4.9, 7, "#8A7A4A"); folder.box(x, 4.62, z, 1.35, 0.05, 0.05, "#8A7A4A");
+      signs.hang(word(text), "tall", x, 2.78, z + 0.04, 0, 0.9);
+      scenery.fuel.push({ x, y: 1.1, z: z + 0.35, wide: 0.9, tall: 2.7 });
+    }
+  });
   // Walls and town houses around the court, one gate at the back.
   for (const side of [-1, 1]) {
     folder.box(side * 14.5, 0, 1, 0.6, 3.1, 60, "#8A4A3A", { crook: 0.09, parts: 6 });
     folder.box(side * 14.5, 3.1, 1, 1.1, 0.3, 60.4, "#5E2A1E", { crook: 0.06, parts: 4 });
     for (let index = 0; index < 4; index += 1) { const z = 2 - index * 8; folder.post(side * 11.8, 0, z, 0.08, 3.6, 6, "#4A2A1C"); folder.box(side * 11.5, 3.5, z, 0.8, 0.08, 0.08, "#4A2A1C"); lamps.push({ x: side * 11.2, y: 3, z, color: "#FFC21A", kind: "lantern", power: 1, size: 1.35 }); }
     for (let index = 0; index < 6; index += 1) folder.box(side * random.range(18, 24), 0, 6 - index * 8, random.range(6, 9), random.range(5, 9), 7, random.pick(["#6E6660", "#7A6A5C", "#5E5A5C"]), { crook: 0.15, stuff: 1 });
-    for (let index = 0; index < 3; index += 1) scenery.fuel.push({ x: side * 13.9, y: 0.4, z: -2 - index * 7, wide: 1.6, tall: 1.5 });
     scenery.lineUp(side * 8.8, side > 0 ? -10 : 1, side > 0 ? -22 : -16, 0, 1.3, 3);
   }
   // Auntie Mei's own house stands inside the wall.
