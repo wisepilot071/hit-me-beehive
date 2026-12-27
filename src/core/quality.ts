@@ -5,6 +5,8 @@ export interface Quality {
   ratio: number;
   shadows: number;
   bloom: boolean;
+  /** Real shine and bumps on every surface. */
+  fine: boolean;
   /** Rockets drawn, including those that only fill the sky. */
   rockets: number;
   sparks: number;
@@ -16,10 +18,10 @@ export interface Quality {
 }
 
 export const LEVELS: Quality[] = [
-  { ratio: 1.75, shadows: 2048, bloom: true, rockets: 6000, sparks: 9000, smoke: 170, crowd: 600, scraps: 5200, mirrors: 10 },
-  { ratio: 1.25, shadows: 1024, bloom: true, rockets: 4200, sparks: 6000, smoke: 110, crowd: 420, scraps: 3600, mirrors: 7 },
-  { ratio: 1, shadows: 0, bloom: true, rockets: 2600, sparks: 3500, smoke: 70, crowd: 240, scraps: 2200, mirrors: 4 },
-  { ratio: 0.85, shadows: 0, bloom: false, rockets: 1500, sparks: 1800, smoke: 40, crowd: 120, scraps: 1200, mirrors: 3 },
+  { ratio: 1.75, shadows: 2048, bloom: true, fine: true, rockets: 6000, sparks: 9000, smoke: 260, crowd: 600, scraps: 5200, mirrors: 10 },
+  { ratio: 1.25, shadows: 1024, bloom: true, fine: true, rockets: 4200, sparks: 6000, smoke: 170, crowd: 420, scraps: 3600, mirrors: 7 },
+  { ratio: 1, shadows: 0, bloom: true, fine: false, rockets: 2600, sparks: 3500, smoke: 100, crowd: 240, scraps: 2200, mirrors: 4 },
+  { ratio: 0.85, shadows: 0, bloom: false, fine: false, rockets: 1500, sparks: 1800, smoke: 55, crowd: 120, scraps: 1200, mirrors: 3 },
 ];
 
 export const isTouch = (): boolean => matchMedia("(pointer: coarse)").matches;

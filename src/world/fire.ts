@@ -69,11 +69,11 @@ export class BarrageFire {
       this.light.position.set(this.at.x - away.x * 1.6, this.at.y + 1.5, this.at.z - away.z * 1.6);
       const aim = focus ?? chair, target = this.light.target.position;
       target.x += (aim.x - target.x) * Math.min(1, dt * 8); target.z += (aim.z - target.z) * Math.min(1, dt * 8); target.y = 0.8;
-      this.light.intensity = level * 210;
+      this.light.intensity = level * 330;
     }
     const fog = this.scene.fog as THREE.Fog, thick = Math.min(1, level * 0.95);
-    fog.color.copy(this.fogCold).lerp(SHARED.uHaze.value, Math.min(1, thick * 1.45) * 0.88);
-    fog.near = this.palette.fogNear * (1 - thick * 0.75);
+    fog.color.copy(this.fogCold).lerp(SHARED.uHaze.value, Math.min(1, thick * 1.45) * 0.3);
+    fog.near = this.palette.fogNear * (1 - thick * 0.45);
     fog.far = this.palette.fogFar * (1 - thick * 0.36);
     if (part !== "over" && barrage) this.fill(state, towers, fields, part, dt, share);
   }

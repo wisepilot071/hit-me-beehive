@@ -17,12 +17,14 @@ export function house(scenery: Scenery, side: number, z: number, width: number, 
   folder.at(side * edge, 0, z, { yaw, roll: lean, pitch: random.range(-0.012, 0.02) }, () => {
     const set = look.arcade ? 2 : 0;
     folder.box(0, 0, -depth / 2 - set, width, 3, depth - set, "#241A1A", { crook: 0.04 });
-    folder.box(0, 3, -depth / 2, width, high - 3, depth, wall, { crook: 0.09, parts: 3 });
+    folder.box(0, 3, -depth / 2, width, high - 3, depth, wall, { crook: 0.09, stuff: 1 });
     folder.box(0, 2.95, 0.05, width + 0.06, 0.24, 0.3, look.trim, { crook: 0.03 });
     if (look.arcade) for (const x of [-width / 2 + 0.2, width / 2 - 0.2]) { folder.box(x, 0, -0.2, 0.42, 3, 0.42, look.trim, { crook: 0.035 }); folder.box(x, 0, -0.2, 0.52, 0.4, 0.52, "#3A2E2A", { crook: 0.02 }); }
     // Shutter, door and a little light under it.
-    folder.box(-width * 0.12, 0.1, -set - 0.02, width * 0.56, 2.4, 0.12, random.pick(["#5A6468", "#6A4A3A", "#4A5A50", "#6E5A3A"]), { crook: 0.02 });
-    for (let slat = 0; slat < 6; slat += 1) folder.box(-width * 0.12, 0.35 + slat * 0.36, -set + 0.05, width * 0.56, 0.04, 0.03, "#2A2220");
+    folder.box(-width * 0.12, 0.1, -set - 0.02, width * 0.56, 2.4, 0.12, random.pick(["#7A8286", "#8A7A68", "#5E6E66", "#8E9296"]), { stuff: 2 });
+    folder.box(-width * 0.12, 2.5, -set + 0.04, width * 0.6, 0.34, 0.3, "#6E7476", { stuff: 2 });
+    // Meters, a drain pipe and a loose cable: every old wall has them.
+    folder.post(width * 0.47, 0, 0.12, 0.05, high, 6, "#8A8478"); folder.box(width * 0.4, 1.5, 0.08 - set, 0.3, 0.42, 0.14, "#A8A498", { stuff: 2 }); folder.rope([-width / 2, 3.35, 0.2], [width / 2, 3.28, 0.2], 0.16, 0.022, "#0E0C0C", 5);
     folder.box(width * 0.33, 0, -set, 0.92, 2.1, 0.12, "#4A2418", { crook: 0.02 });
     for (let floor = 0; floor < floors; floor += 1) {
       const y = 3.65 + floor * 2.7, count = Math.max(1, Math.round(width / 1.9));
@@ -30,7 +32,7 @@ export function house(scenery: Scenery, side: number, z: number, width: number, 
         const x = ((index + 0.5) / count - 0.5) * width * 0.86;
         folder.box(x, y, 0.02, 1.02, 1.3, 0.12, look.trim, { crook: 0.03 });
         folder.box(x, y + 0.1, 0.07, 0.8, 1.08, 0.08, random.chance(0.16) ? "#3A4A42" : "#12181A", { crook: 0.02, glow: 0.12 });
-        if (floor > 0 && random.chance(0.45)) folder.box(x, y - 0.32, 0.34, 0.78, 0.5, 0.52, "#8C8A80", { crook: 0.03 });
+        if (floor > 0 && random.chance(0.45)) { folder.box(x, y - 0.32, 0.34, 0.78, 0.5, 0.52, "#B8B6AC", { stuff: 2 }); folder.post(x, y - 0.07, 0.59, 0.19, 0.03, 12, "#1A1A1A", { pitch: Math.PI / 2 }); }
         if (random.chance(0.3)) { folder.box(x, y - 0.1, 0.42, 1.1, 0.06, 0.6, "#5A3A28"); for (const pot of [-0.35, 0, 0.35]) folder.box(x + pot, y - 0.04, 0.42, 0.2, 0.36, 0.2, random.pick(["#3E5A34", "#4A6A3A", "#8A3A2A"]), { crook: 0.05, taper: 0.6 }); }
       }
       if (floor > 0) folder.box(0, y - 0.62, 0.04, width + 0.04, 0.14, 0.2, look.trim, { crook: 0.03 });
@@ -41,10 +43,12 @@ export function house(scenery: Scenery, side: number, z: number, width: number, 
   });
   const shop = random.pick(look.shops), style = random.pick(look.signs), out = side * (edge - 0.16);
   signs.hang(word(shop), style, out, 3.42, z, yaw, Math.min(3.1, width * 0.78), lean);
+  scenery.fuel.push({ x: out - side * 0.15, y: 2.9, z, wide: 2.2, tall: 1.1 });
   if (random.chance(0.55)) {
     const at = z + width * 0.42;
     signs.hang(word(random.pick(look.shops)), style.startsWith("neon") ? "tallNeon" : "tall", side * (edge - 0.72), 5.4, at, 0, 0.62);
     folder.box(side * (edge - 0.36), 6.62, at, 0.75, 0.06, 0.06, "#2A2422");
+    scenery.fuel.push({ x: side * (edge - 0.72), y: 4.3, z: at, wide: 0.7, tall: 2.2 });
   }
   if (random.chance(0.75)) lamps.push({ x: side * (edge - 0.55), y: 2.55, z: z + random.range(-0.6, 0.6), color: look.lamp, kind: "lantern", power: 0.9 });
 }
@@ -117,7 +121,9 @@ export function washing(scenery: Scenery, edge: number, y: number, z: number): v
   folder.rope([-edge, y, z], [edge, y, z], sag, 0.03, "#B8AE9A", 6);
   for (let share = 0.12; share < 0.9; share += 0.15) {
     const x = -edge + edge * 2 * share, top = y - Math.sin(share * Math.PI) * sag, wide = random.range(0.4, 0.75), long = random.range(0.6, 1.1);
-    if (random.chance(0.8)) folder.box(x, top - long, z, wide, long, 0.02, random.pick(["#C8BFA8", "#5A7A94", "#8E3A34", "#D8CDB4", "#4E6A54"]), { crook: 0.05, yaw: random.range(-0.1, 0.1), parts: 2 });
+    if (random.chance(0.2)) continue;
+    scenery.fuel.push({ x, y: top - long, z, wide, tall: long });
+    folder.box(x, top - long, z, wide, long, 0.02, random.pick(["#C8BFA8", "#5A7A94", "#8E3A34", "#D8CDB4", "#4E6A54"]), { crook: 0.05, yaw: random.range(-0.1, 0.1), parts: 2 });
   }
 }
 
@@ -145,6 +151,7 @@ export function stall(scenery: Scenery, x: number, z: number, sign: Word, style:
     folder.box(0, 0, -0.75, 2.8, 2.5, 0.08, "#2A2038", { crook: 0.04 });
   });
   signs.hang(word(sign), style, x - side * 1.16, 2.86, z, yaw, 2.6);
+  scenery.fuel.push({ x: x - side * 0.8, y: 2.1, z, wide: 2.7, tall: 1.3 });
   for (const at of [-0.9, 0, 0.9]) lamps.push({ x: x - side * 0.75, y: 2.02, z: z + at, color: at === 0 ? "#FFE2B0" : bulb, kind: "bulb", power: 0.75, size: 0.75 });
 }
 
@@ -152,10 +159,10 @@ export function stall(scenery: Scenery, x: number, z: number, sign: Word, style:
 export function flats(scenery: Scenery, side: number, z: number, width: number, edge: number, colors: string[], floors: number): void {
   const { folder, random, crowd } = scenery, wall = random.pick(colors), high = floors * 3, yaw = side < 0 ? Math.PI / 2 : -Math.PI / 2;
   folder.at(side * edge, 0, z, { yaw, roll: random.range(-0.018, 0.018) }, () => {
-    folder.box(0, 0, -3, width, high, 6, wall, { crook: 0.08, parts: 4 });
+    folder.box(0, 0, -3, width, high, 6, wall, { crook: 0.08, stuff: 1 });
     for (let floor = 0; floor < floors; floor += 1) {
       const y = floor * 3, count = Math.max(1, Math.round(width / 2.4));
-      if (floor === 0) { folder.box(0, 0.1, 0.02, width * 0.62, 2.3, 0.1, "#4A545C", { crook: 0.02 }); folder.box(width * 0.4, 0, 0.03, 0.9, 2.1, 0.1, "#2A3036"); continue; }
+      if (floor === 0) { folder.box(0, 0.1, 0.02, width * 0.62, 2.3, 0.1, "#7A848A", { stuff: 2 }); folder.box(width * 0.4, 0, 0.03, 0.9, 2.1, 0.1, "#2A3036"); continue; }
       for (let index = 0; index < count; index += 1) {
         const x = ((index + 0.5) / count - 0.5) * width * 0.9;
         folder.box(x, y + 0.75, 0.02, 1.3, 1.35, 0.1, "#0E1418", { crook: 0.02, glow: 0.05 });

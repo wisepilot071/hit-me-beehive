@@ -20,7 +20,7 @@ export class Sky {
           vec3 color = mix(uLow, uTop, smoothstep(0.0, 0.48, up + 0.03));
           vec2 cell = floor(vWay.xz / (abs(vWay.y) + 0.2) * 110.0); vec2 inCell = fract(vWay.xz / (abs(vWay.y) + 0.2) * 110.0) - 0.5; float star = step(0.9975, fract(sin(dot(cell, vec2(12.98, 78.23))) * 43758.5)) * (1.0 - smoothstep(0.1, 0.3, length(inCell)));
           color += star * uStars * 0.7 * smoothstep(0.2, 0.6, up) * (1.0 - uFire);
-          color = mix(color, uHaze * (0.35 + 0.5 * uFire), uFire * (0.75 - up * 0.45));
+          color = mix(color, uHaze * (0.18 + 0.3 * uFire), uFire * (0.7 - up * 0.5));
           gl_FragColor = vec4(color, 1.0);
         }`,
     }));

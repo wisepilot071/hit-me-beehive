@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { COLOR } from "../data/palettes";
 import { Folder } from "../world/folder";
-import { paint, paperMaterial, SHARED } from "../world/materials";
+import { paperMaterial, SHARED } from "../world/materials";
 import { wordTexture } from "../world/signs";
 
 const FLOOR = 1.32, CAGE = { w: 1.2, h: 1.55, d: 1.2 };
@@ -88,7 +88,7 @@ export class ChairModel {
     const folder = new Folder(), matrix = new THREE.Matrix4(), color = new THREE.Color(), paper = ["#C4281C", "#C4281C", "#24479A", "#E6D9BC"];
     folder.box(0, 0, 0, 0.018, 0.5, 0.018, "#8A4A30");
     folder.post(0, 0.3, 0, 0.038, 0.2, 5, "#ffffff");
-    const mesh = new THREE.InstancedMesh(folder.geometry(), paint(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), { key: "paper" }), MOST);
+    const mesh = new THREE.InstancedMesh(folder.geometry(), paperMaterial(), MOST);
     const turn = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
     for (let index = 0; index < MOST; index += 1) {
       const face = index % 5, across = (Math.random() - 0.5) * 1.12, high = FLOOR + 0.2 + Math.random() * (CAGE.h - 0.15), way = new THREE.Vector3(), at = new THREE.Vector3();

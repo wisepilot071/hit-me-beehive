@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { BloomEffect, EffectComposer, EffectPass, NoiseEffect, RenderPass, ToneMappingEffect, ToneMappingMode, VignetteEffect, BlendFunction, SMAAEffect } from "postprocessing";
 import { createJudge, LEVELS, type Quality } from "../core/quality";
+import { LitAir } from "../world/air";
 
 export const STEP = 1 / 60;
 /** A slow driver may not hold the game back for longer than this, in milliseconds. */
@@ -44,10 +45,10 @@ export function createStage(parent: HTMLElement, firstLevel: number): Stage {
   const tone = new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC });
   const vignette = new VignetteEffect({ darkness: 0.52, offset: 0.28 });
   const grain = new NoiseEffect({ blendFunction: BlendFunction.OVERLAY, premultiply: false });
-  grain.blendMode.opacity.value = 0.1;
+  grain.blendMode.opacity.value = 0.16;
   const base = new RenderPass(new THREE.Scene(), camera);
   composer.addPass(base);
-  const full = new EffectPass(camera, bloom, tone, vignette, grain), smooth = new EffectPass(camera, new SMAAEffect()), plain = new EffectPass(camera, tone, vignette);
+  const full = new EffectPass(camera, new LitAir(camera), bloom, tone, vignette, grain), smooth = new EffectPass(camera, new SMAAEffect()), plain = new EffectPass(camera, tone, vignette);
   composer.addPass(full);
   composer.addPass(smooth);
   composer.addPass(plain);

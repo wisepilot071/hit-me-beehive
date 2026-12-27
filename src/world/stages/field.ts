@@ -41,7 +41,7 @@ export const field: StageBuilder = (scenery) => {
     folder.box(0, 0.66, 0, 1.1, 0.1, 1.1, COLOR.lacquer); folder.box(0, 1.86, 0, 1.4, 0.14, 1.4, [COLOR.ash, "#2F5DA8", "#3E8A66", "#7A5230", "#4B3A78"][chair]!, { taper: 0.9 }); folder.box(0, 2, 0, 1, 0.34, 1, COLOR.lacquer, { taper: 0.35 }); folder.ball(0, 0.95, 0.35, 0.09, "#FFC97A", { glow: 2.5 });
   });
   // The town around the field, and your own house at the south gate.
-  for (let index = 0; index < HOUSES; index += 1) { const angle = (index / HOUSES) * Math.PI * 2, far = 58 + (index % 3) * 7; folder.box(Math.sin(angle) * far, 0, Math.cos(angle) * far * 0.86, random.range(7, 11), random.range(7, 15), 6, random.pick(["#3A3448", "#443A4C", "#342E40"]), { yaw: angle, crook: 0.25, parts: 2 }); }
+  for (let index = 0; index < HOUSES; index += 1) { const angle = (index / HOUSES) * Math.PI * 2, far = 58 + (index % 3) * 7; folder.box(Math.sin(angle) * far, 0, Math.cos(angle) * far * 0.86, random.range(7, 11), random.range(7, 15), 6, random.pick(["#4A4650", "#544E56", "#3E3A44"]), { yaw: angle, stuff: 1 }); }
   folder.at(2.7, 0, 22, { yaw: Math.PI, roll: 0.02 }, () => { folder.box(0, 0, 0, 5.4, 3.5, 2.6, "#7A5A4E", { crook: 0.07, parts: 2 }); folder.gable(0, 3.5, 0, 6.2, 1.5, 3.6, "#4A2A26", { crook: 0.07 }); folder.box(-1.9, 0, 1.32, 0.95, 2.1, 0.12, "#4A2418"); });
   windowFrames(scenery);
   signs.hang(word("home"), "paper", 2.7, 3.05, 20.55, Math.PI, 1.5);

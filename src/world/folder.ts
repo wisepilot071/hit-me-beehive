@@ -6,6 +6,8 @@ export interface Fold {
   roll?: number;
   /** Light of its own, 0 to about 3. */
   glow?: number;
+  /** 1 is a tiled house wall, 2 is sheet metal. */
+  stuff?: 1 | 2;
   /** How crooked the corners are, in metres. */
   crook?: number;
   /** Size of the top compared with the foot, for tapered shapes. */
@@ -13,6 +15,9 @@ export interface Fold {
   /** Parts per side, so that large walls get creases. */
   parts?: number;
 }
+
+/** Old houses are only a little out of true. */
+const CROOKED = 0.22;
 
 const cache = new Map<string, THREE.BufferGeometry>();
 const unit = (key: string, make: () => THREE.BufferGeometry): THREE.BufferGeometry => {
@@ -26,12 +31,13 @@ const hash = (x: number, y: number, z: number, salt: number): number => {
   return (value - Math.floor(value)) * 2 - 1;
 };
 
-/** Folds many painted-paper shapes into one mesh, so that a whole street is one draw call. */
+/** Joins many simple shapes into one mesh, so that a whole street is one draw call. */
 export class Folder {
   private readonly positions: number[] = [];
   private readonly normals: number[] = [];
   private readonly colors: number[] = [];
   private readonly glows: number[] = [];
+  private readonly stuffs: number[] = [];
   private readonly frames: THREE.Matrix4[] = [new THREE.Matrix4()];
   private readonly color = new THREE.Color();
 
@@ -91,7 +97,7 @@ export class Folder {
     this.write(shape, new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), turn, new THREE.Vector3(w, h, d)), color, fold);
   }
 
-  private write(shape: THREE.BufferGeometry, local: THREE.Matrix4, tint: THREE.ColorRepresentation, { glow = 0, crook = 0, taper = 1 }: Fold): void {
+  private write(shape: THREE.BufferGeometry, local: THREE.Matrix4, tint: THREE.ColorRepresentation, { glow = 0, crook = 0, taper = 1, stuff }: Fold): void {
     const matrix = this.frames.at(-1)!.clone().multiply(local), source = shape.getAttribute("position"), salt = this.positions.length;
     const points = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], side = new THREE.Vector3(), other = new THREE.Vector3();
     this.color.set(tint);
@@ -102,17 +108,18 @@ export class Folder {
         const { x, y, z } = point;
         point.applyMatrix4(matrix);
         // Corners that touch get the same push, so creases stay closed.
-        if (crook) point.set(point.x + hash(x, y, z, salt) * crook, point.y + hash(y, z, x, salt) * crook, point.z + hash(z, x, y, salt) * crook);
+        if (crook) point.set(point.x + hash(x, y, z, salt) * crook * CROOKED, point.y + hash(y, z, x, salt) * crook * CROOKED, point.z + hash(z, x, y, salt) * crook * CROOKED);
       });
       side.subVectors(points[1]!, points[0]!);
       other.subVectors(points[2]!, points[0]!);
       side.cross(other).normalize();
-      const shade = 1 + hash(points[0]!.x, points[0]!.y, points[0]!.z, index) * 0.07;
+      const shade = 1 + hash(points[0]!.x, points[0]!.y, points[0]!.z, index) * 0.03;
       for (const point of points) {
         this.positions.push(point.x, point.y, point.z);
         this.normals.push(side.x, side.y, side.z);
         this.colors.push(this.color.r * shade, this.color.g * shade, this.color.b * shade);
         this.glows.push(glow);
+        this.stuffs.push(stuff ?? 0);
       }
     }
   }
@@ -123,6 +130,7 @@ export class Folder {
     geometry.setAttribute("normal", new THREE.Float32BufferAttribute(this.normals, 3));
     geometry.setAttribute("color", new THREE.Float32BufferAttribute(this.colors, 3));
     geometry.setAttribute("glow", new THREE.Float32BufferAttribute(this.glows, 1));
+    geometry.setAttribute("stuff", new THREE.Float32BufferAttribute(this.stuffs, 1));
     return geometry;
   }
 

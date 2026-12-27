@@ -6,7 +6,7 @@ import { HIVE_ROOM } from "../rules/layout";
 import type { RouteState } from "../rules/state";
 import { createShake } from "./shake";
 
-const EASY = { back: 7.9, up: 4, aim: 1.7, fov: 62 }, FIRE = { back: 8.3, up: 4.9, aim: 2.1, fov: 70 };
+const EASY = { back: 6.3, up: 2.75, aim: 1.75, fov: 64 }, FIRE = { back: 6.9, up: 3.35, aim: 2.05, fov: 72 };
 /** Running opens the view a little, which makes the speed felt. */
 const RUSH = 7;
 
@@ -32,10 +32,10 @@ function keepInside(wanted: THREE.Vector3, { stage, layout, station, phase }: Ro
   wanted.x = clamp(at.x * (phase === "walk" ? 0.7 : 0.42) + (wanted.x - at.x) * 0.8, 0.9 - stage.width / 2, stage.width / 2 - 0.9);
 }
 
-/** Third person behind the chair. It drops low and opens up under fire, so that the tower looks enormous. */
+/** Someone who runs behind the chair with a camera in one hand: just above the helmets, never quite still. */
 export function createFollowCamera(camera: THREE.PerspectiveCamera): FollowCamera {
   const shake = createShake(camera), spot = new THREE.Vector3(), aim = new THREE.Vector3();
-  let yaw = 0, heat = 0, swing = 0, lean = 0, first = true, fov: number = EASY.fov;
+  let yaw = 0, heat = 0, swing = 0, lean = 0, time = 0, stride = 0, first = true, fov: number = EASY.fov;
   return {
     inside: false,
     shake: (amount) => shake.add(amount),
@@ -61,7 +61,7 @@ export function createFollowCamera(camera: THREE.PerspectiveCamera): FollowCamer
       }
       const angle = yaw + swing, back = (EASY.back + (FIRE.back - EASY.back) * heat) * narrow * tight, up = (EASY.up + (FIRE.up - EASY.up) * heat) * narrow;
       // Under fire it steps to the right, so that the chair never hides the middle of the tower.
-      const step = heat * (stage.width >= 7 && !narrowScreen ? 1.5 : 0.35), wanted = aim.set(at.x + Math.sin(angle) * back + Math.cos(yaw) * step, up, at.z + Math.cos(angle) * back - Math.sin(yaw) * step);
+      const roomy = stage.width >= 7 && !narrowScreen, step = roomy ? 1.15 + heat * 0.75 : 0.35, wanted = aim.set(at.x + Math.sin(angle) * back + Math.cos(yaw) * step, up, at.z + Math.cos(angle) * back - Math.sin(yaw) * step);
       keepInside(wanted, state, at, yaw);
       if (first) spot.copy(wanted); else spot.lerp(wanted, ease(9));
       camera.position.copy(spot);
@@ -71,6 +71,14 @@ export function createFollowCamera(camera: THREE.PerspectiveCamera): FollowCamer
       aim.set(at.x - Math.sin(yaw) * reach + Math.cos(yaw) * step, EASY.aim + (FIRE.aim - EASY.aim) * heat + chair.y * 0.2, at.z - Math.cos(yaw) * reach - Math.sin(yaw) * step);
       camera.lookAt(aim);
       if (Math.abs(lean) > 0.001) camera.rotateZ(lean);
+      if (!calm) {
+        // The hand that holds the camera: slow drift while standing, a bounce for every stride while running.
+        time += dt;
+        stride += dt * (2 + pace * 9);
+        camera.rotateZ(Math.sin(time * 0.7) * 0.006 + Math.sin(stride) * 0.011 * pace);
+        camera.rotateX(Math.sin(time * 0.9 + 1) * 0.004 + Math.abs(Math.sin(stride)) * 0.007 * pace);
+        camera.position.y += Math.abs(Math.sin(stride)) * 0.06 * pace;
+      }
       first = false;
       if (!calm) shake.apply(dt);
     },

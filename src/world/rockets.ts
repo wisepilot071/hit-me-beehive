@@ -90,11 +90,12 @@ export class RocketField {
           gl_Position = projectionMatrix * view;
           vDepth = -view.z;
           // Rockets right in front of the eye would fill the picture.
-          if (vDepth < 2.6 || (clearView(place) < 0.5 && vDepth < 6.5)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+          if (vDepth < 3.4 || (clearView(place) < 0.5 && vDepth < 6.5)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
           float pick = fract(aLook.z * 7.0);
           vec3 paper = pick < 0.45 ? vec3(0.62, 0.05, 0.03) : pick < 0.72 ? vec3(0.06, 0.12, 0.42) : vec3(0.8, 0.76, 0.66);
-          vColor = mix(vec3(0.5, 0.12, 0.08), paper, tube) * (0.55 + 0.45 * abs(normal.y));
-          vColor += vec3(1.0, 0.42, 0.1) * 0.5;
+          vColor = mix(vec3(0.5, 0.12, 0.08), paper, tube) * (0.3 + 0.3 * abs(normal.y));
+          // The burning end glows, the paper tube stays dark.
+          vColor += vec3(1.6, 0.62, 0.12) * smoothstep(0.05, -0.35, position.z);
           if (big > 1.5) vColor = vec3(1.6, 1.0, 0.16);
         }`,
       fragmentShader: `${FOG.fragment}

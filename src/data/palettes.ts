@@ -30,6 +30,8 @@ export interface Palette {
   fogFar: number;
   /** Colour the air takes when rockets burn. */
   haze: string;
+  /** The floodlight that shines through the smoke. */
+  flood: string;
   accent: string;
   /** Colours of the small market or lamp lights. */
   lamps: string[];
@@ -38,19 +40,19 @@ export interface Palette {
 }
 
 export const PALETTES: Record<StageId, Palette> = {
-  temple: { skyTop: "#5B2A4A", skyLow: "#F2A65A", ground: "#A65A43", above: "#B9908C", below: "#5B2A30", ambient: 1.25, key: "#FFC79A", keyPower: 2.1, keyFrom: [-14, 9, -10], fog: "#C9745A", fogNear: 40, fogFar: 170, haze: "#D9772E", accent: "#FFC21A", lamps: ["#FFC21A"], wet: 0 },
-  A: { skyTop: "#1A1024", skyLow: "#4A2030", ground: "#3A3436", above: "#5A4668", below: "#2A1614", ambient: 1.15, key: "#8E7CC0", keyPower: 0.75, keyFrom: [8, 16, 6], fog: "#2B1522", fogNear: 16, fogFar: 92, haze: "#B4471A", accent: "#7A120E", lamps: ["#FFB057"], wet: 0 },
-  B: { skyTop: "#150B2E", skyLow: "#4A1C5A", ground: "#241C33", above: "#6A4FA8", below: "#2A1430", ambient: 1.1, key: "#7A6AD8", keyPower: 0.7, keyFrom: [-6, 16, 8], fog: "#24123C", fogNear: 18, fogFar: 88, haze: "#C04A3A", accent: "#6A3FD1", lamps: ["#FF3D9A", "#29D3E8", "#FFC21A"], wet: 0.85 },
-  C: { skyTop: "#0C1626", skyLow: "#22344A", ground: "#39434F", above: "#6A86A8", below: "#161E28", ambient: 0.95, key: "#9FB6C9", keyPower: 0.65, keyFrom: [2, 18, 3], fog: "#121E2E", fogNear: 14, fogFar: 74, haze: "#A8542A", accent: "#9FB6C9", lamps: ["#CFE4F2"], wet: 0.35 },
-  D: { skyTop: "#2B0706", skyLow: "#4A0E0A", ground: "#4A1410", above: "#8A2A1C", below: "#3A0A08", ambient: 1.35, key: "#FF9A5A", keyPower: 0.55, keyFrom: [1, 18, 4], fog: "#3A0B08", fogNear: 12, fogFar: 72, haze: "#C8501A", accent: "#E8A317", lamps: ["#FFF3D6"], wet: 0 },
-  E: { skyTop: "#07131A", skyLow: "#1C3A3C", ground: "#2A2F2C", above: "#4E7A7C", below: "#0B1F24", ambient: 1.05, key: "#8FC4C0", keyPower: 0.8, keyFrom: [10, 14, -8], fog: "#0E2428", fogNear: 20, fogFar: 120, haze: "#B2612A", accent: "#5FA38A", lamps: ["#FFC21A"], wet: 0.5 },
-  finale: { skyTop: "#0B0A14", skyLow: "#2C2238", ground: "#B5432E", above: "#6A6480", below: "#2A1612", ambient: 1.05, key: "#E8EEFF", keyPower: 1.25, keyFrom: [16, 22, 12], fog: "#1C1624", fogNear: 34, fogFar: 150, haze: "#C4602A", accent: "#E6D9BC", lamps: ["#F2F6FF"], wet: 0 },
-  night: { skyTop: "#0B0A14", skyLow: "#2C2238", ground: "#B5432E", above: "#6A6480", below: "#2A1612", ambient: 1.05, key: "#C8D4FF", keyPower: 1, keyFrom: [16, 22, 12], fog: "#1C1624", fogNear: 34, fogFar: 150, haze: "#C4602A", accent: "#E6D9BC", lamps: ["#F2F6FF"], wet: 0 },
+  temple: { skyTop: "#04060F", skyLow: "#2A2026", ground: "#6A5046", above: "#4A5C86", below: "#1C1412", ambient: 0.62, key: "#A8BCE8", keyPower: 0.95, keyFrom: [-14, 16, -10], fog: "#0E0D14", fogNear: 24, fogFar: 135, haze: "#7A4A26", flood: "#C8DCFF", accent: "#FFC21A", lamps: ["#FFC21A"], wet: 0.25 },
+  A: { skyTop: "#04050C", skyLow: "#1C1620", ground: "#3C3B3D", above: "#46527A", below: "#17110F", ambient: 0.62, key: "#8EA0D8", keyPower: 0.55, keyFrom: [8, 16, 6], fog: "#0C0B12", fogNear: 18, fogFar: 96, haze: "#7A4624", flood: "#D8E4FF", accent: "#7A120E", lamps: ["#FFB057"], wet: 0.45 },
+  B: { skyTop: "#06050F", skyLow: "#241430", ground: "#2A2830", above: "#4E4A80", below: "#1C1220", ambient: 0.62, key: "#8A80D8", keyPower: 0.5, keyFrom: [-6, 16, 8], fog: "#0F0B18", fogNear: 18, fogFar: 88, haze: "#80422C", flood: "#C8D4FF", accent: "#6A3FD1", lamps: ["#FF3D9A", "#29D3E8", "#FFC21A"], wet: 0.95 },
+  C: { skyTop: "#04070C", skyLow: "#141C28", ground: "#43474A", above: "#4E6484", below: "#10141A", ambient: 0.6, key: "#9FB6C9", keyPower: 0.5, keyFrom: [2, 18, 3], fog: "#0A0F16", fogNear: 14, fogFar: 74, haze: "#74482C", flood: "#D0E6FF", accent: "#9FB6C9", lamps: ["#CFE4F2"], wet: 0.5 },
+  D: { skyTop: "#0C0302", skyLow: "#1C0604", ground: "#4A2A1E", above: "#7A3A26", below: "#220A06", ambient: 0.85, key: "#FF9A5A", keyPower: 0.4, keyFrom: [1, 18, 4], fog: "#180604", fogNear: 12, fogFar: 72, haze: "#96481E", flood: "#FFC890", accent: "#E8A317", lamps: ["#FFF3D6"], wet: 0.15 },
+  E: { skyTop: "#03070A", skyLow: "#10201F", ground: "#3A3630", above: "#44686C", below: "#0A1618", ambient: 0.62, key: "#8FC4C0", keyPower: 0.65, keyFrom: [10, 14, -8], fog: "#081214", fogNear: 20, fogFar: 120, haze: "#74502C", flood: "#C0F0E8", accent: "#5FA38A", lamps: ["#FFC21A"], wet: 0.6 },
+  finale: { skyTop: "#04050A", skyLow: "#1A1822", ground: "#8A4030", above: "#56607A", below: "#16100E", ambient: 0.7, key: "#E8EEFF", keyPower: 1.1, keyFrom: [16, 22, 12], fog: "#0D0C14", fogNear: 34, fogFar: 150, haze: "#80502E", flood: "#E0EAFF", accent: "#E6D9BC", lamps: ["#F2F6FF"], wet: 0.1 },
+  night: { skyTop: "#04050A", skyLow: "#1A1822", ground: "#8A4030", above: "#56607A", below: "#16100E", ambient: 0.7, key: "#C8D4FF", keyPower: 0.9, keyFrom: [16, 22, 12], fog: "#0D0C14", fogNear: 34, fogFar: 150, haze: "#80502E", flood: "#E0EAFF", accent: "#E6D9BC", lamps: ["#F2F6FF"], wet: 0.1 },
 };
 
 /** Dawn after the last tower: sky top, sky low, light. */
 export const DAWN = { skyTop: "#8A6A8E", skyLow: "#F7B98B", light: "#FFD2A0", day: "#FFF3D6" } as const;
 
 export const CAPES = ["#E6D9BC", "#2F5DA8", "#3E8A66", "#7A5230", "#B02A2A", "#4B3A78", "#D98A2B"] as const;
-export const CROWD_HELMETS = ["#F2EEE4", "#F2EEE4", "#D8D2C4", "#B02A2A", "#20242C", "#D9A92B", "#2F5DA8", "#8C8F96"] as const;
-export const CROWD_COATS = ["#E6D9BC", "#D8C9A6", "#C9B892", "#EFE6D0", "#B8A884"] as const;
+export const CROWD_HELMETS = ["#0C0D10", "#14161B", "#E8E4DA", "#0F1013", "#7E1717", "#1A1D24", "#C9C6BE", "#101A33", "#0E0F12", "#9A7A1E"] as const;
+export const CROWD_COATS = ["#B9AE95", "#A2977C", "#8C8166", "#C8BEA6", "#5E5A50", "#3C4048", "#776E58"] as const;

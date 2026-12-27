@@ -4,6 +4,7 @@ import type { StageDef } from "../../data/stages";
 import type { Palette } from "../../data/palettes";
 import type { Layout } from "../../rules/layout";
 import type { Floor, GroundArea } from "../ash";
+import type { Fuel } from "../burning";
 import type { Standing } from "../crowd";
 import { Folder } from "../folder";
 import type { Lamp } from "../lights";
@@ -15,6 +16,8 @@ export class Scenery {
   readonly signs = new SignPainter();
   readonly lamps: Lamp[] = [];
   readonly crowd: Standing[] = [];
+  /** What fire can set alight. */
+  readonly fuel: Fuel[] = [];
   /** Things with their own movement or material. */
   readonly extras: { object: THREE.Object3D; update?: (dt: number, view: StageMoment) => void }[] = [];
   floor: Floor = "asphalt";

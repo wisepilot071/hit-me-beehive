@@ -9,7 +9,10 @@ import { beatWindow, drumming } from "../rules/chair";
 import { distance } from "../rules/geometry";
 import { hasFire } from "../rules/town";
 import type { RouteEvent, RouteState } from "../rules/state";
+import { AirGlow } from "./airGlow";
 import { AshGround } from "./ash";
+import { Blaze } from "./blaze";
+import { Burning } from "./burning";
 import { Crowd } from "./crowd";
 import { BeatRing, Decals } from "./decals";
 import { BarrageFire } from "./fire";
@@ -17,10 +20,11 @@ import { Beacons } from "./beacon";
 import { FireballView } from "./fireballs";
 import { MoneyFires } from "./flames";
 import { Lamps } from "./lights";
-import { paperMaterial, SHARED } from "./materials";
+import { FINISH, paperMaterial, SHARED } from "./materials";
 import { markGround } from "./marks";
 import { Mists } from "./mists";
 import { RocketField } from "./rockets";
+import { release } from "./release";
 import { Scars } from "./scars";
 import { Sky } from "./sky";
 import { SmokeField } from "./smoke";
@@ -61,6 +65,9 @@ export class StageView {
   private readonly fireballs = new FireballView();
   private readonly beacons = new Beacons();
   private readonly stampede: Stampede;
+  private readonly blaze = new Blaze();
+  private readonly burning: Burning;
+  private readonly air: AirGlow;
   private readonly trinkets: Trinkets;
   private readonly key: THREE.DirectionalLight;
   private readonly hemi: THREE.HemisphereLight;
@@ -76,9 +83,13 @@ export class StageView {
 
   constructor(readonly state: RouteState, private quality: Quality, dress: Dress, lit: readonly string[]) {
     const { stage, layout } = state, palette = PALETTES[stage.id], { scene } = this;
+    FINISH.fine = quality.fine;
+    this.air = new AirGlow(palette);
     this.scenery = new Scenery(stage, layout, palette, createRandom(1885 + stage.length));
     BUILDERS[stage.id](this.scenery);
     clutter(this.scenery.folder, state.clutter);
+    for (const thing of state.clutter) if (thing.what === "crates") this.scenery.fuel.push({ x: thing.x, y: 0.5, z: thing.z, wide: 1.3, tall: 1.5 });
+    this.burning = new Burning(this.scenery.fuel);
     scene.fog = new THREE.Fog(palette.fog, palette.fogNear, palette.fogFar);
     this.sky = new Sky(palette);
     this.hemi = new THREE.HemisphereLight(palette.above, palette.below, palette.ambient * 2.6);
@@ -113,7 +124,7 @@ export class StageView {
     const upper = old.flatMap((_, index) => { const slot = slots[(index * 4) % Math.max(1, slots.length)]; return slot ? [{ x: slot.wallX, y: slot.y + 2.75, z: slot.wallZ - 0.4 - index * 0.13, yaw: slot.yaw, size: 0.92 }] : []; });
     this.panes = new WindowPanes([...WindowPanes.from(slots), ...upper]);
     upper.forEach((_, index) => this.panes.light(slots.length + index, true));
-    scene.add(this.sky.mesh, this.hemi, this.key, this.ash.mesh, this.ash.scraps, painted, this.scenery.signs.mesh(), this.lamps.group, this.crowd.mesh, this.fires.group, this.rockets.group, this.sparks.points, this.smoke.mesh, this.chair.group, this.cast.group, this.panes.group, this.decals.mesh, this.ring.mesh, this.mists.mesh, this.trinkets.group, this.scars.mesh, this.fireballs.mesh, this.beacons.mesh, this.stampede.mesh);
+    scene.add(this.sky.mesh, this.hemi, this.key, this.ash.mesh, this.ash.scraps, painted, this.scenery.signs.mesh(), this.lamps.group, this.crowd.mesh, this.fires.group, this.rockets.group, this.sparks.mesh, this.smoke.mesh, this.chair.group, this.cast.group, this.panes.group, this.decals.mesh, this.ring.mesh, this.mists.mesh, this.trinkets.group, this.scars.mesh, this.fireballs.mesh, this.beacons.mesh, this.stampede.people.mesh, this.blaze.mesh);
     for (const extra of this.scenery.extras) scene.add(extra.object);
     this.horizon = (this.scenery.extras.find((extra) => extra.object.name === "horizon")?.object.userData["panes"] as WindowPanes | undefined) ?? null;
     if (this.horizon) FAMILIES.forEach((family, index) => { if (lit.includes(family.id)) this.horizon!.light(index, true); });
@@ -139,17 +150,18 @@ export class StageView {
       case "ground": sparks.burst(event.x, 0.08, event.z, 5, 3.4, 0, 0.9, 0); ash.add(event.x, event.z, 0.17, 0.85); break;
       case "landed":
         explode(this, event.caught ? this.at : event, event.caught);
-        if (event.caught) { chair.ring(1); this.wave = Math.max(this.wave, 0.5); }
+        if (event.caught) { chair.ring(1); this.cast.singe(); this.wave = Math.max(this.wave, 0.5); }
+        this.burning.land(event, event.caught ? 0.7 : 1);
         this.fire.hit(event.caught ? 0.3 : 0.1);
         break;
-      case "wall": this.scars.add(event.x, event.y, event.z, Math.sign(event.x)); sparks.burst(event.x, event.y, event.z, 12, 5, -Math.sign(event.x), 0.2, 0, [1.8, 1.5, 1.1]); smoke.puff(event.x, event.y, event.z, 0, 0.2, 0, 0.6, 1.1, 0.4); break;
+      case "wall": this.scars.add(event.x, event.y, event.z, Math.sign(event.x)); if (Math.random() < 0.16) this.burning.scorch(event.x, event.y, event.z, 0.7); sparks.burst(event.x, event.y, event.z, 12, 5, -Math.sign(event.x), 0.2, 0, [1.8, 1.5, 1.1]); smoke.puff(event.x, event.y, event.z, 0, 0.2, 0, 0.6, 1.1, 0.4); break;
       case "bounce":
         if (event.result !== "free") this.ring.tap(event.result === "on");
         if (event.result === "on") { ash.press(state.chair.x, state.chair.z, 0.3); sparks.burst(this.at.x, 0.15, this.at.z, 10, 2.6, 0, 0.6, 0, [0.9, 0.22, 0.1], 0.5); }
         break;
       case "gold": sparks.burst(this.at.x, 3.2, this.at.z, 90, 7, 0, 0.6, 0, [2, 1.4, 0.35], 1.3); break;
       case "pop": sparks.burst(event.x, 0.2, event.z, 34, 6, 0, 0.8, 0, [0.7, 1, 2]); smoke.puff(event.x, 0.4, event.z, 0, 0.8, 0, 1.4, 1.8, 0.6); break;
-      case "boardHit": sparks.burst(event.x, 0.2, event.z, 40, 6, 0, 0.7, 0); smoke.puff(event.x, 0.4, event.z, 0, 0.6, 0, 2, 2.2, 0.6); ash.add(event.x, event.z, 0.4, 1.2); break;
+      case "boardHit": this.burning.land(event, 1); sparks.burst(event.x, 0.2, event.z, 40, 6, 0, 0.7, 0); smoke.puff(event.x, 0.4, event.z, 0, 0.6, 0, 2, 2.2, 0.6); ash.add(event.x, event.z, 0.4, 1.2); break;
       case "gift": if (event.gift === "belt" && event.useful) { beltRing(this, this.at); this.fire.hit(0.4); } if (event.gift === "towel" && event.useful) for (let puff = 0; puff < 6; puff += 1) smoke.puff(this.at.x + Math.sin(puff) * 1.3, 1, this.at.z + Math.cos(puff) * 1.6, 0, 1.3, 0, 1.3, 1.8, 0.5); break;
       case "sick": if (!event.born) sparks.burst(event.x, 0.6, event.z, 40, 4, 0, 1, 0, [0.35, 0.9, 0.65], 1); break;
       case "shout": sparks.burst(this.at.x, 1.8, this.at.z, 60, 9, 0, 0.1, 0, [1.8, 1.1, 0.4], 0.5); break;
@@ -195,7 +207,7 @@ export class StageView {
   showTown(): void { if (this.horizon) this.horizon.group.visible = true; }
 
   update(dt: number, share: number, calm: boolean): void {
-    const { state, at, moment, quality } = this, { chair, barrage, phase, clock } = state;
+    const { state, at, moment, quality, smoke, sparks } = this, { chair, barrage, phase, clock } = state;
     SHARED.uTime.value += dt;
     const goalX = chair.x + chair.vx * share * (1 / 60), goalZ = chair.z + chair.vz * share * (1 / 60);
     at.set(goalX, 0, goalZ);
@@ -223,7 +235,12 @@ export class StageView {
     markGround(state, this.decals);
     this.fireballs.update(state, this.decals, this.sparks, this.smoke, dt);
     this.beacons.update(state);
-    this.stampede.update(state, dt);
+    this.blaze.begin();
+    this.stampede.update(state, dt, this.blaze);
+    this.cast.burn(this.blaze, smoke, sparks, dt);
+    this.burning.update(dt, this.blaze, smoke, sparks);
+    this.blaze.end();
+    this.air.update(state, this.fire.level, this.burning.brightest(at), dt);
     this.trinkets.update(state, this.decals, dt);
     this.decals.end();
     this.ring.mesh.position.set(at.x, 0.27, at.z);
@@ -277,19 +294,6 @@ export class StageView {
 
   resize(height: number, fov: number): void { this.sparks.resize(height, fov); }
 
-  /** Gives everything back to the graphics card. Pictures can hide in uniforms and in the shadows of lights. */
-  dispose(): void {
-    const free = (value: unknown) => { if (value instanceof THREE.Texture && value !== SHARED.uGrain.value) value.dispose(); };
-    this.scene.traverse((part) => {
-      const mesh = part as THREE.Mesh;
-      mesh.geometry?.dispose();
-      for (const material of [mesh.material ?? []].flat()) {
-        const uniforms = { ...(material as THREE.ShaderMaterial).uniforms, ...(material.userData["uniforms"] as Record<string, THREE.IUniform> | undefined) };
-        Object.values(material).forEach(free);
-        for (const uniform of Object.values(uniforms)) free(uniform.value);
-        material.dispose();
-      }
-      if (part instanceof THREE.InstancedMesh || part instanceof THREE.Light) part.dispose();
-    });
-  }
+  /** Gives everything back to the graphics card. */
+  dispose(): void { release(this.scene); }
 }

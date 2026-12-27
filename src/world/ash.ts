@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { COLOR } from "../data/palettes";
 import type { Quality } from "../core/quality";
-import { FOG, paint, SHARED } from "./materials";
+import { FOG, paint, SHARED, surface } from "./materials";
 
 export type Floor = "brick" | "asphalt" | "tiles" | "concrete" | "planks" | "track";
 const FLOORS: Floor[] = ["brick", "asphalt", "tiles", "concrete", "planks", "track"];
@@ -64,12 +64,14 @@ export class AshGround {
         vec2 g = clamp((p - uArea.xy) / uArea.zw, 0.0, 0.9999) * vec2(${COLS}.0, ${ROWS}.0) - 0.5, i = floor(g), f = g - i;
         return mix(mix(ashCell(i), ashCell(i + vec2(1.0, 0.0)), f.x), mix(ashCell(i + vec2(0.0, 1.0)), ashCell(i + vec2(1.0, 1.0)), f.x), f.y);
       }`;
-    const material = paint(new THREE.MeshLambertMaterial({ color }), {
-      key: `ground-${mirrors}-${holes}`, rim: 0.15, uniforms: this.uniforms,
+    const material = paint(surface({ color }), {
+      key: `ground-${mirrors}-${holes}`, rim: 0.15, scorch: true, uniforms: this.uniforms,
       vertexHead: `${sample}\nvarying float vAsh;`,
       vertexBody: `vAsh = ashAt(transformed.xz); transformed.y += vAsh * ${DRIFT.toFixed(2)};`,
       fragmentHead: `${sample}
-        uniform float uFloor, uWet; uniform vec3 uAshRed, uAshDark, uMirrorAt[${mirrors}], uMirrorColor[${mirrors}]; varying float vAsh; ${FLOOR_CODE}`,
+        uniform float uFloor, uWet; uniform vec3 uAshRed, uAshDark, uMirrorAt[${mirrors}], uMirrorColor[${mirrors}]; varying float vAsh; float roadRough; float roadBump; ${FLOOR_CODE}`,
+      surface: "roughnessFactor = roadRough;",
+      normals: "normal = roughen(normal, roadBump);",
       fragmentBody: `
         vec2 spot = vWorld.xz;
         diffuseColor.rgb = floorPaint(spot, diffuse);
@@ -80,8 +82,12 @@ export class AshGround {
         vec3 paperRed = mix(uAshDark * 0.55, uAshRed * 0.82, smoothstep(0.1, 0.95, scrap * 0.7 + fine.r * 0.4));
         paperRed = mix(paperRed, vec3(0.5, 0.4, 0.31), step(0.93, scrap)); paperRed = mix(paperRed, vec3(0.03, 0.02, 0.02), step(scrap, 0.13) * 0.85);
         diffuseColor.rgb = mix(diffuseColor.rgb, paperRed * (1.0 + slope * 1.6), cover);
+        // Damp patches shine, dry stone and paper do not.
+        float puddle = smoothstep(0.5, 0.72, texture2D(uGrain, spot * 0.07 + 0.31).a) * uWet;
+        roadRough = mix(mix(0.92, 0.5, uWet * 0.7) + fine.r * 0.1, 0.13, puddle * (1.0 - cover)); roadRough = mix(roadRough, 0.95, cover);
+        roadBump = (flecks.r * 0.004 + fine.r * 0.0025) * (1.0 - puddle * 0.9) + cover * scrap * 0.008; diffuseColor.rgb *= 1.0 - puddle * 0.4 * (1.0 - cover);
         vec3 toEye = normalize(cameraPosition - vWorld);
-        vec3 ripple = normalize(vec3((flecks.r - 0.5) * 0.16, 1.0, (flecks.g - 0.5) * 0.16));
+        vec3 ripple = normalize(vec3((flecks.r - 0.5) * 0.16 * (1.0 - puddle * 0.8), 1.0, (flecks.g - 0.5) * 0.16 * (1.0 - puddle * 0.8)));
         vec3 bounceWay = reflect(-toEye, ripple);
         vec3 shine = vec3(0.0);
         for (int i = 0; i < ${mirrors}; i++) {

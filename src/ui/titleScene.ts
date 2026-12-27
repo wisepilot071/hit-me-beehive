@@ -64,7 +64,7 @@ export class TitleScene {
     this.rocket.visible = false;
     const warm = new THREE.PointLight("#FF7A2A", 26, 14, 1.4), cold = new THREE.DirectionalLight("#8E9AD8", 0.8), hemi = new THREE.HemisphereLight("#7A5A7E", "#3A1410", 1.5);
     warm.position.set(1.6, 0.6, 3.4); cold.position.set(-4, 5, 2);
-    scene.add(head, warm, cold, hemi, this.sparks.points, this.rocket);
+    scene.add(head, warm, cold, hemi, this.sparks.mesh, this.rocket);
     this.wear(dress);
   }
 
