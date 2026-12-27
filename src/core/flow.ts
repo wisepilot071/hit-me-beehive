@@ -11,6 +11,7 @@ import { shareScreen } from "../ui/share";
 import { modeScreen, noticeScreen, setupScreen, titleScreen } from "../ui/start";
 import { storyScreen } from "../ui/story";
 import { TitleScene } from "../ui/titleScene";
+import { FINISH } from "../world/materials";
 import { button, el, sheet } from "../ui/dom";
 import type { Checkpoint } from "../rules/state";
 import { dareLink, readDare, type Dare } from "./dare";
@@ -23,7 +24,10 @@ export class Flow {
   private readonly random = createRandom(Date.now() & 0xffffffff);
   session: Session | null = null;
 
-  constructor(private readonly app: App) { this.scene = new TitleScene(app.save.data.dress); }
+  constructor(private readonly app: App) {
+    FINISH.fine = app.stage.quality.fine;
+    this.scene = new TitleScene(app.save.data.dress);
+  }
 
   async start(): Promise<void> {
     const { app, scene } = this, { screens, sound, input, save } = app;

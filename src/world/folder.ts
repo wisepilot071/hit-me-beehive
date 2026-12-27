@@ -63,7 +63,7 @@ export class Folder {
   }
 
   ball(x: number, y: number, z: number, radius: number, color: THREE.ColorRepresentation, fold: Fold & { tall?: number } = {}): void {
-    this.stamp(unit("ball", () => new THREE.IcosahedronGeometry(1, 1)), x, y, z, radius, radius * (fold.tall ?? 1), radius, color, fold);
+    this.stamp(unit("ball", () => new THREE.IcosahedronGeometry(1, 2)), x, y, z, radius, radius * (fold.tall ?? 1), radius, color, fold);
   }
 
   /** A roof with a ridge along x. */

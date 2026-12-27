@@ -9,6 +9,8 @@ import { createShake } from "./shake";
 const EASY = { back: 6.3, up: 2.75, aim: 1.75, fov: 64 }, FIRE = { back: 6.9, up: 3.35, aim: 2.05, fov: 72 };
 /** Running opens the view a little, which makes the speed felt. */
 const RUSH = 7;
+/** Seconds from the view through the visor to the view from behind. */
+const PULL_OUT = 1.1;
 
 export interface FollowCamera {
   /** True for the view through the visor. */
@@ -32,10 +34,16 @@ function keepInside(wanted: THREE.Vector3, { stage, layout, station, phase }: Ro
   wanted.x = clamp(at.x * (phase === "walk" ? 0.7 : 0.42) + (wanted.x - at.x) * 0.8, 0.9 - stage.width / 2, stage.width / 2 - 0.9);
 }
 
+/** The eyes of the bearer at the front left pole. */
+function eyeOf(eye: THREE.Vector3, { chair }: RouteState, at: THREE.Vector3): void {
+  const side = -0.98, ahead = 1.78;
+  eye.set(at.x + Math.cos(chair.yaw) * side - Math.sin(chair.yaw) * ahead, 1.7 + chair.y * 0.7, at.z - Math.sin(chair.yaw) * side - Math.cos(chair.yaw) * ahead);
+}
+
 /** Someone who runs behind the chair with a camera in one hand: just above the helmets, never quite still. */
 export function createFollowCamera(camera: THREE.PerspectiveCamera): FollowCamera {
-  const shake = createShake(camera), spot = new THREE.Vector3(), aim = new THREE.Vector3();
-  let yaw = 0, heat = 0, swing = 0, lean = 0, time = 0, stride = 0, first = true, fov: number = EASY.fov;
+  const shake = createShake(camera), spot = new THREE.Vector3(), aim = new THREE.Vector3(), eye = new THREE.Vector3();
+  let yaw = 0, heat = 0, swing = 0, lean = 0, time = 0, stride = 0, out = 0, first = true, fov: number = EASY.fov;
   return {
     inside: false,
     shake: (amount) => shake.add(amount),
@@ -50,12 +58,13 @@ export function createFollowCamera(camera: THREE.PerspectiveCamera): FollowCamer
       fov += (wantedFov - fov) * ease(2);
       camera.fov = fov * (narrowScreen ? 1.12 : 1);
       camera.updateProjectionMatrix();
+      eyeOf(eye, state, at);
       if (this.inside) {
-        const look = turnTowards(yaw, lookYaw(state), 1), side = -0.74, ahead = 1.72;
-        spot.set(at.x + Math.cos(chair.yaw) * side - Math.sin(chair.yaw) * ahead, 1.62 + chair.y * 0.7, at.z - Math.sin(chair.yaw) * side - Math.cos(chair.yaw) * ahead);
-        camera.position.copy(spot);
-        camera.lookAt(spot.x - Math.sin(look) * 8, 2.6 + heat * 0.8, spot.z - Math.cos(look) * 8);
-        first = false;
+        const look = turnTowards(yaw, lookYaw(state), 1);
+        camera.position.copy(eye);
+        camera.lookAt(eye.x - Math.sin(look) * 8, 2.6 + heat * 0.8, eye.z - Math.cos(look) * 8);
+        first = true;
+        out = calm ? 0 : 1;
         if (!calm) shake.apply(dt);
         return;
       }
@@ -69,6 +78,12 @@ export function createFollowCamera(camera: THREE.PerspectiveCamera): FollowCamer
       // Deep inside the Hive the whole corridor slowly leans on its side.
       lean += ((!calm && stage.id === "D" && state.station === 2 && phase === "barrage" ? 0.42 : 0) - lean) * ease(0.35);
       aim.set(at.x - Math.sin(yaw) * reach + Math.cos(yaw) * step, EASY.aim + (FIRE.aim - EASY.aim) * heat + chair.y * 0.2, at.z - Math.cos(yaw) * reach - Math.sin(yaw) * step);
+      if (out > 0) {
+        // Out of the helmet the camera swings around the side of the chair, never through it.
+        out = Math.max(0, out - dt / PULL_OUT);
+        const part = out * out * (3 - 2 * out), aside = Math.sin(part * Math.PI) * 2.8;
+        camera.position.lerp(eye, part).add(eye.set(-Math.cos(yaw) * aside, 0.4 * Math.sin(part * Math.PI), Math.sin(yaw) * aside));
+      }
       camera.lookAt(aim);
       if (Math.abs(lean) > 0.001) camera.rotateZ(lean);
       if (!calm) {

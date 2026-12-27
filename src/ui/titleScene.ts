@@ -1,11 +1,19 @@
 import * as THREE from "three";
-import { drawMark } from "../characters/marks";
 import type { Dress } from "../characters/cast";
-import { CAPES, COLOR } from "../data/palettes";
+import { HEAD } from "../characters/human";
+import { drawMark } from "../characters/marks";
+import { People, type Pose } from "../characters/people";
+import { CAPES, COLOR, CROWD_COATS, CROWD_HELMETS } from "../data/palettes";
+import { AIR } from "../world/air";
 import { Folder } from "../world/folder";
-import { paint, paperGrain, paperMaterial, SHARED } from "../world/materials";
+import { paperGrain, paperMaterial, SHARED } from "../world/materials";
+import { SmokeField } from "../world/smoke";
 import { SparkField } from "../world/sparks";
 import { crackPicture } from "./crack";
+
+/** A helmet is one unit wide here, so that people are about six times larger than in the street. */
+const SIZE = 6.1, CROWD = 24;
+const STILL: Pose = { x: 0, y: 0, z: 0, yaw: 0, walk: 0, stride: 0, lean: 0, crouch: 0, arms: "rest", wear: 1.1, burn: 0, time: 0 };
 
 /** The title: one dirty helmet, and in its visor the rocket tower it is about to meet. Also used while choosing a mark and a cape. */
 export class TitleScene {
@@ -14,7 +22,9 @@ export class TitleScene {
   private readonly visor: THREE.ShaderMaterial;
   private readonly sparks = new SparkField(900);
   private readonly rocket: THREE.Mesh;
-  private readonly cape: THREE.MeshLambertMaterial;
+  private readonly person = new People([{ coat: "#C9BEA4", helmet: "#E4E0D6", cape: CAPES[0], size: SIZE }], 3);
+  private readonly crowd = new People(Array.from({ length: CROWD }, (_, index) => ({ coat: CROWD_COATS[index % CROWD_COATS.length]!, helmet: CROWD_HELMETS[(index * 3) % CROWD_HELMETS.length]!, cape: CROWD_COATS[(index * 5) % CROWD_COATS.length]!, size: SIZE * (0.94 + (index % 4) * 0.04) })), 1.5);
+  private readonly smoke = new SmokeField(70, "#0a0608");
   private readonly badge: THREE.MeshBasicMaterial;
   private time = 0;
   private flight = -1;
@@ -29,42 +39,25 @@ export class TitleScene {
 
   constructor(dress: Dress) {
     const { scene, head } = this;
-    scene.background = new THREE.Color("#170b10");
-    scene.fog = new THREE.Fog("#170b10", 6, 26);
-    const shell = new THREE.SphereGeometry(1, 40, 28), spots = shell.getAttribute("position");
-    for (let index = 0; index < spots.count; index += 1) {
-      const x = spots.getX(index), y = spots.getY(index), z = spots.getZ(index), chin = y < -0.25 ? 1 + (-0.25 - y) * 0.2 : 1, face = z > 0 && y < -0.1 ? 1.1 : 1;
-      spots.setXYZ(index, x * 0.96 * chin, Math.max(-0.92, y * 1.04), z * 1.06 * face);
-    }
-    shell.computeVertexNormals();
-    const white = paint(new THREE.MeshLambertMaterial({ color: "#F1ECDF" }), {
-      key: "shell", rim: 0.7,
-      fragmentBody: "float grime = smoothstep(0.42, 0.7, texture2D(uGrain, vWorld.xy * 0.33 + 0.2).b * 0.65 + paintGrain.r * 0.4 - vWorld.y * 0.12); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.035, 0.03), grime * 0.85);",
-    });
-    head.add(new THREE.Mesh(shell, white));
+    scene.background = new THREE.Color("#050408");
+    scene.fog = new THREE.Fog("#0a0608", 14, 90);
+    head.add(this.person.mesh);
     this.visor = this.glass();
-    const pane = new THREE.SphereGeometry(1.075, 48, 28, Math.PI * 0.5 - 1.02, 2.04, 1.12, 0.78);
-    const plate = pane.getAttribute("position");
-    for (let index = 0; index < plate.count; index += 1) plate.setXYZ(index, plate.getX(index) * 0.98, plate.getY(index) * 1.05, plate.getZ(index) * 1.08);
+    const pane = new THREE.SphereGeometry(1.075, 48, 28, Math.PI * 0.5 - 1.12, 2.24, 1.14, 0.76), plate = pane.getAttribute("position");
+    for (let index = 0; index < plate.count; index += 1) plate.setXYZ(index, plate.getX(index) * 0.862, plate.getY(index) * 1.03, plate.getZ(index) * 1.055);
     head.add(new THREE.Mesh(pane, this.visor));
-    const trim = new Folder();
-    for (const side of [-1, 1]) { trim.post(side * 0.99, 0.12, 0.42, 0.17, 0.12, 12, "#2A2420", { roll: -side * Math.PI / 2, crook: 0.01 }); trim.post(side * 1.06, 0.12, 0.42, 0.09, 0.09, 10, COLOR.gold, { roll: -side * Math.PI / 2, glow: 0.12 }); }
-    head.add(trim.mesh(paperMaterial(), false));
-    this.cape = paint(new THREE.MeshLambertMaterial({ color: CAPES[0], flatShading: true, side: THREE.DoubleSide }), { key: "cape", rim: 0.8 });
-    const cloth = new THREE.CylinderGeometry(0.86, 1.75, 1.15, 22, 5, true).translate(0, -1.32, 0), folds = cloth.getAttribute("position");
-    for (let index = 0; index < folds.count; index += 1) { const angle = Math.atan2(folds.getZ(index), folds.getX(index)), low = (-0.75 - folds.getY(index)) / 1.15; const wave = 1 + Math.sin(angle * 9) * 0.075 * low + Math.sin(angle * 23) * 0.02; folds.setX(index, folds.getX(index) * wave); folds.setZ(index, folds.getZ(index) * wave); }
-    head.add(new THREE.Mesh(cloth, this.cape));
-    this.badge = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.2, color: "#d8d0c4" });
+    this.badge = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.2, color: "#a8a096" });
     const badge = new THREE.Mesh(new THREE.SphereGeometry(1.05, 20, 14, Math.PI * 0.5 - 0.3, 0.6, 0.46, 0.5), this.badge);
-    badge.scale.set(0.97, 1.05, 1.07);
+    badge.scale.set(0.862, 1.03, 1.055);
     head.add(badge);
     const rocket = new Folder();
-    rocket.box(0, 0, 0, 0.03, 0.9, 0.03, "#8A4A30"); rocket.post(0, 0.55, 0, 0.07, 0.36, 7, COLOR.ash); rocket.ball(0, -0.05, 0, 0.09, "#FFF3D6", { glow: 6 });
+    rocket.box(0, 0, 0, 0.03, 0.9, 0.03, "#8A4A30"); rocket.post(0, 0.55, 0, 0.07, 0.36, 9, COLOR.ash); rocket.ball(0, -0.05, 0, 0.09, "#FFF3D6", { glow: 6 });
     this.rocket = rocket.mesh(paperMaterial(), false);
     this.rocket.visible = false;
-    const warm = new THREE.PointLight("#FF7A2A", 26, 14, 1.4), cold = new THREE.DirectionalLight("#8E9AD8", 0.8), hemi = new THREE.HemisphereLight("#7A5A7E", "#3A1410", 1.5);
-    warm.position.set(1.6, 0.6, 3.4); cold.position.set(-4, 5, 2);
-    scene.add(head, warm, cold, hemi, this.sparks.mesh, this.rocket);
+    // The fire is behind the crowd: orange edges on everybody, and just enough cold light to see the coat in front.
+    const fire = new THREE.PointLight("#FF8A3A", 900, 70, 1.6), side = new THREE.PointLight("#FF9A4A", 15, 7, 1.5), cold = new THREE.DirectionalLight("#9FB4E8", 0.42), hemi = new THREE.HemisphereLight("#46507A", "#2A1410", 0.45);
+    fire.position.set(3, 5, -26); side.position.set(2.6, 1, 2.2); cold.position.set(-5, 5, 4);
+    scene.add(head, this.crowd.mesh, this.smoke.mesh, fire, side, cold, hemi, this.sparks.mesh, this.rocket);
     this.wear(dress);
   }
 
@@ -103,7 +96,7 @@ export class TitleScene {
   }
 
   wear({ mark, cape }: Dress): void {
-    this.cape.color.set(CAPES[cape] ?? CAPES[0]);
+    this.person.dress(0, { cape: CAPES[cape] ?? CAPES[0] });
     const canvas = document.createElement("canvas"), pen = canvas.getContext("2d")!;
     canvas.width = canvas.height = 256;
     drawMark(pen, mark, 28, 24, 200, COLOR.ash);
@@ -120,12 +113,30 @@ export class TitleScene {
 
   mend(): void { this.crack = 0; this.visor.uniforms["uCrack"]!.value = 0; }
 
+  /** What happens behind the helmet: a tower burns, people jump in front of it, sparks come over their heads. */
+  private street(dt: number): void {
+    const { time } = this, random = Math.random, at = AIR.uAirAt.value, colors = AIR.uAirColor.value;
+    SHARED.uFire.value += (0.62 + Math.sin(time * 0.8) * 0.06 - SHARED.uFire.value) * Math.min(1, dt * 1.5);
+    SHARED.uFireAt.value.set(3, 4, -30);
+    SHARED.uFireColor.value.set(COLOR.tracer);
+    SHARED.uLamps.value = 1;
+    AIR.uAirThick.value = 0.7;
+    colors.forEach((color) => color.setRGB(0, 0, 0));
+    at[0]!.set(3, 3, -30, 3.5); colors[0]!.setRGB(2.6, 1.3, 0.5).multiplyScalar(SHARED.uFire.value * 4.2);
+    at[1]!.set(-15, 11, -36, 2); colors[1]!.setRGB(0.4, 0.55, 0.9).multiplyScalar(1.1);
+    this.person.pose(0, { ...STILL, y: -HEAD * SIZE, yaw: Math.PI, time });
+    for (let index = 0; index < CROWD; index += 1) {
+      const row = index % 3, x = ((Math.floor(index / 3) + 0.5) / (CROWD / 3) - 0.5) * 34 + Math.sin(index * 7) * 1.4, jump = Math.abs(Math.sin(time * 4.4 + index * 1.9)) * 1.6 * ((index * 0.37) % 1);
+      this.crowd.pose(index, { ...STILL, x, y: -HEAD * SIZE - 1.2 + jump, z: -9 - row * 5.5, yaw: Math.sin(index * 3) * 0.5, arms: index % 4 === 0 ? "wave" : index % 4 === 1 ? "ears" : "rest", wear: 1.4, time: time * 0.6 + index });
+    }
+    if (random() < dt * 9) this.smoke.puff((random() - 0.5) * 34, -7 + random() * 10, -12 - random() * 16, random() - 0.5, 1.2 + random(), 0.8, 6 + random() * 5, 5, 0.5);
+    if (random() < dt * 40) this.sparks.burst((random() - 0.5) * 24, -2 + random() * 6, -18, 6, 12, (random() - 0.5) * 1.4, 0.8, 1.4, [1.6, 0.6, 0.12], 2);
+  }
+
   update(dt: number, camera: THREE.PerspectiveCamera, height: number, calm: boolean): void {
     this.time += dt;
     SHARED.uTime.value += dt;
-    SHARED.uFire.value += (0.5 - SHARED.uFire.value) * Math.min(1, dt * 2);
-    SHARED.uFireAt.value.set(0, 0.5, -4);
-    SHARED.uLamps.value = 1;
+    this.street(dt);
     this.side += (this.aside - this.side) * Math.min(1, dt * 3);
     const { head, visor, rocket } = this, narrow = camera.aspect < 0.9;
     camera.fov = 40;
@@ -147,7 +158,6 @@ export class TitleScene {
       if (part >= 1) { this.crack = 0.001; rocket.visible = false; this.sparks.burst(0, 0.05, 1.25, 260, 5, 0, 0.1, 0.8); this.onHit?.(); }
     }
     if (this.crack > 0) { this.crack = Math.min(1, this.crack + dt * 2.4); visor.uniforms["uCrack"]!.value = this.crack; visor.uniforms["uRocket"]!.value *= Math.exp(-4 * dt); head.position.z = -Math.max(0, 1 - this.crack) * 0.2; }
-    if (Math.random() < dt * 9) this.sparks.burst((Math.random() - 0.5) * 7, -2, -1 - Math.random() * 3, 1, 1.6, 0, 2.4, 0, [1.4, 0.6, 0.15], 2.6);
     this.sparks.resize(height, camera.fov);
     this.sparks.update();
   }

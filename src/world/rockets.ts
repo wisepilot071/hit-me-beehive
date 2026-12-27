@@ -84,7 +84,7 @@ export class RocketField {
           float t = rocketTime();
           if (!flying(t)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
           vec3 way = normalize(speedAt(t)), side = normalize(cross(vec3(0.0, 1.0, 0.01), way)), up = cross(way, side);
-          float big = aLook.x > 1.5 && aLook.x < 2.5 ? 1.7 : 1.15;
+          float big = aLook.x > 1.5 && aLook.x < 2.5 ? 1.6 : 0.82;
           vec3 place = mirrored(placeAt(t) + (side * position.x + up * position.y + way * position.z) * big);
           vec4 view = viewMatrix * vec4(place, 1.0);
           gl_Position = projectionMatrix * view;
@@ -92,7 +92,7 @@ export class RocketField {
           // Rockets right in front of the eye would fill the picture.
           if (vDepth < 3.4 || (clearView(place) < 0.5 && vDepth < 6.5)) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
           float pick = fract(aLook.z * 7.0);
-          vec3 paper = pick < 0.45 ? vec3(0.62, 0.05, 0.03) : pick < 0.72 ? vec3(0.06, 0.12, 0.42) : vec3(0.8, 0.76, 0.66);
+          vec3 paper = pick < 0.62 ? vec3(0.42, 0.035, 0.02) : pick < 0.78 ? vec3(0.04, 0.07, 0.2) : vec3(0.42, 0.37, 0.3);
           vColor = mix(vec3(0.5, 0.12, 0.08), paper, tube) * (0.3 + 0.3 * abs(normal.y));
           // The burning end glows, the paper tube stays dark.
           vColor += vec3(1.6, 0.62, 0.12) * smoothstep(0.05, -0.35, position.z);

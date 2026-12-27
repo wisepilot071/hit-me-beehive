@@ -111,10 +111,7 @@ export function humanShape(detail: number): THREE.BufferGeometry {
   body.shield(0, HEAD + 0.006, 0.004, hx * 1.03, hy * 1.02, hz * 1.035, 2.6, -0.24, 0.42, n(18, 7), CLOTH.visor, BONE.head);
   if (detail > 0.7) {
     body.tube([{ x: 0, y: HEAD - 0.155, z: 0, rx: 0.118, rz: 0.142 }, { x: 0, y: HEAD - 0.145, z: 0, rx: 0.128, rz: 0.156 }, { x: 0, y: HEAD - 0.13, z: 0, rx: 0.124, rz: 0.15 }], n(24), CLOTH.leather, BONE.head);
-    for (const side of [-1, 1]) body.ball(side * 0.146, HEAD + 0.018, -0.02, 0.012, 0.03, 0.03, n(10), CLOTH.leather, BONE.head);
-    // A vent on the crown and a small spoiler behind it.
-    body.ball(0, HEAD + 0.158, -0.055, 0.036, 0.016, 0.05, n(10), CLOTH.leather, BONE.head);
-    body.ball(0, HEAD + 0.118, 0.13, 0.062, 0.014, 0.036, n(10), CLOTH.leather, BONE.head);
+    for (const side of [-1, 1]) body.ball(side * 0.142, HEAD + 0.02, -0.03, 0.01, 0.019, 0.019, n(10), CLOTH.leather, BONE.head);
   }
   return body.geometry();
 }

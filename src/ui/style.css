@@ -13,7 +13,7 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--night); overscroll-behavior: none; }
 body { font: 400 var(--size)/1.45 var(--text); color: var(--canvas); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 #game, .layer { position: fixed; inset: 0; }
-.layer { pointer-events: none; overflow: hidden; }
+.layer { pointer-events: none; overflow: hidden; z-index: 1; }
 .layer > * { pointer-events: auto; }
 .view { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
 .visor { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -214,6 +214,8 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; background: 
   .envelopes { gap: 18px; }
 }
 @media (max-height: 480px) {
+  .goal { max-width: 62vw; gap: 6px; }
+  .goal-line { font-size: 16px; padding: 6px 16px 7px; }
   .teach { bottom: 12px; max-width: 44vw; }
   .note { top: 30vh; }
   .pane-glass { width: 34px; height: 38px; border-width: 4px; }

@@ -10,7 +10,7 @@ const MOST = 400;
 /** The god's carrying chair: poles, steel frame, a lit mesh cage, a curved roof. Rockets that hit the mesh stay in it. */
 export class ChairModel {
   readonly group = new THREE.Group();
-  readonly lamp = new THREE.PointLight("#FFB765", 9, 11, 1.7);
+  readonly lamp = new THREE.PointLight("#FFB765", 6.5, 11, 1.7);
   private readonly stuck: THREE.InstancedMesh;
   private readonly plate: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private readonly flags: THREE.Mesh[] = [];
@@ -129,6 +129,6 @@ export class ChairModel {
   update(dt: number): void {
     const hit = this.mesh.material.uniforms["uHit"]!;
     hit.value *= Math.exp(-7 * dt);
-    this.lamp.intensity = 9 * (0.9 + Math.sin(SHARED.uTime.value * 7.3) * 0.05 + Math.sin(SHARED.uTime.value * 13.1) * 0.04);
+    this.lamp.intensity = 6.5 * (0.9 + Math.sin(SHARED.uTime.value * 7.3) * 0.05 + Math.sin(SHARED.uTime.value * 13.1) * 0.04);
   }
 }

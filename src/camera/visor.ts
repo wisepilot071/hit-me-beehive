@@ -36,6 +36,25 @@ export class VisorOverlay {
     this.draw(width, height, damage, -1);
   }
 
+  /** A cotton work glove, lit from the street in front of it, with a singed canvas sleeve. */
+  private glove(at: { x: number; y: number }, size: number, turn: number): void {
+    const { pen } = this, round = (x: number, y: number, rx: number, ry: number, lean: number) => {
+      const light = pen.createRadialGradient(x + rx * 0.35, y - ry * 0.45, 0, x, y, Math.max(rx, ry) * 1.1);
+      light.addColorStop(0, "#6A5F4B"); light.addColorStop(0.55, "#3E3729"); light.addColorStop(1, "#17130E");
+      pen.fillStyle = light; pen.beginPath(); pen.ellipse(x, y, rx, ry, lean, 0, 7); pen.fill();
+    };
+    pen.save(); pen.translate(at.x, at.y); pen.rotate(turn);
+    const sleeve = pen.createLinearGradient(-size * 0.66, 0, size * 0.66, 0);
+    sleeve.addColorStop(0, "#1A1610"); sleeve.addColorStop(0.7, "#5E5542"); sleeve.addColorStop(1, "#2C261C");
+    pen.fillStyle = sleeve; pen.beginPath(); pen.moveTo(-size * 0.52, size * 0.6); pen.lineTo(size * 0.52, size * 0.6); pen.lineTo(size * 0.86, size * 3); pen.lineTo(-size * 0.86, size * 3); pen.fill();
+    pen.fillStyle = "rgba(14,10,8,0.85)"; for (const [x, y, r] of [[-0.2, 1.25, 0.09], [0.3, 1.02, 0.06], [0.12, 1.6, 0.12]] as const) { pen.beginPath(); pen.ellipse(size * x, size * y, size * r * 1.4, size * r, 0.4, 0, 7); pen.fill(); }
+    round(size * 0.7, -size * 0.02, size * 0.17, size * 0.4, 0.95);
+    [-0.44, -0.15, 0.15, 0.43].forEach((x, finger) => round(size * x, -size * [0.72, 0.86, 0.84, 0.7][finger]!, size * 0.145, size * 0.46, (finger - 1.5) * 0.1));
+    round(size * 0.02, size * 0.1, size * 0.57, size * 0.6, 0); round(-size * 0.02, -size * 0.2, size * 0.58, size * 0.46, 0);
+    pen.fillStyle = "#2A241A"; pen.fillRect(-size * 0.54, size * 0.52, size * 1.08, size * 0.16);
+    pen.restore();
+  }
+
   private draw(width: number, height: number, damage: number, wipe: number): void {
     const { canvas, pen } = this, random = createRandom(26);
     canvas.width = width; canvas.height = height;
@@ -44,17 +63,13 @@ export class VisorOverlay {
     };
     if (wipe >= 0) {
       pen.fillStyle = "rgba(16,10,9,0.93)"; pen.fillRect(0, 0, width, height);
-      const hand = (part: number) => ({ x: width * (-0.1 + part * 1.25), y: height * (0.5 + Math.sin(part * 9.4) * 0.27) });
-      pen.globalCompositeOperation = "destination-out"; pen.lineCap = "round"; pen.lineJoin = "round"; pen.lineWidth = height * 0.62; pen.beginPath();
+      const hand = (part: number) => ({ x: width * (-0.1 + part * 1.25), y: height * (0.52 + Math.sin(part * 9.4) * 0.2) });
+      pen.globalCompositeOperation = "destination-out"; pen.lineCap = "round"; pen.lineJoin = "round"; pen.beginPath();
       for (let step = 0; step <= 40 * wipe; step += 1) { const at = hand(step / 40); pen.lineTo(at.x, at.y); }
-      pen.stroke(); pen.globalCompositeOperation = "source-over";
-      const at = hand(wipe), size = height * 0.3;
-      pen.save(); pen.translate(at.x, at.y); pen.rotate(0.35 + Math.sin(wipe * 9) * 0.2);
-      pen.fillStyle = "#2A2420"; pen.beginPath(); pen.ellipse(0, 0, size * 0.62, size * 0.72, 0, 0, 7); pen.fill();
-      for (let finger = 0; finger < 4; finger += 1) { pen.beginPath(); pen.ellipse(-size * 0.45 + finger * size * 0.3, -size * 0.75, size * 0.16, size * 0.5, (finger - 1.5) * 0.12, 0, 7); pen.fill(); }
-      pen.beginPath(); pen.ellipse(size * 0.72, size * 0.05, size * 0.17, size * 0.42, 1, 0, 7); pen.fill();
-      pen.fillStyle = "#B9AE95"; pen.fillRect(-size * 0.55, size * 0.52, size * 1.1, size * 0.2); pen.fillStyle = "#E6D9BC"; pen.fillRect(-size * 0.66, size * 0.7, size * 1.32, size * 2);
-      pen.restore();
+      // The glove smears at first, so the edge of the clean glass is soft.
+      for (const [wide, clean] of [[1.12, 0.35], [0.98, 0.5], [0.84, 1]] as const) { pen.lineWidth = height * wide; pen.globalAlpha = clean; pen.stroke(); }
+      pen.globalAlpha = 1; pen.globalCompositeOperation = "source-over";
+      this.glove(hand(wipe), height * 0.3, 0.35 + Math.sin(wipe * 9) * 0.2);
     } else {
       soot(4 + damage * 9, 0.16 + damage * 0.07);
       pen.strokeStyle = "rgba(230,217,188,0.75)";
