@@ -45,7 +45,7 @@ Measured in Chrome on an NVIDIA RTX 2050 laptop at 1920 x 1080, during the clima
 
 The Long Shelf was measured while another test was running, so it is slower than it would be alone. The download is about 0.4 MB compressed.
 
-**Not measured yet:** real phones. Touch play and layout were checked in Chrome's phone emulation at 390 x 844 and 844 x 390.
+**Phones.** Touch play and layout were checked in Chrome's phone emulation at 390 x 844 and 844 x 390. With the processor slowed six times, the title appears after about 2 seconds, a route is ready after 2 to 4 seconds, and the climax runs at 32 pictures a second. This does not slow the graphics chip, so it is a hint and not proof. The game has not been measured on a real phone yet.
 
 ## Looking inside a running game
 

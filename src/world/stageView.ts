@@ -65,6 +65,7 @@ export class StageView {
   private readonly before = new THREE.Vector3();
   private readonly horizon: WindowPanes | null;
   private inside = false;
+  private sinceSort = 1;
 
   constructor(readonly state: RouteState, private quality: Quality, dress: Dress, lit: readonly string[]) {
     const { stage, layout } = state, palette = PALETTES[stage.id], { scene } = this;
@@ -206,7 +207,9 @@ export class StageView {
     this.ash.snow += ((phase === "barrage" ? 0.9 : phase === "cheer" ? 1 : state.stage.id === "A" ? 0.55 : state.done > 0 ? 0.3 : 0) - this.ash.snow) * Math.min(1, dt);
     const hang = state.stage.id === "A" && state.station === 2 && (phase === "cheer" || barrage?.part === "late");
     this.ash.lift += ((hang ? 1 : 0) - this.ash.lift) * Math.min(1, dt * (hang ? 3 : 0.9));
-    this.ash.mirror(this.lamps.near(at, quality.mirrors));
+    // Which lamps are nearest changes slowly, so they are not sorted for every picture.
+    this.sinceSort += dt;
+    if (this.sinceSort > 0.2) { this.sinceSort = 0; this.ash.mirror(this.lamps.near(at, quality.mirrors)); }
     this.ash.update(at);
     this.decals.begin();
     markGround(state, this.decals);
