@@ -3,22 +3,23 @@ import type { Quality } from "../core/quality";
 import { createRandom } from "../core/random";
 import { FAMILIES } from "../data/families";
 import { DAWN, PALETTES } from "../data/palettes";
-import { TEXT } from "../data/text";
 import { Cast, type Dress } from "../characters/cast";
 import { ChairModel } from "../characters/chair";
 import { beatWindow, drumming } from "../rules/chair";
 import { distance } from "../rules/geometry";
 import { hasFire } from "../rules/town";
-import { isPair, type RouteEvent, type RouteState } from "../rules/state";
+import type { RouteEvent, RouteState } from "../rules/state";
 import { AshGround } from "./ash";
 import { Crowd } from "./crowd";
-import { BeatRing, DECAL, Decals } from "./decals";
+import { BeatRing, Decals } from "./decals";
 import { BarrageFire } from "./fire";
 import { MoneyFires } from "./flames";
 import { Lamps } from "./lights";
 import { paperMaterial, SHARED } from "./materials";
+import { markGround } from "./marks";
 import { Mists } from "./mists";
 import { RocketField } from "./rockets";
+import { Scars } from "./scars";
 import { Sky } from "./sky";
 import { SmokeField } from "./smoke";
 import { SparkField } from "./sparks";
@@ -26,9 +27,8 @@ import { bakeLamps } from "./bake";
 import { BUILDERS } from "./stages";
 import { clutter } from "./stages/parts";
 import { Scenery, type StageMoment } from "./stages/scenery";
-import { TowerView } from "./tower";
+import { TowerYard } from "./towerYard";
 import { Trinkets } from "./trinkets";
-import { WATER_LEVEL } from "./water";
 import { WindowPanes } from "./windows";
 
 /** Draws one route. It reads the rules' state and events, and never changes them. */
@@ -45,8 +45,7 @@ export class StageView {
   readonly ash: AshGround;
   readonly fire: BarrageFire;
   private readonly sky: Sky;
-  private readonly towers: TowerView[][] = [];
-  private readonly drowned: TowerView[] = [];
+  private readonly yard: TowerYard;
   private readonly scenery: Scenery;
   private readonly crowd: Crowd;
   private readonly fires: MoneyFires;
@@ -54,6 +53,7 @@ export class StageView {
   private readonly decals = new Decals();
   private readonly ring = new BeatRing();
   private readonly mists = new Mists();
+  private readonly scars = new Scars();
   private readonly trinkets: Trinkets;
   private readonly key: THREE.DirectionalLight;
   private readonly hemi: THREE.HemisphereLight;
@@ -61,7 +61,6 @@ export class StageView {
   private join = 0;
   private crouch = 0;
   private wave = 0;
-  private embers = 0;
   private lampGoal = 1;
   private readonly before = new THREE.Vector3();
   private readonly horizon: WindowPanes | null;
@@ -104,42 +103,15 @@ export class StageView {
     const upper = old.flatMap((_, index) => { const slot = slots[(index * 4) % Math.max(1, slots.length)]; return slot ? [{ x: slot.wallX, y: slot.y + 2.75, z: slot.wallZ - 0.4 - index * 0.13, yaw: slot.yaw, size: 0.92 }] : []; });
     this.panes = new WindowPanes([...WindowPanes.from(slots), ...upper]);
     upper.forEach((_, index) => this.panes.light(slots.length + index, true));
-    scene.add(this.sky.mesh, this.hemi, this.key, this.ash.mesh, this.ash.scraps, painted, this.scenery.signs.mesh(), this.lamps.group, this.crowd.mesh, this.fires.group, this.rockets.group, this.sparks.points, this.smoke.mesh, this.chair.group, this.cast.group, this.panes.group, this.decals.mesh, this.ring.mesh, this.mists.mesh, this.trinkets.group);
+    scene.add(this.sky.mesh, this.hemi, this.key, this.ash.mesh, this.ash.scraps, painted, this.scenery.signs.mesh(), this.lamps.group, this.crowd.mesh, this.fires.group, this.rockets.group, this.sparks.points, this.smoke.mesh, this.chair.group, this.cast.group, this.panes.group, this.decals.mesh, this.ring.mesh, this.mists.mesh, this.trinkets.group, this.scars.mesh);
     for (const extra of this.scenery.extras) scene.add(extra.object);
     this.horizon = (this.scenery.extras.find((extra) => extra.object.name === "horizon")?.object.userData["panes"] as WindowPanes | undefined) ?? null;
     if (this.horizon) FAMILIES.forEach((family, index) => { if (lit.includes(family.id)) this.horizon!.light(index, true); });
-    this.buildTowers();
+    this.yard = new TowerYard(state, scene);
+    if (stage.kind === "street") for (const { arena } of layout.stations.slice(0, state.done)) this.ash.cover(arena.z + 9, arena.z - 10, 0.7);
     this.at.set(state.chair.x, 0, state.chair.z);
     this.before.copy(this.at);
   }
-
-  private buildTowers(): void {
-    const { stage, layout, done } = this.state, made = new Map<string, TowerView>();
-    layout.stations.forEach((station, index) => {
-      const def = stage.barrages[index]!, name = TEXT.signs[def.board as keyof typeof TEXT.signs];
-      this.towers.push(station.towers.map((spot) => {
-        // The three towers of the field stand there from the start and are shared by all barrages.
-        const key = `${spot.x.toFixed(1)}:${spot.z.toFixed(1)}`, known = made.get(key);
-        if (known) return known;
-        const tower = new TowerView(spot, name);
-        made.set(key, tower);
-        if (spot.kind !== "walls" && spot.kind !== "belt") this.scene.add(tower.group);
-        if (index < done && stage.kind === "street") tower.burnt();
-        if (stage.id === "E" && spot.kind !== "walls") {
-          const below = new TowerView(spot, name, true);
-          below.group.scale.y = -1;
-          below.group.position.y = WATER_LEVEL * 2 + 0.2;
-          this.drowned[index] = below;
-          this.scene.add(below.group);
-          if (index < done) below.burnt();
-        }
-        return tower;
-      }));
-      if (index < done && stage.kind === "street") this.ash.cover(station.arena.z + 9, station.arena.z - 10, 0.7);
-    });
-  }
-
-  get dawn(): number { return this.fire.day; }
 
   /** Makes one event of the rules visible. */
   handle(event: RouteEvent): void {
@@ -155,7 +127,7 @@ export class StageView {
         break;
       }
       case "ground": sparks.burst(event.x, 0.08, event.z, 5, 3.4, 0, 0.9, 0); ash.add(event.x, event.z, 0.17, 0.85); break;
-      case "wall": sparks.burst(event.x, event.y, event.z, 12, 5, -Math.sign(event.x), 0.2, 0, [1.8, 1.5, 1.1]); smoke.puff(event.x, event.y, event.z, 0, 0.2, 0, 0.6, 1.1, 0.4); break;
+      case "wall": this.scars.add(event.x, event.y, event.z, Math.sign(event.x)); sparks.burst(event.x, event.y, event.z, 12, 5, -Math.sign(event.x), 0.2, 0, [1.8, 1.5, 1.1]); smoke.puff(event.x, event.y, event.z, 0, 0.2, 0, 0.6, 1.1, 0.4); break;
       case "bounce":
         if (event.result !== "free") this.ring.tap(event.result === "on");
         if (event.result === "on") { ash.press(state.chair.x, state.chair.z, 0.3); sparks.burst(this.at.x, 0.15, this.at.z, 10, 2.6, 0, 0.6, 0, [0.9, 0.22, 0.1], 0.5); }
@@ -196,10 +168,9 @@ export class StageView {
   }
 
   private phase(phase: string): void {
-    const { state } = this, towers = this.towers[state.station] ?? [];
     if (phase === "cheer") {
       this.wave = 1;
-      for (const tower of [...towers, ...(this.drowned[state.station] ? [this.drowned[state.station]!] : [])]) if (tower.spot.kind !== "sun" && tower.spot.kind !== "suns") tower.collapse = 1;
+      this.yard.collapse();
       if (this.horizon) this.horizon.group.visible = true;
     }
   }
@@ -208,14 +179,14 @@ export class StageView {
   showTown(): void { if (this.horizon) this.horizon.group.visible = true; }
 
   update(dt: number, share: number, calm: boolean): void {
-    const { state, at, moment, quality } = this, { chair, barrage, phase, clock } = state, towers = this.towers[state.station] ?? [];
+    const { state, at, moment, quality } = this, { chair, barrage, phase, clock } = state;
     SHARED.uTime.value += dt;
     const goalX = chair.x + chair.vx * share * (1 / 60), goalZ = chair.z + chair.vz * share * (1 / 60);
     at.set(goalX, 0, goalZ);
     const beat = clock.beat, loud = drumming(state);
     this.crowdMood(dt, phase);
-    this.towerLife(towers, dt);
-    this.fire.update(state, towers, { rockets: this.rockets, smoke: this.smoke, sparks: this.sparks, ash: this.ash }, dt, quality.rockets / 6000);
+    this.yard.update(dt, this.sparks);
+    this.fire.update(state, this.yard.current, { rockets: this.rockets, smoke: this.smoke, sparks: this.sparks, ash: this.ash }, dt, quality.rockets / 6000);
     this.lampGoal = phase === "silence" ? 0.28 : phase === "barrage" ? (state.stage.id === "C" && state.station === 3 && barrage && (barrage.part === "waveTwo" || barrage.part === "climax" || barrage.part === "gapTwo") ? 0 : 0.55) : 1;
     SHARED.uLamps.value += (this.lampGoal - SHARED.uLamps.value) * Math.min(1, dt * 2.2);
     this.hemi.intensity = PALETTES[state.stage.id].ambient * (1.25 + SHARED.uLamps.value * 1.35) * (1 + this.fire.day);
@@ -229,7 +200,8 @@ export class StageView {
     this.ash.lift += ((hang ? 1 : 0) - this.ash.lift) * Math.min(1, dt * (hang ? 3 : 0.9));
     this.ash.mirror(this.lamps.near(at, quality.mirrors));
     this.ash.update(at);
-    this.marks();
+    this.decals.begin();
+    markGround(state, this.decals);
     this.trinkets.update(state, this.decals, dt);
     this.decals.end();
     this.ring.mesh.position.set(at.x, 0.27, at.z);
@@ -250,41 +222,6 @@ export class StageView {
     this.crowd.update(state.clock.beat, this.join, this.crouch, Math.min(1, this.wave * 2));
   }
 
-  private towerLife(towers: readonly TowerView[], dt: number): void {
-    const { state } = this, { barrage, phase } = state, field = state.stage.kind === "field";
-    const all = this.drowned[state.station] ? [...towers, this.drowned[state.station]!] : towers;
-    for (const tower of all) {
-      const u = tower.uniforms, index = towers.indexOf(tower);
-      if (phase === "silence") u.uTorn.value = Math.max(u.uTorn.value, (state.phaseTime / state.silence) * 1.1);
-      // The long fuse shows the order of the shelves before anything flies.
-      const early = phase === "silence" && state.gifts.some((gift) => gift.id === "fuse") ? 0.6 : phase === "silence" ? Math.max(0, state.phaseTime / state.silence - 0.55) : 0;
-      const foci = tower.drowned ? (barrage?.aim(barrage.time + 1) ?? []) : (barrage?.warning ?? []);
-      tower.glow(foci, tower.drowned ? 0 : index, phase === "barrage" ? 1 : early, dt);
-      if (barrage && phase === "barrage") {
-        const part = barrage.time / barrage.total, spent = field && state.station < state.layout.stations.length - 1 ? 0.35 : 0.97;
-        u.uUsed.value = Math.max(u.uUsed.value, part * spent);
-        u.uBurn.value = Math.max(u.uBurn.value, part * (field ? 0.35 : 0.85));
-      } else if (phase === "cheer" && !field) { u.uBurn.value = Math.min(1, u.uBurn.value + dt * 0.3); u.uUsed.value = 1; }
-    }
-    this.towers.forEach((list) => list.forEach((tower) => tower.update(dt, phase === "barrage" ? 1 : 0.12)));
-    this.drowned.forEach((tower) => tower?.update(dt, 0.2));
-    if (phase === "fuse" || phase === "silence") this.crawlFuse(towers, dt);
-  }
-
-  /** A bright spark climbs the string to the top of the tower. */
-  private crawlFuse(towers: readonly TowerView[], dt: number): void {
-    const { state } = this, lit = state.phase === "silence" ? 1 : Math.max(0, (state.phaseTime - 1.6) / 2.8), part = state.phase === "silence" ? 0.5 + (state.phaseTime / state.silence) * 0.5 : lit * 0.5;
-    this.embers += dt * 90;
-    while (this.embers >= 1) {
-      this.embers -= 1;
-      for (const tower of towers) {
-        if (lit <= 0 || tower.spot.kind === "walls") continue;
-        const { spot, top } = tower, foot = { x: spot.x + Math.sin(spot.yaw) * 1.2, z: spot.z + Math.cos(spot.yaw) * 1.2 };
-        this.sparks.burst(foot.x + (top.x - foot.x) * part + Math.sin(part * 16) * 0.3, 0.3 + top.y * part, foot.z + (top.z - foot.z) * part, 1, 1.6, 0, 0.3, 0, [2.2, 1.9, 1.3], 0.45);
-      }
-    }
-  }
-
   private poseChair(dt: number, calm: boolean): void {
     const { state, chair: model, at } = this, { chair, body } = state, group = model.group, time = SHARED.uTime.value;
     const missing = body.coats.map((coat) => (coat.up ? 0 : 1)), tipX = ((missing[2]! + missing[3]! - missing[0]! - missing[1]!) * 0.05), tipZ = (missing[0]! + missing[2]! - missing[1]! - missing[3]!) * 0.065;
@@ -296,25 +233,6 @@ export class StageView {
     model.update(dt);
   }
 
-  /** Marks on the ground that tell where to stand and where not to. */
-  private marks(): void {
-    const { state, decals } = this, { barrage, phase, layout } = state;
-    decals.begin();
-    for (const damp of state.damps) decals.add(DECAL.damp, damp.x, damp.z, damp.radius * 1.25, damp.radius * 1.25, 1);
-    if (barrage && phase === "barrage") {
-      for (const focus of barrage.warning.slice(0, 4)) if (focus.pattern !== "belt") decals.add(focus.pattern === "rain" ? DECAL.shadow : DECAL.focus, focus.x, focus.z, focus.spread * 1.55 + 0.35, focus.spread * 1.55 + 0.35, focus.pattern === "storm" ? 0.55 : 0.85);
-      if (barrage.goldTarget) decals.add(DECAL.gold, barrage.goldTarget.x, barrage.goldTarget.z, isPair(state, "boat", "drum") ? 2.4 : 1.5, isPair(state, "boat", "drum") ? 2.4 : 1.5, isPair(state, "boat", "drum") ? 1 : 0.45);
-    }
-    if (phase !== "walk") return;
-    const last = layout.stations[state.done - 1], part = (goal: string, time: number) => (state.dwellAt === goal && state.dwell > 0 ? state.dwell / time : 0);
-    if (last && !state.banked) decals.add(DECAL.ring, last.fire.x, last.fire.z, 2.3, 2.3, 0.9, part("fire", 1.1));
-    for (const window of state.open) if (last && !window.lit) { const slot = last.slots[window.slot]!; decals.add(DECAL.ring, slot.x, slot.z, 1.3, 1.3, 0.85, part(window.family, 0.9)); }
-    if (state.volunteer) decals.add(DECAL.ring, state.volunteer.x, state.volunteer.z, 1.6, 1.6, 0.8, state.courting / 4);
-    const next = layout.stations[state.done];
-    if (next && state.stage.kind !== "street") decals.add(DECAL.ring, next.arena.x, next.arena.z, 2.2, 2.2, 0.8);
-    if (!next && state.stage.kind === "yard") decals.add(DECAL.ring, layout.end.x, layout.end.z, 1.8, 1.8, 0.8);
-  }
-
   /** Night turns to day after the last tower, and then into morning. */
   private dawnLight(): void {
     const { day } = this.fire;
@@ -324,7 +242,8 @@ export class StageView {
     this.sky.low.set(palette.skyLow).lerp(light, day);
     this.sky.stars = 1 - day;
     this.key.color.set(palette.key).lerp(new THREE.Color(DAWN.light), day);
-    this.key.intensity = palette.keyPower + day * 1.6;
+    this.key.intensity = palette.keyPower + Math.min(day, 0.62) * 2.2 + Math.max(0, day - 0.62) * 9;
+    if (day > 0.62) this.sky.low.lerp(new THREE.Color(DAWN.day), (day - 0.62) * 2);
     (this.scene.fog as THREE.Fog).color.lerp(light, day * 0.7);
   }
 

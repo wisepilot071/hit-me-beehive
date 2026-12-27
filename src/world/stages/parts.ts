@@ -160,7 +160,7 @@ export function flats(scenery: Scenery, side: number, z: number, width: number, 
         const x = ((index + 0.5) / count - 0.5) * width * 0.9;
         folder.box(x, y + 0.75, 0.02, 1.3, 1.35, 0.1, "#0E1418", { crook: 0.02, glow: 0.05 });
         if ((floor + index) % 2 === 0) { folder.box(x, y, 0.36, 1.9, 0.12, 0.72, "#55606A", { crook: 0.02 }); for (let bar = 0; bar < 7; bar += 1) folder.box(x - 0.9 + bar * 0.3, y + 0.12, 0.7, 0.035, 0.8, 0.035, "#7E8A92"); folder.box(x, y + 0.9, 0.7, 1.9, 0.05, 0.06, "#7E8A92"); }
-        else folder.box(x, y + 0.2, 0.3, 0.8, 0.52, 0.45, "#A8AEB0", { crook: 0.02 });
+        else if (floor > 1) folder.box(x, y + 0.2, 0.3, 0.8, 0.52, 0.45, "#A8AEB0", { crook: 0.02 });
       }
     }
     folder.box(0, high, -3, width + 0.2, 0.7, 6.2, wall, { crook: 0.05 });

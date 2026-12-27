@@ -23,11 +23,11 @@ export function crackPicture(width = 1024, height = 512): HTMLCanvasElement {
     pen.beginPath(); pen.moveTo(...a); pen.lineTo((a[0] + b[0]) / 2 + random.range(-5, 5), (a[1] + b[1]) / 2 + random.range(-5, 5)); pen.lineTo(...b); pen.stroke();
   });
   // The name, broken into shards.
-  pen.globalAlpha = 1; pen.textAlign = "center"; pen.textBaseline = "middle"; pen.font = `${height * 0.42}px "Dela Gothic One", sans-serif`;
+  pen.globalAlpha = 1; pen.textAlign = "center"; pen.textBaseline = "middle"; pen.font = `${height * 0.3}px "Dela Gothic One", sans-serif`;
   pen.lineWidth = 16; pen.strokeStyle = "#000"; pen.strokeText(TEXT.title.name, cx, cy); pen.fillStyle = "#fff"; pen.fillText(TEXT.title.name, cx, cy);
   pen.strokeStyle = "#000"; pen.lineWidth = 3.4;
   for (let cut = 0; cut < 34; cut += 1) {
-    let x = random.range(width * 0.12, width * 0.88), y = height * random.range(0.2, 0.4), way = random.range(1.1, 2);
+    let x = random.range(width * 0.12, width * 0.88), y = height * random.range(0.3, 0.42), way = random.range(1.1, 2);
     pen.beginPath(); pen.moveTo(x, y);
     for (let step = 0; step < 5; step += 1) { x += Math.cos(way) * 34; y += Math.sin(way) * 34; way += random.range(-0.5, 0.5); pen.lineTo(x, y); }
     pen.stroke();

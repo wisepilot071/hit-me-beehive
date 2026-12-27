@@ -20,8 +20,11 @@ export class TitleScene {
   private flight = -1;
   private crack = 0;
   private side = 0;
+  private zoom = 1;
   /** 0 shows the helmet in the middle, 1 moves it to the left for the menus beside it. */
   aside = 0;
+  /** 1 brings the visor close, as on the title. */
+  near = 0;
   onHit: (() => void) | null = null;
 
   constructor(dress: Dress) {
@@ -93,7 +96,7 @@ export class TitleScene {
           float edge = pow(1.0 - abs(dot(vNorm, eye)), 3.0); color += vec3(0.9, 0.42, 0.18) * edge * 0.5 + vec3(0.5) * smoothstep(0.03, 0.0, abs(at.y - 0.72 + at.x * 0.1)) * 0.12;
           vec2 pane = at * vec2(0.5, 0.5) / vec2(0.96, 0.86) + 0.5; float line = texture2D(uCracks, pane).r * step(0.0, pane.x) * step(pane.x, 1.0) * step(0.0, pane.y) * step(pane.y, 1.0);
           float reach = smoothstep(uCrack * 1.5, uCrack * 1.5 - 0.16, length(at * vec2(0.9, 0.6))) * step(0.001, uCrack);
-          color = mix(color * (1.0 - reach * 0.55), vec3(1.5, 1.32, 1.0), line * reach);
+          color = mix(color * (1.0 - reach * 0.55), vec3(1.02, 0.92, 0.74), line * reach);
           gl_FragColor = vec4(color, 1.0);
         }`,
     });
@@ -126,7 +129,8 @@ export class TitleScene {
     this.side += (this.aside - this.side) * Math.min(1, dt * 3);
     const { head, visor, rocket } = this, narrow = camera.aspect < 0.9;
     camera.fov = 40;
-    camera.position.set(0, 0.05, narrow ? 6.6 : 4.7);
+    this.zoom += (this.near - this.zoom) * Math.min(1, dt * 1.6);
+    camera.position.set(0, 0.05 + this.zoom * 0.08, (narrow ? 6.6 : 4.7) - this.zoom * (narrow ? 1.5 : 1.35));
     camera.lookAt(narrow ? 0 : this.side * 1.15, narrow ? -0.35 - this.side * 0.75 : -0.12, 0);
     camera.updateProjectionMatrix();
     head.rotation.y = Math.sin(this.time * 0.35) * 0.1 * (calm ? 0 : 1) + this.side * 0.24;

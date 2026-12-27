@@ -34,7 +34,7 @@ export const TEXT = {
     wind: "The wind will lean on you from the right.",
   },
   gifts: {
-    heading: "Take two of the three", take: "Walk out", suits: "Suits this route", lent: "Lent by Auntie Mei", press: "Press Q", always: "Always on", fresh: "New",
+    heading: "Take two of the three", take: "Walk out", suits: "Suits this route", lent: "Lent by Auntie Mei", press: "Press Q", tap: "Tap Gift", always: "Always on", fresh: "New",
     towel: { name: "Wet Towel", line: "Puts out every burning coat, twice per barrage.", lent: "Puts out every burning coat, once per barrage." },
     coat: { name: "Patched Coat", line: "Coats take 25% more hits.", lent: "Coats take 12% more hits." },
     sausage: { name: "Hot Sausage", line: "Mends the worst coat by one step, once per barrage.", lent: "" },

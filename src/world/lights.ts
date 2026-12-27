@@ -50,6 +50,8 @@ export class Lamps {
     const material = paint(new THREE.MeshLambertMaterial({ color: "#ffffff" }), {
       key: "lantern", rim: 0.2, uniforms: { uPaper: { value: lanternPaper() } }, vertexHead: "attribute vec3 aWord; varying vec2 vPaper; uniform float uFire;",
       vertexBody: `vPaper = vec2(uv.x * 0.5 + aWord.x, uv.y * 0.5 + aWord.y);
+        // A lantern right in front of the camera shrinks away instead of filling the picture.
+        transformed *= smoothstep(1.6, 4.6, distance(cameraPosition, instanceMatrix[3].xyz));
         float swing = sin(uTime * 1.6 + aWord.z) * (0.05 + uFire * 0.22);
         transformed.x += swing * (0.4 - transformed.y); transformed.z += cos(uTime * 1.3 + aWord.z) * (0.03 + uFire * 0.12) * (0.4 - transformed.y);`,
       fragmentHead: "uniform sampler2D uPaper; varying vec2 vPaper;",

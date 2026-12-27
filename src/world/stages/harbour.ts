@@ -1,6 +1,10 @@
 import { word, streetLamp, windowFrames } from "./parts";
 import type { StageBuilder } from "./scenery";
-import { Water } from "../water";
+import * as THREE from "three";
+import { Folder } from "../folder";
+import { paperMaterial } from "../materials";
+import { Water, WATER_LEVEL } from "../water";
+import { WindowPanes } from "../windows";
 
 /** The Old Harbour: a wooden pier, black water on both sides, hundreds of floating lanterns. */
 export const harbour: StageBuilder = (scenery) => {
@@ -40,6 +44,20 @@ export const harbour: StageBuilder = (scenery) => {
     else for (const side of [-1, 1]) scenery.lineUp(side * (half - 0.28), arena.z + 6, arena.z - 6.5, 0, 1.7, 1);
   }
   for (const plank of wood) folder.box(half - 0.9, 0, -58 - wood.indexOf(plank), 1.2, 0.14, 0.4, plank, { yaw: 0.3 });
+  // When the Mirror is empty the water goes flat and shows the whole town lit, then dark again.
+  const place = layout.stations.at(-1)!.arena, town = new WindowPanes(Array.from({ length: 70 }, (_, index) => ({ x: -26 - (index % 5) * 9, y: WATER_LEVEL - 2.2 - ((index * 7) % 9) * 1.5, z: place.z + 34 - index * 1, yaw: Math.PI / 2, size: 2 })), false), blocks = new Folder();
+  for (let index = 0; index < 26; index += 1) blocks.box(-29 - (index % 4) * 9, WATER_LEVEL - 0.4 - 13 - (index % 3) * 4, place.z + 38 - index * 3, 7, 13 + (index % 3) * 4, 5.4, "#1C2A2E", { crook: 0.2, parts: 2 });
+  const reflected = new THREE.Group();
+  town.places.forEach((_, index) => town.light(index, true));
+  town.group.children[1]!.visible = false;
+  reflected.add(town.group, blocks.mesh(paperMaterial(), false));
+  reflected.visible = false;
+  let glow = 0;
+  scenery.extras.push({ object: reflected, update: (dt, moment) => {
+    glow = moment.phase === "cheer" && moment.station === 4 ? Math.min(1, glow + dt * 0.9) : Math.max(0, glow - dt * 0.6);
+    reflected.visible = glow > 0.01;
+    reflected.position.y = (glow - 1) * 9;
+  } });
   const water = new Water(scenery.palette, end);
   scenery.extras.push({ object: water.mesh, update: (_, moment) => water.update(moment) });
 };

@@ -78,7 +78,7 @@ export class BeatRing {
           float home = line(far, 2.25, 0.07), closing = line(far, 2.25 + until * 1.8, 0.06 + until * 0.05) * smoothstep(1.0, 0.75, until);
           float ready = smoothstep(uWindow, uWindow * 0.4, near);
           vec3 gold = vec3(1.05, 0.58, 0.14), color = gold * (home * (0.35 + ready * 1.1 + uChain * 0.4) + closing * 1.15);
-          color += gold * uFlash * (line(far, 2.25 + (1.0 - uFlash) * 1.3, 0.3) * 1.6);
+          color += gold * uFlash * line(far, 2.25 + (1.0 - uFlash) * 1.2, 0.18) * 0.9;
           color = mix(color, vec3(0.85, 0.12, 0.08) * (home + closing), uBad);
           float ticks = step(0.5, fract(atan(vAt.y, vAt.x) * 4.7746)) * line(far, 2.52, 0.05) * uChain;
           gl_FragColor = vec4((color + gold * ticks) * uShow, 1.0);

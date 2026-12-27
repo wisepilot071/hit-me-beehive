@@ -57,7 +57,7 @@ export function honeycombMaterial(uniforms: TowerUniforms): THREE.ShaderMaterial
         vec3 full = mix(vec3(0.03, 0.01, 0.008), paper * (0.55 + 0.45 * rim), tube) + vec3(0.42, 0.34, 0.22) * core * 0.6;
         vec3 empty = vec3(0.028, 0.016, 0.012) + vec3(0.09, 0.05, 0.03) * rim;
         vec3 color = mix(full, empty, gone);
-        color = mix(color, mix(paper * 0.42, vec3(0.04, 0.022, 0.016), gone), smoothstep(0.35, 1.0, blur));
+        color = mix(color, mix(paper * 0.26 + vec3(0.03, 0.0, 0.0), vec3(0.035, 0.018, 0.013), gone), smoothstep(0.35, 1.0, blur));
         vec3 toFire = normalize(uFireAt - vPlace);
         float lit = 0.8 + 0.8 * max(dot(vNorm, vec3(0.15, 0.5, 0.85)), 0.0);
         color *= lit * (1.0 - uBurn * 0.55);

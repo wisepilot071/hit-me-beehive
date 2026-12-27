@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { turnTowards } from "../rules/geometry";
+import { clamp, turnTowards } from "../rules/geometry";
 import { lookYaw } from "../rules/hits";
 import type { RouteState } from "../rules/state";
 import { createShake } from "./shake";
@@ -14,10 +14,20 @@ export interface FollowCamera {
   update(dt: number, state: RouteState, at: THREE.Vector3, calm: boolean): void;
 }
 
+/** Keeps the camera out of walls and out of the crowd. */
+function keepInside(wanted: THREE.Vector3, { stage, layout, station, phase }: RouteState, at: THREE.Vector3, yaw: number): void {
+  if (stage.kind === "field") { wanted.x = clamp(wanted.x, -25.5, 25.5); wanted.z = clamp(wanted.z, -17.8, 17.8); return; }
+  if (stage.kind !== "street" || Math.abs(Math.sin(yaw)) > 0.5) return;
+  const { arena } = layout.stations[station]!, hall = arena.kind === "ring" && phase !== "walk";
+  if (hall) return;
+  // Along a street it stays nearer to the middle, away from signs.
+  wanted.x = clamp(at.x * 0.7 + (wanted.x - at.x) * 0.8, 0.9 - stage.width / 2, stage.width / 2 - 0.9);
+}
+
 /** Third person behind the chair. It drops low and opens up under fire, so that the tower looks enormous. */
 export function createFollowCamera(camera: THREE.PerspectiveCamera): FollowCamera {
   const shake = createShake(camera), spot = new THREE.Vector3(), aim = new THREE.Vector3();
-  let yaw = 0, heat = 0, swing = 0, first = true, fov: number = EASY.fov;
+  let yaw = 0, heat = 0, swing = 0, lean = 0, first = true, fov: number = EASY.fov;
   return {
     inside: false,
     shake: (amount) => shake.add(amount),
@@ -28,9 +38,9 @@ export function createFollowCamera(camera: THREE.PerspectiveCamera): FollowCamer
       heat += ((fire ? 1 : 0) - heat) * ease(1.5);
       // With backs turned the bearers look at the camera, which swings a little to the side to show their chests.
       swing += ((chair.turned ? 0.42 : 0) - swing) * ease(4);
-      const narrow = camera.aspect < 0.8 ? 1.28 : 1, tight = stage.width < 5 ? 0.92 : 1, wantedFov = calm ? 66 : EASY.fov + (FIRE.fov - EASY.fov) * heat;
+      const narrowScreen = camera.aspect < 0.8, narrow = narrowScreen ? 1.28 : 1, tight = stage.width < 5 ? 0.92 : 1, wantedFov = calm ? 66 : EASY.fov + (FIRE.fov - EASY.fov) * heat;
       fov += (wantedFov - fov) * ease(2);
-      camera.fov = fov * (camera.aspect < 0.8 ? 1.12 : 1);
+      camera.fov = fov * (narrowScreen ? 1.12 : 1);
       camera.updateProjectionMatrix();
       if (this.inside) {
         const look = turnTowards(yaw, lookYaw(state), 1), side = -0.74, ahead = 1.72;
@@ -42,12 +52,17 @@ export function createFollowCamera(camera: THREE.PerspectiveCamera): FollowCamer
         return;
       }
       const angle = yaw + swing, back = (EASY.back + (FIRE.back - EASY.back) * heat) * narrow * tight, up = (EASY.up + (FIRE.up - EASY.up) * heat) * narrow;
-      const wanted = aim.set(at.x + Math.sin(angle) * back, up, at.z + Math.cos(angle) * back);
+      // Under fire it steps to the right, so that the chair never hides the middle of the tower.
+      const step = heat * (stage.width >= 7 && !narrowScreen ? 1.5 : 0.35), wanted = aim.set(at.x + Math.sin(angle) * back + Math.cos(yaw) * step, up, at.z + Math.cos(angle) * back - Math.sin(yaw) * step);
+      keepInside(wanted, state, at, yaw);
       if (first) spot.copy(wanted); else spot.lerp(wanted, ease(9));
       camera.position.copy(spot);
       const reach = 5.5 + heat * 2;
-      aim.set(at.x - Math.sin(yaw) * reach, EASY.aim + (FIRE.aim - EASY.aim) * heat + chair.y * 0.2, at.z - Math.cos(yaw) * reach);
+      // Deep inside the Hive the whole corridor slowly leans on its side.
+      lean += ((!calm && stage.id === "D" && state.station === 2 && phase === "barrage" ? 0.42 : 0) - lean) * ease(0.35);
+      aim.set(at.x - Math.sin(yaw) * reach + Math.cos(yaw) * step, EASY.aim + (FIRE.aim - EASY.aim) * heat + chair.y * 0.2, at.z - Math.cos(yaw) * reach - Math.sin(yaw) * step);
       camera.lookAt(aim);
+      if (Math.abs(lean) > 0.001) camera.rotateZ(lean);
       first = false;
       if (!calm) shake.apply(dt);
     },

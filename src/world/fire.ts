@@ -27,6 +27,7 @@ export class BarrageFire {
   private puffs = 0;
   /** Daylight at the very end, 0 to 1. */
   day = 0;
+  private dayGoal = 0;
 
   constructor(readonly palette: Palette, readonly scene: THREE.Scene, shadows: number) {
     this.fogCold = new THREE.Color(palette.fog);
@@ -40,9 +41,19 @@ export class BarrageFire {
 
   get level(): number { return this.guard.level; }
 
+  /** Night turns to day while the last towers empty themselves, then settles into dawn. It rises slowly and never flickers. */
+  private sunrise(state: RouteState, dt: number): void {
+    const { barrage, phase, station, stage, done } = state;
+    if (stage.id !== "finale") return;
+    if (station === 5 && phase === "barrage" && barrage && (barrage.part === "late" || (barrage.part === "climax" && barrage.time > barrage.total - 7.5))) this.dayGoal = 1;
+    if (done > 5) this.dayGoal = 0.62;
+    this.day += Math.max(-0.16 * dt, Math.min(0.55 * dt, this.dayGoal - this.day));
+  }
+
   hit(power: number): void { this.pulse = Math.min(0.5, this.pulse + power); }
 
   update(state: RouteState, towers: readonly TowerView[], fields: { rockets: RocketField; smoke: SmokeField; sparks: SparkField; ash: AshGround }, dt: number, share: number): void {
+    this.sunrise(state, dt);
     const { barrage, phase, chair } = state, part = phase === "barrage" && barrage ? barrage.part : "over";
     this.pulse *= Math.exp(-4 * dt);
     const volley = part === "falseEnd" && barrage && !barrage.waiting ? 0.6 : 0, wanted = (HEAT[part] ?? 0) + volley + this.pulse * (part === "climax" ? 0.25 : 0.6);

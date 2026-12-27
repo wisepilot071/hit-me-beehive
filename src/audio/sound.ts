@@ -91,7 +91,9 @@ export class Sound {
   update(state: RouteState, dt: number, fire: number): void {
     const { mixer } = this;
     if (!mixer) return;
-    const { clock, phase, barrage, chain, body, stage } = state, quiet = !drumming(state);
+    const { clock, phase, barrage, chain, body, stage } = state;
+    // After the very last rocket nobody cheers for a while. Everybody looks at the sky.
+    const dawn = stage.id === "finale" && state.station === 5 && phase === "cheer", quiet = !drumming(state) || dawn;
     if (quiet !== this.hushed) { this.hushed = quiet; mixer.hush(quiet); }
     if (barrage?.part === "lead" && this.hushed) { this.hushed = false; mixer.hush(false); }
     const length = 60 / clock.bpm / 2, half = Math.floor(clock.beat * 2) + 1, wait = half * length - clock.time;

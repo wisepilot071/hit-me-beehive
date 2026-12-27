@@ -26,8 +26,10 @@ export class Flow {
   async start(): Promise<void> {
     const { app, scene } = this, { screens, sound, input, save } = app;
     this.stand(0);
+    scene.near = 1;
     scene.onHit = () => sound.click("crack");
     await titleScreen(screens, input.touch, () => { sound.wake(); sound.whistle(); scene.fire(); });
+    scene.near = 0;
     await noticeScreen(screens, app.settings);
     const dare = readDare(location.hash);
     if (dare && (await this.offerDare(dare))) await this.playDare(dare);
@@ -111,7 +113,7 @@ export class Flow {
     this.stand(0);
     const fortune = this.random.pick(FORTUNES);
     await fortuneScreen(screens, fortune, (kind) => sound.click(kind));
-    const gifts = await giftScreen(screens, offerGifts(stage, save.data.gifts, save.data.lastGifts, this.random), () => sound.click("tap"));
+    const gifts = await giftScreen(screens, offerGifts(stage, save.data.gifts, save.data.lastGifts, this.random), this.app.input.touch, () => sound.click("tap"));
     save.data.lastGifts = gifts.map((gift) => gift.id);
     save.write();
     return { fortune, gifts };

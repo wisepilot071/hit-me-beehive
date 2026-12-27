@@ -99,7 +99,7 @@ function streetStation(stage: StageDef, index: number): Station {
     const reach = plan.halfF + plan.gap - 1.5;
     towers = [tower(kind, arena, reach, 1.5, 9, 1.45), { ...tower(kind, arena, -reach, 1.5, 9, -1.45), yaw: Math.PI }];
   } else {
-    towers = [kind === "cat" ? tower(kind, arena, plan.halfF + plan.gap + 1, 7.5, 7) : tower(kind, arena, plan.halfF + plan.gap, Math.max(3.6, stage.width - 0.6), 7.4)];
+    towers = [kind === "cat" ? tower(kind, arena, plan.halfF + plan.gap - 1, 7.5, 7) : tower(kind, arena, plan.halfF + plan.gap, Math.max(3.6, stage.width - 0.6), 7.4)];
   }
   const fire = { x: 0, z: past - plan.fire };
   const slots = [-1, 1, -1].map((side, slot): WindowSlot => {
@@ -116,7 +116,7 @@ function fieldStation(stage: StageDef, index: number, suns: TowerSpot[]): Statio
   const yaw = last ? 0 : yawTo(at, nearest);
   const arena: Arena = { x: at.x, z: at.z, halfA: last ? 7 : 4.4, halfF: last ? 5.5 : 4.4, yaw, kind: "box" };
   const fire = last ? { x: 0, z: 9 } : trackPoint(16 + index * 24 + 10);
-  const slots: WindowSlot[] = last ? [{ x: 0, z: 16, wallX: 0, wallZ: 20.4, y: 1.6, yaw: Math.PI }] : [];
+  const slots: WindowSlot[] = last ? [{ x: 0, z: 16, wallX: 2.7, wallZ: 20.4, y: 1.6, yaw: Math.PI }] : [];
   const towers = last ? suns : [{ ...nearest, yaw, kind: "sun" as const }];
   return { index, arena, towers, fire, slots, volunteer: last ? { x: 5, z: 3 } : trackPoint(16 + index * 24 - 8) };
 }

@@ -22,7 +22,7 @@ export class PlayScreen {
   private last = { carried: -1, bank: -1, chip: "" };
 
   constructor(parent: HTMLElement, input: Input, pause: () => void) {
-    const round = (name: "bounce" | "turn" | "shout" | "gift") => { const node = el("button", { class: name, type: "button" }, TEXT.touch[name]); input.button(node, name); return node; };
+    const round = (name: "bounce" | "turn" | "shout" | "gift") => { const node = el("button", { class: `use-${name}`, type: "button" }, TEXT.touch[name]); input.button(node, name); return node; };
     this.giftButton = round("gift");
     this.shoutButton = round("shout");
     this.touch.append(round("bounce"), round("turn"), this.shoutButton, this.giftButton);
@@ -62,7 +62,7 @@ export class PlayScreen {
       // Only the closest window speaks, so that cards never cover each other.
       if (!entry || !spot || index !== nearest) { node.hidden = true; return; }
       node.hidden = false;
-      const half = 140, x = Math.min(this.root.clientWidth - half - 8, Math.max(half + 8, spot.x)), y = Math.max(170, spot.y);
+      const half = 140, x = Math.min(this.root.clientWidth - half - 8, Math.max(half + 8, spot.x)), y = Math.max(this.root.clientHeight * 0.13 + 215, spot.y);
       node.style.left = `${x}px`; node.style.top = `${y}px`;
       if (node.dataset["family"] === entry.family && node.dataset["bank"] === String(state.purse.banked)) return;
       node.dataset["family"] = entry.family; node.dataset["bank"] = String(state.purse.banked);

@@ -29,13 +29,13 @@ export function fortuneScreen(screens: Screens, fortune: FortuneId, sound: (kind
 }
 
 /** Three gifts on a red cloth. The player takes two. The one that suits the route glows. */
-export function giftScreen(screens: Screens, offers: readonly Offer[], tap: () => void): Promise<{ id: GiftId; lent: boolean }[]> {
+export function giftScreen(screens: Screens, offers: readonly Offer[], touch: boolean, tap: () => void): Promise<{ id: GiftId; lent: boolean }[]> {
   return screens.show("table gifts-screen", (done) => {
     const chosen: Offer[] = [], drawings: { pen: CanvasRenderingContext2D; id: GiftId }[] = [];
     const take = button(TEXT.gifts.take, () => { cancelAnimationFrame(frame); done(chosen.map(({ id, lent }) => ({ id, lent }))); });
     take.disabled = true;
     const cards = offers.map((offer, index) => {
-      const text = TEXT.gifts[offer.id], canvas = el("canvas"), tag = [offer.suits ? TEXT.gifts.suits : offer.lent ? "" : offer.fresh ? TEXT.gifts.fresh : "", offer.lent ? TEXT.gifts.lent : "", GIFTS[offer.id].use === "press" ? TEXT.gifts.press : TEXT.gifts.always].filter(Boolean).join(". ");
+      const text = TEXT.gifts[offer.id], canvas = el("canvas"), tag = [offer.suits ? TEXT.gifts.suits : offer.lent ? "" : offer.fresh ? TEXT.gifts.fresh : "", offer.lent ? TEXT.gifts.lent : "", GIFTS[offer.id].use === "press" ? (touch ? TEXT.gifts.tap : TEXT.gifts.press) : TEXT.gifts.always].filter(Boolean).join(". ");
       canvas.width = 240; canvas.height = 140;
       drawings.push({ pen: canvas.getContext("2d")!, id: offer.id });
       const card = el("button", { class: `gift${offer.suits ? " suits" : ""}`, type: "button", "aria-pressed": "false", onclick: () => {

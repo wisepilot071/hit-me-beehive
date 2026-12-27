@@ -81,16 +81,16 @@ export class Puppets {
           fragmentBody: `
             // Coats tell the damage: clean, sooty, full of holes, smoking.
             float patches = texture2D(uGrain, vLocal.xy * 0.85 + vLocal.zz * 0.6 + 0.31).b * 0.7 + texture2D(uGrain, vLocal.xy * 2.7 + vLocal.z).r * 0.3;
-            float soot = smoothstep(0.74 - vWear.x * 0.12, 0.8 - vWear.x * 0.1, patches);
-            diffuseColor.rgb *= mix(1.0, 0.16, soot * step(0.4, vWear.x));
+            float soot = smoothstep(0.66 - vWear.x * 0.085, 0.8 - vWear.x * 0.07, patches);
+            diffuseColor.rgb *= mix(1.0, 0.24, soot * step(0.4, vWear.x));
             vec2 cell = floor(vLocal.xy * 7.0 + vLocal.z * 5.0), inCell = fract(vLocal.xy * 7.0 + vLocal.z * 5.0) - 0.5;
             float lot = fract(sin(dot(cell, vec2(12.99, 78.23))) * 43758.5);
-            float hole = step(1.0 - (vWear.x - 1.0) * 0.26, lot) * step(1.5, vWear.x), far = length(inCell);
+            float hole = step(1.0 - (vWear.x - 1.0) * 0.13, lot) * step(1.5, vWear.x), far = length(inCell + (patches - 0.5) * 0.5);
             diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012), hole * step(far, 0.3));
-            float ember = hole * step(0.3, far) * step(far, 0.42) * (0.55 + 0.45 * sin(uTime * 6.0 + lot * 40.0));
-            paintGlow += vec3(1.7, 0.5, 0.08) * ember * step(2.5, vWear.x);
-            float flame = vWear.y * smoothstep(0.45, 0.75, texture2D(uGrain, vec2(vLocal.x * 1.4 + lot * 0.02, vLocal.y * 0.9 - uTime * 0.9)).r + 0.12);
-            paintGlow += vec3(2.4, 0.85, 0.15) * flame * 0.9;`,
+            float ember = hole * smoothstep(0.24, 0.3, far) * smoothstep(0.38, 0.32, far) * (0.5 + 0.5 * sin(uTime * 5.0 + lot * 40.0));
+            paintGlow += vec3(1.3, 0.34, 0.05) * ember * step(2.5, vWear.x);
+            float flame = vWear.y * smoothstep(0.56, 0.8, texture2D(uGrain, vec2(vLocal.x * 0.5 + vLocal.z * 0.3, vLocal.y * 0.32 - uTime * 0.42)).b * 0.75 + 0.35 - vLocal.y * 0.12);
+            paintGlow += mix(vec3(1.9, 0.5, 0.06), vec3(2.2, 1.3, 0.3), flame) * flame * 0.75;`,
         } : {}),
       });
       const geometry = shape(part), mesh = new THREE.InstancedMesh(geometry, material, count);
